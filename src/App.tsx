@@ -70,6 +70,7 @@ import {useKhatmaReminders} from './hooks/useKhatmaReminders';
 import {useOnlineStatus, usePWAInstall} from './hooks/usePWAInstall';
 import {useVoiceRecitation} from './hooks/useVoiceRecitation';
 import {useWakeLock} from './hooks/useWakeLock';
+import {subscribeNativeNotificationTaps} from './utils/nativeAndroidBridge';
 import {TRANSLATIONS, type AppLang} from './i18n/translations';
 import {Header} from './components/Header';
 import {HomeView} from './components/HomeView';
@@ -774,6 +775,22 @@ export default function App() {
     };
   }, [openSurah, navigateToRoute]);
 
+  useEffect(() => {
+    let cleanup: (() => void) | null = null;
+    void subscribeNativeNotificationTaps(({route, surahId}) => {
+      if (surahId) {
+        openSurah(surahId, 1);
+      } else if (route) {
+        navigateToRoute(route);
+      }
+    }).then((unsub) => {
+      cleanup = unsub;
+    });
+    return () => {
+      cleanup?.();
+    };
+  }, [openSurah, navigateToRoute]);
+
   const coldSurahHandledRef = useRef(false);
   useEffect(() => {
     if (coldSurahHandledRef.current || surahs.length === 0 || typeof window === 'undefined') {
@@ -1079,7 +1096,7 @@ export default function App() {
           role="status"
           aria-live="polite"
           data-testid="khatma-toast"
-          className="fixed top-16 end-3 sm:end-6 z-50 w-[calc(100%-1.5rem)] max-w-sm rounded-2xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] p-3.5 shadow-2xl flex items-start gap-3"
+          className="fixed top-16 end-3 sm:end-6 z-[60] w-[calc(100%-1.5rem)] max-w-sm rounded-2xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] p-3.5 shadow-2xl flex items-start gap-3"
         >
           <div className="h-8 w-8 rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] text-[#27784C] dark:text-[#52B77F] flex items-center justify-center shrink-0">
             <Bell className="h-4 w-4" strokeWidth={1.5} />

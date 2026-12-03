@@ -286,6 +286,55 @@ export async function scheduleNativeLocalNotifications(
   }
 }
 
+import type {AppRoute} from './routing';
+
+export function resolveNativeNotificationActionRoute(
+  extra: Record<string, unknown> | null | undefined
+): {route?: AppRoute; surahId?: number} {
+  if (!extra || typeof extra !== 'object') return {};
+  const rawRoute = typeof extra.route === 'string' ? extra.route : undefined;
+  const rawSurah = extra.surahId !== null && extra.surahId !== undefined ? Number(extra.surahId) : NaN;
+  const validRoutes: AppRoute[] = [
+    'intro',
+    'home',
+    'surahs',
+    'mushaf',
+    'vault',
+    'qibla',
+    'adhkar',
+    'khatma',
+    'download',
+    'privacy',
+  ];
+  const route = validRoutes.includes(rawRoute as AppRoute) ? (rawRoute as AppRoute) : undefined;
+  const surahId =
+    Number.isFinite(rawSurah) && rawSurah >= 1 && rawSurah <= 114 ? Math.round(rawSurah) : undefined;
+  return {route, surahId};
+}
+
+export async function subscribeNativeNotificationTaps(
+  onNavigate: (payload: {route?: AppRoute; surahId?: number}) => void
+): Promise<() => void> {
+  if (!isNativeAndroidPlatform()) return () => {};
+  try {
+    const handle = await LocalNotifications.addListener(
+      'localNotificationActionPerformed',
+      (evt) => {
+        const extra = evt?.notification?.extra as Record<string, unknown> | undefined;
+        const target = resolveNativeNotificationActionRoute(extra);
+        if (target.route || target.surahId) {
+          onNavigate(target);
+        }
+      }
+    );
+    return () => {
+      void handle.remove().catch(() => {});
+    };
+  } catch {
+    return () => {};
+  }
+}
+
 export async function fireNativeLocalNotificationNow(
   title: string,
   body: string,
@@ -304,10 +353,6 @@ export async function fireNativeLocalNotificationNow(
           iconColor: '#0F5132',
           channelId: REMINDERS_CHANNEL_ID,
           autoCancel: true,
-          schedule: {
-            at: new Date(Date.now() + 300),
-            allowWhileIdle: true,
-          },
           extra: extra ?? {},
         },
       ],

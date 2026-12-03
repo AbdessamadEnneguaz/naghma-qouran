@@ -8,6 +8,9 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
 import android.media.MediaMetadata;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
@@ -37,9 +40,14 @@ public class MediaPlaybackService extends Service {
     }
 
     private static volatile WeakReference<ActionListener> listenerRef = new WeakReference<>(null);
+    private static volatile boolean servicePlaying = false;
 
     public static void setActionListener(@Nullable ActionListener listener) {
         listenerRef = new WeakReference<>(listener);
+    }
+
+    public static boolean isPlayingNow() {
+        return servicePlaying;
     }
 
     private static void dispatchAction(String action) {
@@ -53,14 +61,52 @@ public class MediaPlaybackService extends Service {
     private MediaSession mediaSession;
     @Nullable
     private PowerManager.WakeLock wakeLock;
+    @Nullable
+    private AudioManager audioManager;
+    @Nullable
+    private AudioFocusRequest audioFocusRequest;
 
     private String currentTitle = "Mihrab Noor";
     private String currentBody = "Holy Quran Recitation";
     private boolean currentPlaying = false;
+    private boolean pausedByTransientLoss = false;
+    private boolean foregroundActive = false;
+
+    private final AudioManager.OnAudioFocusChangeListener audioFocusChangeListener = focusChange -> {
+        if (focusChange == AudioManager.AUDIOFOCUS_LOSS) {
+            if (currentPlaying) {
+                currentPlaying = false;
+                servicePlaying = false;
+                pausedByTransientLoss = false;
+                releaseWakeLock();
+                dispatchAction("pause");
+                updateSessionAndNotification();
+            }
+        } else if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT || focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
+            if (currentPlaying) {
+                pausedByTransientLoss = true;
+                currentPlaying = false;
+                servicePlaying = false;
+                releaseWakeLock();
+                dispatchAction("pause");
+                updateSessionAndNotification();
+            }
+        } else if (focusChange == AudioManager.AUDIOFOCUS_GAIN) {
+            if (pausedByTransientLoss) {
+                pausedByTransientLoss = false;
+                currentPlaying = true;
+                servicePlaying = true;
+                acquireWakeLock();
+                dispatchAction("play");
+                updateSessionAndNotification();
+            }
+        }
+    };
 
     @Override
     public void onCreate() {
         super.onCreate();
+        audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         ensureChannel();
         initMediaSession();
     }
@@ -83,6 +129,14 @@ public class MediaPlaybackService extends Service {
 
         if (ACTION_TOGGLE.equals(action)) {
             currentPlaying = !currentPlaying;
+            servicePlaying = currentPlaying;
+            pausedByTransientLoss = false;
+            if (currentPlaying) {
+                requestAudioFocus();
+                acquireWakeLock();
+            } else {
+                releaseWakeLock();
+            }
             dispatchAction(currentPlaying ? "play" : "pause");
             updateSessionAndNotification();
             return START_STICKY;
@@ -106,9 +160,15 @@ public class MediaPlaybackService extends Service {
             if (title != null && !title.isEmpty()) currentTitle = title;
             if (body != null && !body.isEmpty()) currentBody = body;
             currentPlaying = intent.getBooleanExtra(EXTRA_IS_PLAYING, true);
+        } else {
+            currentPlaying = false;
         }
 
+        servicePlaying = currentPlaying;
+        pausedByTransientLoss = false;
+
         if (currentPlaying) {
+            requestAudioFocus();
             acquireWakeLock();
         } else {
             releaseWakeLock();
@@ -119,8 +179,23 @@ public class MediaPlaybackService extends Service {
     }
 
     @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        if (!currentPlaying) {
+            stopSelfForeground();
+        }
+        super.onTaskRemoved(rootIntent);
+    }
+
+    @Override
     public void onDestroy() {
+        servicePlaying = false;
+        foregroundActive = false;
+        abandonAudioFocus();
         releaseWakeLock();
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) {
+            nm.cancel(NOTIFICATION_ID);
+        }
         if (mediaSession != null) {
             mediaSession.setActive(false);
             mediaSession.release();
@@ -156,6 +231,9 @@ public class MediaPlaybackService extends Service {
                 @Override
                 public void onPlay() {
                     currentPlaying = true;
+                    servicePlaying = true;
+                    pausedByTransientLoss = false;
+                    requestAudioFocus();
                     acquireWakeLock();
                     dispatchAction("play");
                     updateSessionAndNotification();
@@ -164,6 +242,8 @@ public class MediaPlaybackService extends Service {
                 @Override
                 public void onPause() {
                     currentPlaying = false;
+                    servicePlaying = false;
+                    pausedByTransientLoss = false;
                     releaseWakeLock();
                     dispatchAction("pause");
                     updateSessionAndNotification();
@@ -217,17 +297,34 @@ public class MediaPlaybackService extends Service {
         }
 
         Notification notification = buildNotification();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(
-                NOTIFICATION_ID,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-            );
+        if (currentPlaying || !foregroundActive) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(
+                    NOTIFICATION_ID,
+                    notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+                );
+            } else {
+                startForeground(NOTIFICATION_ID, notification);
+            }
+            foregroundActive = true;
         } else {
-            startForeground(NOTIFICATION_ID, notification);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                stopForeground(STOP_FOREGROUND_DETACH);
+            } else {
+                @SuppressWarnings("deprecation")
+                boolean removeNotification = false;
+                stopForeground(removeNotification);
+            }
+            foregroundActive = false;
+            NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (manager != null) {
+                manager.notify(NOTIFICATION_ID, notification);
+            }
         }
     }
 
+    @SuppressWarnings("deprecation")
     private Notification buildNotification() {
         int immutableFlag = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
             ? PendingIntent.FLAG_IMMUTABLE
@@ -295,17 +392,67 @@ public class MediaPlaybackService extends Service {
     private PendingIntent serviceActionIntent(String action, int requestCode, int flags) {
         Intent intent = new Intent(this, MediaPlaybackService.class);
         intent.setAction(action);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            return PendingIntent.getForegroundService(this, requestCode, intent, flags);
+        }
         return PendingIntent.getService(this, requestCode, intent, flags);
     }
 
+    @SuppressWarnings("deprecation")
+    private void requestAudioFocus() {
+        if (audioManager == null) return;
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                if (audioFocusRequest == null) {
+                    AudioAttributes attrs = new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build();
+                    audioFocusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                        .setAudioAttributes(attrs)
+                        .setAcceptsDelayedFocusGain(true)
+                        .setOnAudioFocusChangeListener(audioFocusChangeListener)
+                        .build();
+                }
+                audioManager.requestAudioFocus(audioFocusRequest);
+            } else {
+                audioManager.requestAudioFocus(
+                    audioFocusChangeListener,
+                    AudioManager.STREAM_MUSIC,
+                    AudioManager.AUDIOFOCUS_GAIN
+                );
+            }
+        } catch (Exception ignored) {
+            // Ignore audio focus quirk on exotic ROMs
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void abandonAudioFocus() {
+        if (audioManager == null) return;
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && audioFocusRequest != null) {
+                audioManager.abandonAudioFocusRequest(audioFocusRequest);
+            } else {
+                audioManager.abandonAudioFocus(audioFocusChangeListener);
+            }
+        } catch (Exception ignored) {
+            // Ignore
+        }
+    }
+
     private void stopSelfForeground() {
+        servicePlaying = false;
+        currentPlaying = false;
+        foregroundActive = false;
+        abandonAudioFocus();
         releaseWakeLock();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             stopForeground(STOP_FOREGROUND_REMOVE);
         } else {
             @SuppressWarnings("deprecation")
-            boolean unused = true;
-            stopForeground(true);
+            boolean removeNotification = true;
+            stopForeground(removeNotification);
         }
         stopSelf();
     }
@@ -323,7 +470,7 @@ public class MediaPlaybackService extends Service {
                 }
             }
             if (wakeLock != null && !wakeLock.isHeld()) {
-                wakeLock.acquire(60 * 60 * 1000L);
+                wakeLock.acquire(2 * 60 * 60 * 1000L);
             }
         } catch (Exception ignored) {
             // Ignore WakeLock errors

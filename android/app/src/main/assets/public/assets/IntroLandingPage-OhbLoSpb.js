@@ -1,6 +1,6 @@
 import { a as __toESM, n as createLucideIcon, r as require_react, t as require_jsx_runtime } from "./jsx-runtime-C_MSr2-h.js";
 import { t as ArrowRight } from "./arrow-right-LLkBzNqC.js";
-import { Ct as BookOpen, L as INTRO_SAMPLE_VERSES, Tt as BellRing, d as triggerHaptic, dt as Moon, ft as MoonStar, gt as Download, ht as Headphones, l as NaghmaAppIconImg, lt as Play, nt as Smartphone, tt as Sun, ut as Pause, vt as Compass } from "./index-rBLSx_gx.js";
+import { At as BellRing, Ct as Compass, H as INTRO_SAMPLE_VERSES, Ot as BookOpen, _t as MoonStar, bt as Headphones, d as triggerHaptic, gt as Moon, ht as Pause, l as NaghmaAppIconImg, mt as Play, ot as Sun, st as Smartphone, xt as Download } from "./index-CNcNLvCg.js";
 import { t as ShieldCheck } from "./shield-check-DpL6Rklr.js";
 import { t as Sparkles } from "./sparkles-B8fhnMj3.js";
 /**

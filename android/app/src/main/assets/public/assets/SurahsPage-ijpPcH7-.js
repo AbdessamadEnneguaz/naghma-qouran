@@ -1,5 +1,5 @@
 import { a as __toESM, r as require_react, t as require_jsx_runtime } from "./jsx-runtime-C_MSr2-h.js";
-import { G as getBookmarkCategory, X as stripTashkeel, Z as toArabicDigits, at as Search, lt as Play } from "./index-rBLSx_gx.js";
+import { X as getBookmarkCategory, mt as Play, nt as toArabicDigits, tt as stripTashkeel, ut as Search } from "./index-CNcNLvCg.js";
 import { t as Trash2 } from "./trash-2-ZTSwKDgM.js";
 // src/components/SurahsPage.tsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);

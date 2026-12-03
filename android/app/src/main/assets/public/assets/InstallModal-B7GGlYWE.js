@@ -1,6 +1,6 @@
 import { n as createLucideIcon, r as require_react, t as require_jsx_runtime } from "./jsx-runtime-C_MSr2-h.js";
 import { t as CircleCheck } from "./circle-check-BpkttCqY.js";
-import { D as DEFAULT_APK_SIZE_BYTES, T as DEFAULT_APK_FILENAME, bt as Download, f as getApkDownloadUrl, it as X, k as formatApkSizeMb, l as NaghmaAppIconImg, ot as Smartphone } from "./index-DwzdC1FZ.js";
+import { A as formatApkSizeMb, D as DEFAULT_APK_SIZE_BYTES, T as DEFAULT_APK_FILENAME, at as X, f as getApkDownloadUrl, l as NaghmaAppIconImg, st as Smartphone, xt as Download } from "./index-CNcNLvCg.js";
 /**
 * @license lucide-react v0.546.0 - ISC
 *

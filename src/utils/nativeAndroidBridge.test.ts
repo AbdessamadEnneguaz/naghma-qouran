@@ -7,6 +7,7 @@ import {
   REMINDERS_CHANNEL_ID,
   buildMediaNotificationMetadata,
   isNativeAndroidPlatform,
+  resolveNativeNotificationActionRoute,
   scheduleNativeLocalNotifications,
 } from './nativeAndroidBridge';
 
@@ -18,6 +19,21 @@ test('buildMediaNotificationMetadata formats localized playback titles cleanly',
   const en = buildMediaNotificationMetadata('Al-Fatihah', 1, 3, 'Alafasy', 'en');
   assert.equal(en.title, 'Al-Fatihah (1:3)');
   assert.equal(en.body, 'Alafasy · Mihrab Noor');
+});
+
+test('resolveNativeNotificationActionRoute validates route and surahId payloads safely', () => {
+  assert.deepEqual(resolveNativeNotificationActionRoute({route: 'mushaf', surahId: 18}), {
+    route: 'mushaf',
+    surahId: 18,
+  });
+  assert.deepEqual(resolveNativeNotificationActionRoute({route: 'adhkar', surahId: null}), {
+    route: 'adhkar',
+    surahId: undefined,
+  });
+  assert.deepEqual(resolveNativeNotificationActionRoute({route: 'invalid', surahId: 999}), {
+    route: undefined,
+    surahId: undefined,
+  });
 });
 
 test('nativeAndroidBridge safely no-ops in non-Android Node/web environments', async () => {

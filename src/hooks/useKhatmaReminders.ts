@@ -72,8 +72,10 @@ export function useKhatmaReminders(lang: AppLang) {
   const [loaded, setLoaded] = useState(false);
   const [permission, setPermission] = useState<NotificationPermission | 'unsupported'>(() => {
     if (typeof window === 'undefined') return 'unsupported';
+    if (isNativeAndroidPlatform()) return 'default';
+    if (getCapacitorLocalNotifications()) return 'default';
     if ('Notification' in window) return Notification.permission;
-    return getCapacitorLocalNotifications() ? 'default' : 'unsupported';
+    return 'unsupported';
   });
   const [promptDismissed, setPromptDismissed] = useState<boolean>(() => {
     try {
@@ -263,12 +265,19 @@ export function useKhatmaReminders(lang: AppLang) {
     ): Promise<NotificationPermission | 'unsupported'> => {
       if (typeof window === 'undefined') return 'unsupported';
 
-      if (isNativeAndroidPlatform() && permission === 'granted') {
-        const fired = await fireNativeLocalNotificationNow(title, body, {
-          route,
-          surahId: surahId ?? null,
-        });
-        if (fired) return 'granted';
+      if (isNativeAndroidPlatform()) {
+        let perm = await checkNativeNotificationPermission();
+        if (perm === 'default') {
+          perm = await requestNativeNotificationPermission();
+        }
+        setPermission(perm);
+        if (perm === 'granted') {
+          await fireNativeLocalNotificationNow(title, body, {
+            route,
+            surahId: surahId ?? null,
+          });
+        }
+        return perm;
       }
 
       const capNotif = getCapacitorLocalNotifications();
@@ -280,7 +289,6 @@ export function useKhatmaReminders(lang: AppLang) {
                 id: Math.floor(Date.now() % 100000),
                 title,
                 body,
-                schedule: {at: new Date(Date.now() + 500), allowWhileIdle: true},
                 extra: {route, surahId: surahId ?? null},
               },
             ],

@@ -148,14 +148,11 @@ export function useAppUpdater() {
     const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
     const isNativeCap = isCapacitorAppOrigin(protocol, hostname);
 
-    // If inside native APK running offline localhost and live site OTA target is healthy, sync directly!
+    // Keep native Capacitor on https://localhost so MediaPlaybackService, LocalNotifications,
+    // and IndexedDB storage remain intact; only mark the new build active and refresh caches safely.
     if (isNativeCap && autoOtaSync) {
       const targetUrl = remoteOtaTargetRef.current || otaServerUrl;
-      const healthy = await verifyLiveEndpointReachable(targetUrl);
-      if (healthy) {
-        window.location.replace(targetUrl.replace(/\/+$/, ''));
-        return;
-      }
+      await verifyLiveEndpointReachable(targetUrl);
     }
 
     try {
@@ -171,6 +168,8 @@ export function useAppUpdater() {
     } catch {
       // proceed to clean reload
     }
+    setUpdateAvailable(false);
+    setStatus('uptodate');
     window.location.reload();
   }, [autoOtaSync, otaServerUrl]);
 

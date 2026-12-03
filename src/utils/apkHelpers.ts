@@ -1,6 +1,6 @@
 export const DEFAULT_APK_FILENAME = 'mihrab-noor.apk';
 export const DEFAULT_APK_MIME = 'application/vnd.android.package-archive';
-export const DEFAULT_APK_SIZE_BYTES = 7893650;
+export const DEFAULT_APK_SIZE_BYTES = 7897746;
 export const APP_VERSION = '3.2.0';
 export const DEFAULT_OTA_SERVER_URL = 'https://ais-pre-sd7psl2bnxgqgy6mwqyrp5-846997521525.europe-west2.run.app';
 
@@ -114,9 +114,16 @@ export function hasNewerBuildVersion(
 export function hasNativeCapacitorLocalNotifications(): boolean {
   if (typeof window === 'undefined') return false;
   const cap = window.Capacitor as
-    | {Plugins?: Record<string, {schedule?: unknown}>}
+    | {
+        isPluginAvailable?: (name: string) => boolean;
+        Plugins?: Record<string, {schedule?: unknown}>;
+      }
     | undefined;
-  return Boolean(cap?.Plugins?.LocalNotifications && typeof cap.Plugins.LocalNotifications.schedule === 'function');
+  if (!cap) return false;
+  if (typeof cap.isPluginAvailable === 'function' && cap.isPluginAvailable('LocalNotifications')) {
+    return true;
+  }
+  return Boolean(cap.Plugins?.LocalNotifications && typeof cap.Plugins.LocalNotifications.schedule === 'function');
 }
 
 export function isPrebuiltApkMissingNativePlugins(): boolean {
@@ -175,6 +182,11 @@ export function saveGithubRepo(repo: string): string {
 export function buildGithubReleaseApkUrl(repo: string): string {
   const normalized = normalizeGithubRepo(repo);
   return `https://github.com/${normalized}/releases/download/latest-apk/mihrab-noor-native.apk`;
+}
+
+export function buildGithubActionsUrl(repo: string): string {
+  const normalized = normalizeGithubRepo(repo);
+  return `https://github.com/${normalized}/actions`;
 }
 
 

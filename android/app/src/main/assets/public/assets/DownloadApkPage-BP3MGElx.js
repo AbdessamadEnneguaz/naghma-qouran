@@ -1,5 +1,5 @@
 import { a as __toESM, r as require_react, t as require_jsx_runtime } from "./jsx-runtime-C_MSr2-h.js";
-import { A as isLocalApkPath, D as DEFAULT_APK_SIZE_BYTES, E as DEFAULT_APK_MIME, M as loadGithubRepo, O as buildGithubReleaseApkUrl, P as saveGithubRepo, T as DEFAULT_APK_FILENAME, Tt as Check, bt as Download, f as getApkDownloadUrl, ft as RefreshCw, k as formatApkSizeMb, l as NaghmaAppIconImg, ot as Smartphone, w as APP_VERSION } from "./index-DwzdC1FZ.js";
+import { A as formatApkSizeMb, D as DEFAULT_APK_SIZE_BYTES, E as DEFAULT_APK_MIME, Et as Check, F as saveGithubRepo, N as loadGithubRepo, O as buildGithubActionsUrl, T as DEFAULT_APK_FILENAME, f as getApkDownloadUrl, j as isLocalApkPath, k as buildGithubReleaseApkUrl, l as NaghmaAppIconImg, pt as RefreshCw, st as Smartphone, w as APP_VERSION, xt as Download } from "./index-CNcNLvCg.js";
 import { t as ExternalLink } from "./external-link-Co59r0nB.js";
 // src/components/DownloadApkPage.tsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
@@ -16,6 +16,7 @@ var DownloadApkPage = ({ lang, t, isInstallable, isInstalled, currentVersion = A
 	const [repoSavedFeedback, setRepoSavedFeedback] = (0, import_react.useState)(false);
 	const [pwaHintVisible, setPwaHintVisible] = (0, import_react.useState)(false);
 	const nativeReleaseApkUrl = buildGithubReleaseApkUrl(githubRepo);
+	const githubActionsUrl = buildGithubActionsUrl(githubRepo);
 	(0, import_react.useEffect)(() => {
 		setOtaUrlDraft(otaServerUrl);
 	}, [otaServerUrl]);
@@ -78,72 +79,81 @@ var DownloadApkPage = ({ lang, t, isInstallable, isInstalled, currentVersion = A
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex flex-wrap items-center gap-3",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-										href: nativeReleaseApkUrl,
-										target: "_blank",
-										rel: "noopener noreferrer",
-										"data-testid": "download-native-github-apk-cta",
-										className: "w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#27784C] dark:bg-[#52B77F] hover:opacity-90 px-4 sm:px-5 py-3.5 text-xs sm:text-sm font-semibold text-white dark:text-[#0A110E] transition-opacity text-center",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, {
-												className: "h-4 w-4 shrink-0",
-												strokeWidth: 1.6
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: lang === "ar" ? "تحميل Native APK (خلفية + إشعارات)" : lang === "fr" ? "Télécharger APK Natif (GitHub)" : "Download Native APK (GitHub Release)" }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, {
-												className: "h-3.5 w-3.5 opacity-80 shrink-0",
-												strokeWidth: 1.6
-											})
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										"data-testid": "download-instant-pwa-cta",
-										onClick: async () => {
-											if (isInstallable) await onTriggerNativeInstall();
-											else setPwaHintVisible((prev) => !prev);
-										},
-										className: "w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] px-4 sm:px-5 py-3.5 text-xs sm:text-sm font-semibold text-[#142019] dark:text-[#F1F5F3] hover:border-[#27784C] dark:hover:border-[#52B77F] transition-colors",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, {
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									"data-testid": "download-instant-pwa-cta",
+									onClick: async () => {
+										if (isInstallable) await onTriggerNativeInstall();
+										else setPwaHintVisible((prev) => !prev);
+									},
+									className: "w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#27784C] dark:bg-[#52B77F] hover:opacity-90 px-4 sm:px-5 py-3.5 text-xs sm:text-sm font-semibold text-white dark:text-[#0A110E] transition-opacity text-center",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, {
+										className: "h-4 w-4 shrink-0",
+										strokeWidth: 1.6
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isInstallable ? t.installNowBtn : lang === "ar" ? "تثبيت فوري عبر Chrome (صوت خلفية + إشعارات)" : lang === "fr" ? "Installer App Chrome (Audio Arrière-plan + Alertes)" : "Install Instant App (Background Audio + Alerts)" })]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+									href: nativeReleaseApkUrl,
+									target: "_blank",
+									rel: "noopener noreferrer",
+									"data-testid": "download-native-github-apk-cta",
+									className: "w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-[#27784C]/40 dark:border-[#52B77F]/45 bg-[#F4F7F5] dark:bg-[#15241D] px-4 sm:px-5 py-3.5 text-xs sm:text-sm font-semibold text-[#142019] dark:text-[#F1F5F3] hover:border-[#27784C] dark:hover:border-[#52B77F] transition-colors text-center",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, {
 											className: "h-4 w-4 shrink-0 text-[#27784C] dark:text-[#52B77F]",
 											strokeWidth: 1.6
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isInstallable ? t.installNowBtn : lang === "ar" ? "تثبيت فوري عبر Chrome (PWA)" : lang === "fr" ? "Installer PWA (Chrome)" : "Install Instant PWA" })]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-										href: apkUrl,
-										download: DEFAULT_APK_FILENAME,
-										type: DEFAULT_APK_MIME,
-										"data-testid": "download-page-apk-cta",
-										onClick: () => setDownloadStarted(true),
-										className: "w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#0A110E] px-4 py-3 text-xs font-semibold text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3] transition-colors",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, {
-												className: "h-3.5 w-3.5 shrink-0",
-												strokeWidth: 1.5
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.downloadApkCta }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "text-[11px] opacity-85 tabular-nums",
-												dir: "ltr",
-												children: [
-													"(",
-													apkSizeLabel,
-													")"
-												]
-											})
-										]
-									})
-								]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: lang === "ar" ? "تحميل Native APK (GitHub CI)" : lang === "fr" ? "Télécharger APK Natif (GitHub CI)" : "Download Native APK (GitHub Release)" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, {
+											className: "h-3.5 w-3.5 opacity-80 shrink-0",
+											strokeWidth: 1.6
+										})
+									]
+								})]
 							}),
 							pwaHintVisible && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								"data-testid": "pwa-install-guide",
 								className: "rounded-xl border border-[#27784C]/25 dark:border-[#52B77F]/30 bg-[#F4F7F5] dark:bg-[#0A110E] px-3.5 py-2.5 text-xs text-[#142019] dark:text-[#F1F5F3]",
 								children: lang === "ar" ? "في متصفح Chrome على أندرويد: اضغط على قائمة ⋮ ثم اختر «تثبيت التطبيق / الإضافة إلى الشاشة الرئيسية» للاستماع في الخلفية وإشعارات النظام فوراً." : lang === "fr" ? "Dans Chrome Android : touchez le menu ⋮ puis « Installer l’application / Ajouter à l’écran d’accueil » pour l’audio en arrière-plan et les alertes système." : "In Chrome on Android: tap the ⋮ menu and select \"Install app\" / \"Add to Home screen\" for instant background audio and OS notifications."
 							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5]/75 dark:bg-[#0A110E]/75 p-3 flex flex-wrap items-center justify-between gap-2.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-0.5 min-w-0 flex-1",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-[11px] font-semibold text-[#142019] dark:text-[#F1F5F3]",
+										children: lang === "ar" ? "ملف APK احتياطي مباشر (للقراءة دون اتصال فقط)" : lang === "fr" ? "APK WebView de secours (lecture hors ligne uniquement)" : "Fallback Offline Shell APK (No Background Service)"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-[11px] text-[#5A6B62] dark:text-[#92A59B] leading-snug",
+										children: lang === "ar" ? "احذف أي نسخة APK قديمة من الهاتف أولاً قبل التثبيت. للصوت في الخلفية والإشعارات خارج التطبيق استخدم زر التثبيت عبر Chrome أو Native APK من GitHub." : lang === "fr" ? "Désinstallez toute ancienne version avant d’installer ce fichier. Pour l’audio en arrière-plan et les notifications téléphone, utilisez Chrome PWA ou l’APK Natif GitHub." : "Uninstall any prior APK before installing. For background audio and phone notifications, use Chrome PWA or the Native APK built on GitHub Actions."
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+									href: apkUrl,
+									download: DEFAULT_APK_FILENAME,
+									type: DEFAULT_APK_MIME,
+									"data-testid": "download-page-apk-cta",
+									onClick: () => setDownloadStarted(true),
+									className: "w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] px-3.5 py-2 text-xs font-semibold text-[#142019] dark:text-[#F1F5F3] hover:border-[#27784C] transition-colors shrink-0",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, {
+											className: "h-3.5 w-3.5 shrink-0",
+											strokeWidth: 1.5
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.downloadApkCta }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "text-[11px] opacity-85 tabular-nums",
+											dir: "ltr",
+											children: [
+												"(",
+												apkSizeLabel,
+												")"
+											]
+										})
+									]
+								})]
+							}),
 							downloadStarted && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "text-xs font-medium text-[#27784C] dark:text-[#52B77F]",
-								children: lang === "ar" ? "بدأ تنزيل mihrab-noor.apk — افتح الملف من إشعارات المتصفح للتثبيت." : "Downloading mihrab-noor.apk — open the file from your browser downloads to install."
+								children: lang === "ar" ? "بدأ تنزيل mihrab-noor.apk — احذف أي نسخة سابقة ثم افتح الملف للتثبيت." : "Downloading mihrab-noor.apk — uninstall any earlier build first, then open the downloaded file."
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 								onSubmit: (e) => {
@@ -168,13 +178,20 @@ var DownloadApkPage = ({ lang, t, isInstallable, isInstalled, currentVersion = A
 										value: githubRepoDraft,
 										onChange: (e) => setGithubRepoDraft(e.target.value),
 										placeholder: "owner/repo",
-										className: "flex-1 min-w-[180px] rounded-lg border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] px-2.5 py-1.5 text-xs text-[#142019] dark:text-[#F1F5F3] font-mono"
+										className: "flex-1 min-w-[160px] rounded-lg border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] px-2.5 py-1.5 text-xs text-[#142019] dark:text-[#F1F5F3] font-mono"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "submit",
 										"data-testid": "save-github-repo-btn",
 										className: "rounded-lg bg-[#27784C] px-3 py-1.5 text-[11px] font-bold text-white",
 										children: repoSavedFeedback ? lang === "ar" ? "تم التحديث" : "Updated" : lang === "ar" ? "تحديث الرابط" : "Set Release Link"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+										href: githubActionsUrl,
+										target: "_blank",
+										rel: "noopener noreferrer",
+										className: "inline-flex items-center gap-1 rounded-lg border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] px-2.5 py-1.5 text-[11px] font-semibold text-[#27784C] dark:text-[#52B77F]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: lang === "ar" ? "سجل البناء" : "CI Builds" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "h-3 w-3" })]
 									})
 								]
 							})

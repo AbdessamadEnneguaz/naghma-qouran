@@ -41,6 +41,11 @@ jobs:
       - name: Install npm dependencies
         run: npm ci || npm install --legacy-peer-deps
 
+      - name: Run TypeScript check and unit tests
+        run: |
+          npm run lint
+          npx --yes tsx --test src/utils/*.test.ts
+
       - name: Build Vite production web bundle
         run: npm run build
 
@@ -137,7 +142,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-apk
-          name: Mihrab Noor Native Android (v3.1.0)
+          name: Mihrab Noor Native Android (v3.2.0)
           body: |
             ### Mihrab Noor (مِحْرَاب النُّور) — Native Android Release
             - **Native Foreground Service (`mediaPlayback`)**: Continuous background Quran recitation & lock-screen media controls when minimized or screen locked.

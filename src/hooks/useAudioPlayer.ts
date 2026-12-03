@@ -1376,94 +1376,77 @@ export function useAudioPlayer({
     [loadAndPlay]
   );
 
-  // Sync Media Session metadata & playback state for Android lock screen / notification controls
+  // Sync Media Session metadata & native Android foreground audio service
   useEffect(() => {
-    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
-    if (!hasStarted && !isPlaying) {
-      try {
-        navigator.mediaSession.playbackState = 'none';
-      } catch {
-        // ignore unsupported browser
+    const surahMeta = surahs.find((s) => s.id === activeSurah);
+
+    if (typeof navigator !== 'undefined' && 'mediaSession' in navigator) {
+      if (!hasStarted && !isPlaying) {
+        try {
+          navigator.mediaSession.playbackState = 'none';
+        } catch {
+          // ignore unsupported browser
+        }
+      } else {
+        const payload = buildMediaSessionMetadataPayload({
+          surah: activeSurah,
+          ayah: activeAyah,
+          surahMeta,
+          reciter,
+          lang,
+        });
+
+        try {
+          if (typeof MediaMetadata !== 'undefined') {
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: payload.title,
+              artist: payload.artist,
+              album: payload.album,
+              artwork: payload.artwork,
+            });
+          }
+          navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+        } catch {
+          // Ignore MediaMetadata errors on partial WebViews
+        }
+
+        const activeAudio = decksRef.current?.[activeDeckIdxRef.current];
+        if (activeAudio && Number.isFinite(activeAudio.duration) && activeAudio.duration > 0) {
+          syncMediaSessionPosition(
+            activeAudio.duration,
+            activeAudio.currentTime || 0,
+            playbackSpeed,
+            true
+          );
+        }
       }
+    }
+
+    if (!hasStarted && !isPlaying) {
+      void stopNativeMediaService();
       return;
     }
 
-    const surahMeta = surahs.find((s) => s.id === activeSurah);
-    const payload = buildMediaSessionMetadataPayload({
+    const surahLabel =
+      lang === 'ar'
+        ? surahMeta?.nameAr || `سورة ${activeSurah}`
+        : surahMeta?.nameEn || `Surah ${activeSurah}`;
+    const reciterLabel = lang === 'ar' ? reciter.nameAr : reciter.nameEn;
+    const nativeMeta = buildMediaNotificationMetadata(
+      surahLabel,
+      activeSurah,
+      activeAyah,
+      reciterLabel,
+      lang
+    );
+
+    void startOrUpdateNativeMediaService({
+      title: nativeMeta.title,
+      body: nativeMeta.body,
+      isPlaying,
       surah: activeSurah,
       ayah: activeAyah,
-      surahMeta,
-      reciter,
-      lang,
     });
-
-    try {
-      if (typeof MediaMetadata !== 'undefined') {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: payload.title,
-          artist: payload.artist,
-          album: payload.album,
-          artwork: payload.artwork,
-        });
-      }
-      navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
-    } catch {
-      // Ignore MediaMetadata errors on partial WebViews
-    }
-
-    const activeAudio = decksRef.current?.[activeDeckIdxRef.current];
-    if (activeAudio && Number.isFinite(activeAudio.duration) && activeAudio.duration > 0) {
-      syncMediaSessionPosition(
-        activeAudio.duration,
-        activeAudio.currentTime || 0,
-        playbackSpeed,
-        true
-      );
-    }
-
-    if (isPlaying) {
-      const surahLabel =
-        lang === 'ar'
-          ? surahMeta?.nameAr || `سورة ${activeSurah}`
-          : surahMeta?.nameEn || `Surah ${activeSurah}`;
-      const reciterLabel = lang === 'ar' ? reciter.nameAr : reciter.nameEn;
-      const nativeMeta = buildMediaNotificationMetadata(
-        surahLabel,
-        activeSurah,
-        activeAyah,
-        reciterLabel,
-        lang
-      );
-      void startOrUpdateNativeMediaService({
-        title: nativeMeta.title,
-        body: nativeMeta.body,
-        isPlaying: true,
-        surah: activeSurah,
-        ayah: activeAyah,
-      });
-    } else if (!hasStarted) {
-      void stopNativeMediaService();
-    } else {
-      const surahLabel =
-        lang === 'ar'
-          ? surahMeta?.nameAr || `سورة ${activeSurah}`
-          : surahMeta?.nameEn || `Surah ${activeSurah}`;
-      const reciterLabel = lang === 'ar' ? reciter.nameAr : reciter.nameEn;
-      const nativeMeta = buildMediaNotificationMetadata(
-        surahLabel,
-        activeSurah,
-        activeAyah,
-        reciterLabel,
-        lang
-      );
-      void startOrUpdateNativeMediaService({
-        title: nativeMeta.title,
-        body: nativeMeta.body,
-        isPlaying: false,
-        surah: activeSurah,
-        ayah: activeAyah,
-      });
-    }
   }, [
     hasStarted,
     isPlaying,

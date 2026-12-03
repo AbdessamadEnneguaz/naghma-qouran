@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/MushafView-B3hS95cS.js","assets/jsx-runtime-C_MSr2-h.js","assets/chevron-left-fK3TiImw.js","assets/SurahsPage-BYd9SlVH.js","assets/trash-2-ZTSwKDgM.js","assets/QiblaPage-QwhBByQV.js","assets/AdhkarPage-Fogufqd7.js","assets/circle-check-BpkttCqY.js","assets/sparkles-B8fhnMj3.js","assets/KhatmaPage-CuFzAl8y.js","assets/send-DGsZX9lW.js","assets/DownloadApkPage-BwCEgJpW.js","assets/VaultView-CcYKRN8l.js","assets/PrivacyPage-CF47VDrg.js","assets/arrow-left-NYAY938H.js","assets/arrow-right-LLkBzNqC.js","assets/shield-check-DpL6Rklr.js","assets/TafsirDrawer-BQrZkq8d.js","assets/storyCardCanvas-Ci3AflLS.js","assets/SearchModal-Ck1h7FKn.js","assets/InstallModal-BSG9Uu6_.js","assets/HeartGuideModal-DK2GWfvp.js","assets/OnboardingModal-Dg6C5fFR.js","assets/NotificationsModal-DNyGGyrU.js","assets/IntroLandingPage-TBhKveC6.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/MushafView-BkYbILJ3.js","assets/jsx-runtime-C_MSr2-h.js","assets/chevron-left-fK3TiImw.js","assets/SurahsPage-ijpPcH7-.js","assets/trash-2-ZTSwKDgM.js","assets/QiblaPage-DnybgRSX.js","assets/AdhkarPage-Cp20O3yp.js","assets/circle-check-BpkttCqY.js","assets/sparkles-B8fhnMj3.js","assets/KhatmaPage-oqnQWdxO.js","assets/send-DGsZX9lW.js","assets/DownloadApkPage-BP3MGElx.js","assets/external-link-Co59r0nB.js","assets/VaultView-CC0eRSfT.js","assets/PrivacyPage-hlJ1gxeW.js","assets/arrow-left-NYAY938H.js","assets/arrow-right-LLkBzNqC.js","assets/shield-check-DpL6Rklr.js","assets/TafsirDrawer-BW2KMwIe.js","assets/storyCardCanvas-8rUMbBxw.js","assets/SearchModal-wBZVzgnP.js","assets/InstallModal-B7GGlYWE.js","assets/HeartGuideModal-CHx94KDU.js","assets/OnboardingModal-Dl3q8SGc.js","assets/NotificationsModal-CA_L7EJp.js","assets/IntroLandingPage-OhbLoSpb.js"])))=>i.map(i=>d[i]);
 import { a as __toESM, i as __commonJSMin, n as createLucideIcon, r as require_react, t as require_jsx_runtime } from "./jsx-runtime-C_MSr2-h.js";
 // \0vite/modulepreload-polyfill.js
 (function polyfill() {
@@ -14604,6 +14604,806 @@ function disposeAudioKeepAlive() {
 		audioCtx = null;
 	}
 }
+// node_modules/@capacitor/core/dist/index.js
+/*! Capacitor: https://capacitorjs.com/ - MIT License */
+var createCapacitorPlatforms = (win) => {
+	const defaultPlatformMap = /* @__PURE__ */ new Map();
+	defaultPlatformMap.set("web", { name: "web" });
+	const capPlatforms = win.CapacitorPlatforms || {
+		currentPlatform: { name: "web" },
+		platforms: defaultPlatformMap
+	};
+	const addPlatform = (name, platform) => {
+		capPlatforms.platforms.set(name, platform);
+	};
+	const setPlatform = (name) => {
+		if (capPlatforms.platforms.has(name)) capPlatforms.currentPlatform = capPlatforms.platforms.get(name);
+	};
+	capPlatforms.addPlatform = addPlatform;
+	capPlatforms.setPlatform = setPlatform;
+	return capPlatforms;
+};
+var initPlatforms = (win) => win.CapacitorPlatforms = createCapacitorPlatforms(win);
+/**
+* @deprecated Set `CapacitorCustomPlatform` on the window object prior to runtime executing in the web app instead
+*/
+var CapacitorPlatforms = /*#__PURE__*/ initPlatforms(typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {});
+CapacitorPlatforms.addPlatform;
+CapacitorPlatforms.setPlatform;
+var ExceptionCode;
+(function(ExceptionCode) {
+	/**
+	* API is not implemented.
+	*
+	* This usually means the API can't be used because it is not implemented for
+	* the current platform.
+	*/
+	ExceptionCode["Unimplemented"] = "UNIMPLEMENTED";
+	/**
+	* API is not available.
+	*
+	* This means the API can't be used right now because:
+	*   - it is currently missing a prerequisite, such as network connectivity
+	*   - it requires a particular platform or browser version
+	*/
+	ExceptionCode["Unavailable"] = "UNAVAILABLE";
+})(ExceptionCode || (ExceptionCode = {}));
+var CapacitorException = class extends Error {
+	constructor(message, code, data) {
+		super(message);
+		this.message = message;
+		this.code = code;
+		this.data = data;
+	}
+};
+var getPlatformId = (win) => {
+	var _a, _b;
+	if (win === null || win === void 0 ? void 0 : win.androidBridge) return "android";
+	else if ((_b = (_a = win === null || win === void 0 ? void 0 : win.webkit) === null || _a === void 0 ? void 0 : _a.messageHandlers) === null || _b === void 0 ? void 0 : _b.bridge) return "ios";
+	else return "web";
+};
+var createCapacitor = (win) => {
+	var _a, _b, _c, _d, _e;
+	const capCustomPlatform = win.CapacitorCustomPlatform || null;
+	const cap = win.Capacitor || {};
+	const Plugins = cap.Plugins = cap.Plugins || {};
+	/**
+	* @deprecated Use `capCustomPlatform` instead, default functions like registerPlugin will function with the new object.
+	*/
+	const capPlatforms = win.CapacitorPlatforms;
+	const defaultGetPlatform = () => {
+		return capCustomPlatform !== null ? capCustomPlatform.name : getPlatformId(win);
+	};
+	const getPlatform = ((_a = capPlatforms === null || capPlatforms === void 0 ? void 0 : capPlatforms.currentPlatform) === null || _a === void 0 ? void 0 : _a.getPlatform) || defaultGetPlatform;
+	const defaultIsNativePlatform = () => getPlatform() !== "web";
+	const isNativePlatform = ((_b = capPlatforms === null || capPlatforms === void 0 ? void 0 : capPlatforms.currentPlatform) === null || _b === void 0 ? void 0 : _b.isNativePlatform) || defaultIsNativePlatform;
+	const defaultIsPluginAvailable = (pluginName) => {
+		const plugin = registeredPlugins.get(pluginName);
+		if (plugin === null || plugin === void 0 ? void 0 : plugin.platforms.has(getPlatform())) return true;
+		if (getPluginHeader(pluginName)) return true;
+		return false;
+	};
+	const isPluginAvailable = ((_c = capPlatforms === null || capPlatforms === void 0 ? void 0 : capPlatforms.currentPlatform) === null || _c === void 0 ? void 0 : _c.isPluginAvailable) || defaultIsPluginAvailable;
+	const defaultGetPluginHeader = (pluginName) => {
+		var _a;
+		return (_a = cap.PluginHeaders) === null || _a === void 0 ? void 0 : _a.find((h) => h.name === pluginName);
+	};
+	const getPluginHeader = ((_d = capPlatforms === null || capPlatforms === void 0 ? void 0 : capPlatforms.currentPlatform) === null || _d === void 0 ? void 0 : _d.getPluginHeader) || defaultGetPluginHeader;
+	const handleError = (err) => win.console.error(err);
+	const pluginMethodNoop = (_target, prop, pluginName) => {
+		return Promise.reject(`${pluginName} does not have an implementation of "${prop}".`);
+	};
+	const registeredPlugins = /* @__PURE__ */ new Map();
+	const defaultRegisterPlugin = (pluginName, jsImplementations = {}) => {
+		const registeredPlugin = registeredPlugins.get(pluginName);
+		if (registeredPlugin) {
+			console.warn(`Capacitor plugin "${pluginName}" already registered. Cannot register plugins twice.`);
+			return registeredPlugin.proxy;
+		}
+		const platform = getPlatform();
+		const pluginHeader = getPluginHeader(pluginName);
+		let jsImplementation;
+		const loadPluginImplementation = async () => {
+			if (!jsImplementation && platform in jsImplementations) jsImplementation = typeof jsImplementations[platform] === "function" ? jsImplementation = await jsImplementations[platform]() : jsImplementation = jsImplementations[platform];
+			else if (capCustomPlatform !== null && !jsImplementation && "web" in jsImplementations) jsImplementation = typeof jsImplementations["web"] === "function" ? jsImplementation = await jsImplementations["web"]() : jsImplementation = jsImplementations["web"];
+			return jsImplementation;
+		};
+		const createPluginMethod = (impl, prop) => {
+			var _a, _b;
+			if (pluginHeader) {
+				const methodHeader = pluginHeader === null || pluginHeader === void 0 ? void 0 : pluginHeader.methods.find((m) => prop === m.name);
+				if (methodHeader) {
+					if (methodHeader.rtype === "promise") return (options) => cap.nativePromise(pluginName, prop.toString(), options);
+					else return (options, callback) => cap.nativeCallback(pluginName, prop.toString(), options, callback);
+				} else if (impl) return (_a = impl[prop]) === null || _a === void 0 ? void 0 : _a.bind(impl);
+			} else if (impl) return (_b = impl[prop]) === null || _b === void 0 ? void 0 : _b.bind(impl);
+			else throw new CapacitorException(`"${pluginName}" plugin is not implemented on ${platform}`, ExceptionCode.Unimplemented);
+		};
+		const createPluginMethodWrapper = (prop) => {
+			let remove;
+			const wrapper = (...args) => {
+				const p = loadPluginImplementation().then((impl) => {
+					const fn = createPluginMethod(impl, prop);
+					if (fn) {
+						const p = fn(...args);
+						remove = p === null || p === void 0 ? void 0 : p.remove;
+						return p;
+					} else throw new CapacitorException(`"${pluginName}.${prop}()" is not implemented on ${platform}`, ExceptionCode.Unimplemented);
+				});
+				if (prop === "addListener") p.remove = async () => remove();
+				return p;
+			};
+			wrapper.toString = () => `${prop.toString()}() { [capacitor code] }`;
+			Object.defineProperty(wrapper, "name", {
+				value: prop,
+				writable: false,
+				configurable: false
+			});
+			return wrapper;
+		};
+		const addListener = createPluginMethodWrapper("addListener");
+		const removeListener = createPluginMethodWrapper("removeListener");
+		const addListenerNative = (eventName, callback) => {
+			const call = addListener({ eventName }, callback);
+			const remove = async () => {
+				const callbackId = await call;
+				removeListener({
+					eventName,
+					callbackId
+				}, callback);
+			};
+			const p = new Promise((resolve) => call.then(() => resolve({ remove })));
+			p.remove = async () => {
+				console.warn(`Using addListener() without 'await' is deprecated.`);
+				await remove();
+			};
+			return p;
+		};
+		const proxy = new Proxy({}, { get(_, prop) {
+			switch (prop) {
+				case "$$typeof": return;
+				case "toJSON": return () => ({});
+				case "addListener": return pluginHeader ? addListenerNative : addListener;
+				case "removeListener": return removeListener;
+				default: return createPluginMethodWrapper(prop);
+			}
+		} });
+		Plugins[pluginName] = proxy;
+		registeredPlugins.set(pluginName, {
+			name: pluginName,
+			proxy,
+			platforms: /* @__PURE__ */ new Set([...Object.keys(jsImplementations), ...pluginHeader ? [platform] : []])
+		});
+		return proxy;
+	};
+	const registerPlugin = ((_e = capPlatforms === null || capPlatforms === void 0 ? void 0 : capPlatforms.currentPlatform) === null || _e === void 0 ? void 0 : _e.registerPlugin) || defaultRegisterPlugin;
+	if (!cap.convertFileSrc) cap.convertFileSrc = (filePath) => filePath;
+	cap.getPlatform = getPlatform;
+	cap.handleError = handleError;
+	cap.isNativePlatform = isNativePlatform;
+	cap.isPluginAvailable = isPluginAvailable;
+	cap.pluginMethodNoop = pluginMethodNoop;
+	cap.registerPlugin = registerPlugin;
+	cap.Exception = CapacitorException;
+	cap.DEBUG = !!cap.DEBUG;
+	cap.isLoggingEnabled = !!cap.isLoggingEnabled;
+	cap.platform = cap.getPlatform();
+	cap.isNative = cap.isNativePlatform();
+	return cap;
+};
+var initCapacitorGlobal = (win) => win.Capacitor = createCapacitor(win);
+var Capacitor = /*#__PURE__*/ initCapacitorGlobal(typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {});
+var registerPlugin = Capacitor.registerPlugin;
+Capacitor.Plugins;
+/**
+* Base class web plugins should extend.
+*/
+var WebPlugin = class {
+	constructor(config) {
+		this.listeners = {};
+		this.retainedEventArguments = {};
+		this.windowListeners = {};
+		if (config) {
+			console.warn(`Capacitor WebPlugin "${config.name}" config object was deprecated in v3 and will be removed in v4.`);
+			this.config = config;
+		}
+	}
+	addListener(eventName, listenerFunc) {
+		let firstListener = false;
+		if (!this.listeners[eventName]) {
+			this.listeners[eventName] = [];
+			firstListener = true;
+		}
+		this.listeners[eventName].push(listenerFunc);
+		const windowListener = this.windowListeners[eventName];
+		if (windowListener && !windowListener.registered) this.addWindowListener(windowListener);
+		if (firstListener) this.sendRetainedArgumentsForEvent(eventName);
+		const remove = async () => this.removeListener(eventName, listenerFunc);
+		return Promise.resolve({ remove });
+	}
+	async removeAllListeners() {
+		this.listeners = {};
+		for (const listener in this.windowListeners) this.removeWindowListener(this.windowListeners[listener]);
+		this.windowListeners = {};
+	}
+	notifyListeners(eventName, data, retainUntilConsumed) {
+		const listeners = this.listeners[eventName];
+		if (!listeners) {
+			if (retainUntilConsumed) {
+				let args = this.retainedEventArguments[eventName];
+				if (!args) args = [];
+				args.push(data);
+				this.retainedEventArguments[eventName] = args;
+			}
+			return;
+		}
+		listeners.forEach((listener) => listener(data));
+	}
+	hasListeners(eventName) {
+		return !!this.listeners[eventName].length;
+	}
+	registerWindowListener(windowEventName, pluginEventName) {
+		this.windowListeners[pluginEventName] = {
+			registered: false,
+			windowEventName,
+			pluginEventName,
+			handler: (event) => {
+				this.notifyListeners(pluginEventName, event);
+			}
+		};
+	}
+	unimplemented(msg = "not implemented") {
+		return new Capacitor.Exception(msg, ExceptionCode.Unimplemented);
+	}
+	unavailable(msg = "not available") {
+		return new Capacitor.Exception(msg, ExceptionCode.Unavailable);
+	}
+	async removeListener(eventName, listenerFunc) {
+		const listeners = this.listeners[eventName];
+		if (!listeners) return;
+		const index = listeners.indexOf(listenerFunc);
+		this.listeners[eventName].splice(index, 1);
+		if (!this.listeners[eventName].length) this.removeWindowListener(this.windowListeners[eventName]);
+	}
+	addWindowListener(handle) {
+		window.addEventListener(handle.windowEventName, handle.handler);
+		handle.registered = true;
+	}
+	removeWindowListener(handle) {
+		if (!handle) return;
+		window.removeEventListener(handle.windowEventName, handle.handler);
+		handle.registered = false;
+	}
+	sendRetainedArgumentsForEvent(eventName) {
+		const args = this.retainedEventArguments[eventName];
+		if (!args) return;
+		delete this.retainedEventArguments[eventName];
+		args.forEach((arg) => {
+			this.notifyListeners(eventName, arg);
+		});
+	}
+};
+/******** END WEB VIEW PLUGIN ********/
+/******** COOKIES PLUGIN ********/
+/**
+* Safely web encode a string value (inspired by js-cookie)
+* @param str The string value to encode
+*/
+var encode = (str) => encodeURIComponent(str).replace(/%(2[346B]|5E|60|7C)/g, decodeURIComponent).replace(/[()]/g, escape);
+/**
+* Safely web decode a string value (inspired by js-cookie)
+* @param str The string value to decode
+*/
+var decode = (str) => str.replace(/(%[\dA-F]{2})+/gi, decodeURIComponent);
+var CapacitorCookiesPluginWeb = class extends WebPlugin {
+	async getCookies() {
+		const cookies = document.cookie;
+		const cookieMap = {};
+		cookies.split(";").forEach((cookie) => {
+			if (cookie.length <= 0) return;
+			let [key, value] = cookie.replace(/=/, "CAP_COOKIE").split("CAP_COOKIE");
+			key = decode(key).trim();
+			value = decode(value).trim();
+			cookieMap[key] = value;
+		});
+		return cookieMap;
+	}
+	async setCookie(options) {
+		try {
+			const encodedKey = encode(options.key);
+			const encodedValue = encode(options.value);
+			const expires = `; expires=${(options.expires || "").replace("expires=", "")}`;
+			const path = (options.path || "/").replace("path=", "");
+			const domain = options.url != null && options.url.length > 0 ? `domain=${options.url}` : "";
+			document.cookie = `${encodedKey}=${encodedValue || ""}${expires}; path=${path}; ${domain};`;
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+	async deleteCookie(options) {
+		try {
+			document.cookie = `${options.key}=; Max-Age=0`;
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+	async clearCookies() {
+		try {
+			const cookies = document.cookie.split(";") || [];
+			for (const cookie of cookies) document.cookie = cookie.replace(/^ +/, "").replace(/=.*/, `=;expires=${(/* @__PURE__ */ new Date()).toUTCString()};path=/`);
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+	async clearAllCookies() {
+		try {
+			await this.clearCookies();
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+};
+registerPlugin("CapacitorCookies", { web: () => new CapacitorCookiesPluginWeb() });
+/**
+* Read in a Blob value and return it as a base64 string
+* @param blob The blob value to convert to a base64 string
+*/
+var readBlobAsBase64 = async (blob) => new Promise((resolve, reject) => {
+	const reader = new FileReader();
+	reader.onload = () => {
+		const base64String = reader.result;
+		resolve(base64String.indexOf(",") >= 0 ? base64String.split(",")[1] : base64String);
+	};
+	reader.onerror = (error) => reject(error);
+	reader.readAsDataURL(blob);
+});
+/**
+* Normalize an HttpHeaders map by lowercasing all of the values
+* @param headers The HttpHeaders object to normalize
+*/
+var normalizeHttpHeaders = (headers = {}) => {
+	const originalKeys = Object.keys(headers);
+	return Object.keys(headers).map((k) => k.toLocaleLowerCase()).reduce((acc, key, index) => {
+		acc[key] = headers[originalKeys[index]];
+		return acc;
+	}, {});
+};
+/**
+* Builds a string of url parameters that
+* @param params A map of url parameters
+* @param shouldEncode true if you should encodeURIComponent() the values (true by default)
+*/
+var buildUrlParams = (params, shouldEncode = true) => {
+	if (!params) return null;
+	return Object.entries(params).reduce((accumulator, entry) => {
+		const [key, value] = entry;
+		let encodedValue;
+		let item;
+		if (Array.isArray(value)) {
+			item = "";
+			value.forEach((str) => {
+				encodedValue = shouldEncode ? encodeURIComponent(str) : str;
+				item += `${key}=${encodedValue}&`;
+			});
+			item.slice(0, -1);
+		} else {
+			encodedValue = shouldEncode ? encodeURIComponent(value) : value;
+			item = `${key}=${encodedValue}`;
+		}
+		return `${accumulator}&${item}`;
+	}, "").substr(1);
+};
+/**
+* Build the RequestInit object based on the options passed into the initial request
+* @param options The Http plugin options
+* @param extra Any extra RequestInit values
+*/
+var buildRequestInit = (options, extra = {}) => {
+	const output = Object.assign({
+		method: options.method || "GET",
+		headers: options.headers
+	}, extra);
+	const type = normalizeHttpHeaders(options.headers)["content-type"] || "";
+	if (typeof options.data === "string") output.body = options.data;
+	else if (type.includes("application/x-www-form-urlencoded")) {
+		const params = new URLSearchParams();
+		for (const [key, value] of Object.entries(options.data || {})) params.set(key, value);
+		output.body = params.toString();
+	} else if (type.includes("multipart/form-data") || options.data instanceof FormData) {
+		const form = new FormData();
+		if (options.data instanceof FormData) options.data.forEach((value, key) => {
+			form.append(key, value);
+		});
+		else for (const key of Object.keys(options.data)) form.append(key, options.data[key]);
+		output.body = form;
+		const headers = new Headers(output.headers);
+		headers.delete("content-type");
+		output.headers = headers;
+	} else if (type.includes("application/json") || typeof options.data === "object") output.body = JSON.stringify(options.data);
+	return output;
+};
+var CapacitorHttpPluginWeb = class extends WebPlugin {
+	/**
+	* Perform an Http request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async request(options) {
+		const requestInit = buildRequestInit(options, options.webFetchExtra);
+		const urlParams = buildUrlParams(options.params, options.shouldEncodeUrlParams);
+		const url = urlParams ? `${options.url}?${urlParams}` : options.url;
+		const response = await fetch(url, requestInit);
+		const contentType = response.headers.get("content-type") || "";
+		let { responseType = "text" } = response.ok ? options : {};
+		if (contentType.includes("application/json")) responseType = "json";
+		let data;
+		let blob;
+		switch (responseType) {
+			case "arraybuffer":
+			case "blob":
+				blob = await response.blob();
+				data = await readBlobAsBase64(blob);
+				break;
+			case "json":
+				data = await response.json();
+				break;
+			default: data = await response.text();
+		}
+		const headers = {};
+		response.headers.forEach((value, key) => {
+			headers[key] = value;
+		});
+		return {
+			data,
+			headers,
+			status: response.status,
+			url: response.url
+		};
+	}
+	/**
+	* Perform an Http GET request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async get(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "GET" }));
+	}
+	/**
+	* Perform an Http POST request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async post(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "POST" }));
+	}
+	/**
+	* Perform an Http PUT request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async put(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "PUT" }));
+	}
+	/**
+	* Perform an Http PATCH request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async patch(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "PATCH" }));
+	}
+	/**
+	* Perform an Http DELETE request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async delete(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "DELETE" }));
+	}
+};
+registerPlugin("CapacitorHttp", { web: () => new CapacitorHttpPluginWeb() });
+// node_modules/@capacitor/local-notifications/dist/esm/definitions.js
+/**
+* Day of the week. Used for scheduling notifications on a particular weekday.
+*/
+var Weekday;
+(function(Weekday) {
+	Weekday[Weekday["Sunday"] = 1] = "Sunday";
+	Weekday[Weekday["Monday"] = 2] = "Monday";
+	Weekday[Weekday["Tuesday"] = 3] = "Tuesday";
+	Weekday[Weekday["Wednesday"] = 4] = "Wednesday";
+	Weekday[Weekday["Thursday"] = 5] = "Thursday";
+	Weekday[Weekday["Friday"] = 6] = "Friday";
+	Weekday[Weekday["Saturday"] = 7] = "Saturday";
+})(Weekday || (Weekday = {}));
+// node_modules/@capacitor/local-notifications/dist/esm/index.js
+var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-D1ihNImo.js").then((m) => new m.LocalNotificationsWeb()), []) });
+// node_modules/@capawesome-team/capacitor-android-foreground-service/dist/esm/definitions.js
+/**
+* The importance level.
+*
+* For more details, see the [Android Developer Docs](https://developer.android.com/reference/android/app/NotificationManager#IMPORTANCE_DEFAULT)
+*
+* @since 6.1.0
+*/
+var Importance;
+(function(Importance) {
+	/**
+	* @since 6.1.0
+	*/
+	Importance[Importance["Min"] = 1] = "Min";
+	/**
+	* @since 6.1.0
+	*/
+	Importance[Importance["Low"] = 2] = "Low";
+	/**
+	* @since 6.1.0
+	*/
+	Importance[Importance["Default"] = 3] = "Default";
+	/**
+	* @since 6.1.0
+	*/
+	Importance[Importance["High"] = 4] = "High";
+	/**
+	* @since 6.1.0
+	*/
+	Importance[Importance["Max"] = 5] = "Max";
+})(Importance || (Importance = {}));
+/**
+* @since 6.2.0
+*/
+var ServiceType;
+(function(ServiceType) {
+	/**
+	* Long-running use cases that require location access, such as navigation and location sharing.
+	*
+	* @since 6.2.0
+	* @see https://developer.android.com/develop/background-work/services/fgs/service-types#location
+	*/
+	ServiceType[ServiceType["Location"] = 8] = "Location";
+	/**
+	* Continue microphone capture from the background, such as voice recorders or communication apps.
+	*
+	* @since 6.2.0
+	* @see https://developer.android.com/develop/background-work/services/fgs/service-types#microphone
+	*/
+	ServiceType[ServiceType["Microphone"] = 128] = "Microphone";
+})(ServiceType || (ServiceType = {}));
+// node_modules/@capawesome-team/capacitor-android-foreground-service/dist/esm/index.js
+var ForegroundService = registerPlugin("ForegroundService");
+// src/utils/nativeAndroidBridge.ts
+var PLAYBACK_CHANNEL_ID = "mihrab_media_playback";
+var REMINDERS_CHANNEL_ID = "mihrab_daily_reminders";
+var PLAYBACK_NOTIFICATION_ID = 4041;
+var DEFAULT_SMALL_ICON = "ic_stat_mihrab";
+var playbackChannelReady = false;
+var remindersChannelReady = false;
+var mediaServiceRunning = false;
+function isNativeAndroidPlatform() {
+	try {
+		return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+	} catch {
+		return false;
+	}
+}
+function getMihrabMediaPlugin() {
+	if (typeof window === "undefined") return null;
+	const plugin = (window.Capacitor?.Plugins)?.MihrabMedia;
+	return plugin && typeof plugin.startOrUpdate === "function" ? plugin : null;
+}
+function buildMediaNotificationMetadata(surahName, surahNumber, ayahNumber, reciterName, lang) {
+	if (lang === "ar") return {
+		title: `${surahName} · آية ${ayahNumber}`,
+		body: `${reciterName} · مِحْرَاب النُّور`
+	};
+	if (lang === "fr") return {
+		title: `${surahName} (${surahNumber}:${ayahNumber})`,
+		body: `${reciterName} · Mihrab Noor`
+	};
+	return {
+		title: `${surahName} (${surahNumber}:${ayahNumber})`,
+		body: `${reciterName} · Mihrab Noor`
+	};
+}
+async function ensurePlaybackNotificationChannel() {
+	if (!isNativeAndroidPlatform() || playbackChannelReady) return;
+	try {
+		await ForegroundService.createNotificationChannel({
+			id: PLAYBACK_CHANNEL_ID,
+			name: "Quran Audio Playback",
+			description: "Keeps Quran recitation active in background & lock screen",
+			importance: Importance.Low
+		});
+		playbackChannelReady = true;
+	} catch {}
+}
+async function ensureRemindersNotificationChannel() {
+	if (!isNativeAndroidPlatform() || remindersChannelReady) return;
+	try {
+		await LocalNotifications.createChannel({
+			id: REMINDERS_CHANNEL_ID,
+			name: "Mihrab Noor Reminders",
+			description: "Daily Khatma Wird, Friday Al-Kahf, Prayer & Adhkar alerts",
+			importance: 4,
+			visibility: 1,
+			vibration: true
+		});
+		remindersChannelReady = true;
+	} catch {}
+}
+async function startOrUpdateNativeMediaService(payload) {
+	if (!isNativeAndroidPlatform()) return;
+	const customMedia = getMihrabMediaPlugin();
+	if (customMedia?.startOrUpdate) try {
+		await customMedia.startOrUpdate(payload);
+		mediaServiceRunning = true;
+		return;
+	} catch {}
+	try {
+		await ensurePlaybackNotificationChannel();
+		if ((await ForegroundService.checkPermissions().catch(() => ({ display: "granted" }))).display === "prompt") await ForegroundService.requestPermissions().catch(() => {});
+		const opts = {
+			id: PLAYBACK_NOTIFICATION_ID,
+			title: payload.title,
+			body: payload.body,
+			smallIcon: DEFAULT_SMALL_ICON,
+			notificationChannelId: PLAYBACK_CHANNEL_ID,
+			silent: true,
+			buttons: [{
+				id: 1,
+				title: payload.isPlaying ? "Pause" : "Play"
+			}, {
+				id: 2,
+				title: "Next"
+			}]
+		};
+		if (mediaServiceRunning) await ForegroundService.updateForegroundService(opts);
+		else {
+			await ForegroundService.startForegroundService(opts);
+			mediaServiceRunning = true;
+		}
+	} catch {}
+}
+async function stopNativeMediaService() {
+	if (!isNativeAndroidPlatform() || !mediaServiceRunning) return;
+	mediaServiceRunning = false;
+	const customMedia = getMihrabMediaPlugin();
+	if (customMedia?.stop) try {
+		await customMedia.stop();
+		return;
+	} catch {}
+	try {
+		await ForegroundService.stopForegroundService();
+	} catch {}
+}
+async function subscribeNativeMediaActions(onAction) {
+	if (!isNativeAndroidPlatform()) return () => {};
+	const handles = [];
+	const customMedia = getMihrabMediaPlugin();
+	if (customMedia?.addListener) try {
+		const h = await customMedia.addListener("mediaAction", (evt) => {
+			if (evt?.action) onAction(evt.action);
+		});
+		handles.push(h);
+	} catch {}
+	try {
+		const h = await ForegroundService.addListener("buttonClicked", (evt) => {
+			if (evt.buttonId === 1) onAction("pause");
+			else if (evt.buttonId === 2) onAction("next");
+		});
+		handles.push(h);
+	} catch {}
+	return () => {
+		for (const h of handles) h.remove().catch(() => {});
+	};
+}
+async function checkNativeNotificationPermission() {
+	if (!isNativeAndroidPlatform()) {
+		if (typeof window !== "undefined" && "Notification" in window) return Notification.permission;
+		return "default";
+	}
+	try {
+		const status = await LocalNotifications.checkPermissions();
+		if (status.display === "granted") return "granted";
+		if (status.display === "denied") return "denied";
+		return "default";
+	} catch {
+		return "default";
+	}
+}
+async function requestNativeNotificationPermission() {
+	if (!isNativeAndroidPlatform()) {
+		if (typeof window !== "undefined" && "Notification" in window) return await Notification.requestPermission();
+		return "denied";
+	}
+	try {
+		await ensureRemindersNotificationChannel();
+		const status = await LocalNotifications.requestPermissions();
+		if (status.display === "granted") return "granted";
+		if (status.display === "denied") return "denied";
+		return "default";
+	} catch {
+		return "default";
+	}
+}
+async function scheduleNativeLocalNotifications(items) {
+	if (!isNativeAndroidPlatform()) return false;
+	try {
+		await ensureRemindersNotificationChannel();
+		const pending = await LocalNotifications.getPending().catch(() => ({ notifications: [] }));
+		if (pending.notifications.length > 0) await LocalNotifications.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
+		if (items.length === 0) return true;
+		await LocalNotifications.schedule({ notifications: items.slice(0, 24).map((item) => ({
+			id: item.id,
+			title: item.title,
+			body: item.body,
+			smallIcon: DEFAULT_SMALL_ICON,
+			iconColor: "#0F5132",
+			channelId: REMINDERS_CHANNEL_ID,
+			autoCancel: true,
+			schedule: {
+				at: new Date(item.fireAtMs),
+				allowWhileIdle: true
+			},
+			extra: {
+				route: item.route,
+				surahId: item.surahId ?? null,
+				slotKey: item.slotKey
+			}
+		})) });
+		return true;
+	} catch {
+		return false;
+	}
+}
+function resolveNativeNotificationActionRoute(extra) {
+	if (!extra || typeof extra !== "object") return {};
+	const rawRoute = typeof extra.route === "string" ? extra.route : void 0;
+	const rawSurah = extra.surahId !== null && extra.surahId !== void 0 ? Number(extra.surahId) : NaN;
+	return {
+		route: [
+			"intro",
+			"home",
+			"surahs",
+			"mushaf",
+			"vault",
+			"qibla",
+			"adhkar",
+			"khatma",
+			"download",
+			"privacy"
+		].includes(rawRoute) ? rawRoute : void 0,
+		surahId: Number.isFinite(rawSurah) && rawSurah >= 1 && rawSurah <= 114 ? Math.round(rawSurah) : void 0
+	};
+}
+async function subscribeNativeNotificationTaps(onNavigate) {
+	if (!isNativeAndroidPlatform()) return () => {};
+	try {
+		const handle = await LocalNotifications.addListener("localNotificationActionPerformed", (evt) => {
+			const extra = evt?.notification?.extra;
+			const target = resolveNativeNotificationActionRoute(extra);
+			if (target.route || target.surahId) onNavigate(target);
+		});
+		return () => {
+			handle.remove().catch(() => {});
+		};
+	} catch {
+		return () => {};
+	}
+}
+async function fireNativeLocalNotificationNow(title, body, extra) {
+	if (!isNativeAndroidPlatform()) return false;
+	try {
+		await ensureRemindersNotificationChannel();
+		await LocalNotifications.schedule({ notifications: [{
+			id: Math.max(1e3, Math.floor(Date.now() % 2e9)),
+			title,
+			body,
+			smallIcon: DEFAULT_SMALL_ICON,
+			iconColor: "#0F5132",
+			channelId: REMINDERS_CHANNEL_ID,
+			autoCancel: true,
+			extra: extra ?? {}
+		}] });
+		return true;
+	} catch {
+		return false;
+	}
+}
 // src/hooks/useAudioPlayer.ts
 function getPlaybackErrorMessage(curLang) {
 	if (typeof navigator !== "undefined" && !navigator.onLine) {
@@ -15330,6 +16130,7 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 		return () => {
 			clearTalqeenTimer();
 			disposeAudioKeepAlive();
+			stopNativeMediaService();
 			detach0();
 			detach1();
 			lookahead2.removeEventListener("error", handleLookahead2Error);
@@ -15595,32 +16396,46 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 		loadAndPlay(surah, startAyah, true);
 	}, [loadAndPlay]);
 	(0, import_react.useEffect)(() => {
-		if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
-		if (!hasStarted && !isPlaying) {
-			try {
+		const surahMeta = surahs.find((s) => s.id === activeSurah);
+		if (typeof navigator !== "undefined" && "mediaSession" in navigator) {
+			if (!hasStarted && !isPlaying) try {
 				navigator.mediaSession.playbackState = "none";
 			} catch {}
+			else {
+				const payload = buildMediaSessionMetadataPayload({
+					surah: activeSurah,
+					ayah: activeAyah,
+					surahMeta,
+					reciter,
+					lang
+				});
+				try {
+					if (typeof MediaMetadata !== "undefined") navigator.mediaSession.metadata = new MediaMetadata({
+						title: payload.title,
+						artist: payload.artist,
+						album: payload.album,
+						artwork: payload.artwork
+					});
+					navigator.mediaSession.playbackState = isPlaying ? "playing" : "paused";
+				} catch {}
+				const activeAudio = decksRef.current?.[activeDeckIdxRef.current];
+				if (activeAudio && Number.isFinite(activeAudio.duration) && activeAudio.duration > 0) syncMediaSessionPosition(activeAudio.duration, activeAudio.currentTime || 0, playbackSpeed, true);
+			}
+		}
+		if (!hasStarted && !isPlaying) {
+			stopNativeMediaService();
 			return;
 		}
-		const surahMeta = surahs.find((s) => s.id === activeSurah);
-		const payload = buildMediaSessionMetadataPayload({
+		const surahLabel = lang === "ar" ? surahMeta?.nameAr || `سورة ${activeSurah}` : surahMeta?.nameEn || `Surah ${activeSurah}`;
+		const reciterLabel = lang === "ar" ? reciter.nameAr : reciter.nameEn;
+		const nativeMeta = buildMediaNotificationMetadata(surahLabel, activeSurah, activeAyah, reciterLabel, lang);
+		startOrUpdateNativeMediaService({
+			title: nativeMeta.title,
+			body: nativeMeta.body,
+			isPlaying,
 			surah: activeSurah,
-			ayah: activeAyah,
-			surahMeta,
-			reciter,
-			lang
+			ayah: activeAyah
 		});
-		try {
-			if (typeof MediaMetadata !== "undefined") navigator.mediaSession.metadata = new MediaMetadata({
-				title: payload.title,
-				artist: payload.artist,
-				album: payload.album,
-				artwork: payload.artwork
-			});
-			navigator.mediaSession.playbackState = isPlaying ? "playing" : "paused";
-		} catch {}
-		const activeAudio = decksRef.current?.[activeDeckIdxRef.current];
-		if (activeAudio && Number.isFinite(activeAudio.duration) && activeAudio.duration > 0) syncMediaSessionPosition(activeAudio.duration, activeAudio.currentTime || 0, playbackSpeed, true);
 	}, [
 		hasStarted,
 		isPlaying,
@@ -15690,7 +16505,46 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 				ms.playbackState = "none";
 			} catch {}
 		});
+		let unsubscribeNative = null;
+		subscribeNativeMediaActions((action) => {
+			if (action === "play") {
+				const activeDeck = decksRef.current?.[activeDeckIdxRef.current];
+				const { activeSurah: s, activeAyah: a, hasStarted: started } = stateRef.current;
+				if (!activeDeck || !started || !activeDeck.src) {
+					loadAndPlay(s, a, true);
+					return;
+				}
+				startAudioKeepAlive();
+				autoplayIntendedRef.current = true;
+				activeDeck.play().then(() => setIsPlaying(true)).catch(() => {
+					loadAndPlay(s, a, true);
+				});
+			} else if (action === "pause") {
+				clearTalqeenTimer();
+				stopAudioKeepAlive();
+				autoplayIntendedRef.current = false;
+				decksRef.current?.[activeDeckIdxRef.current]?.pause();
+				setIsPlaying(false);
+			} else if (action === "next") playNext();
+			else if (action === "previous") playPrev();
+			else if (action === "stop") {
+				clearTalqeenTimer();
+				stopAudioKeepAlive();
+				autoplayIntendedRef.current = false;
+				const activeDeck = decksRef.current?.[activeDeckIdxRef.current];
+				if (activeDeck) {
+					activeDeck.pause();
+					activeDeck.currentTime = 0;
+				}
+				setIsPlaying(false);
+				emitProgress(0, 0, true);
+				stopNativeMediaService();
+			}
+		}).then((unsub) => {
+			unsubscribeNative = unsub;
+		});
 		return () => {
+			unsubscribeNative?.();
 			safeSetHandler("play", null);
 			safeSetHandler("pause", null);
 			safeSetHandler("previoustrack", null);
@@ -15760,14 +16614,14 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 // src/utils/apkHelpers.ts
 var DEFAULT_APK_FILENAME = "mihrab-noor.apk";
 var DEFAULT_APK_MIME = "application/vnd.android.package-archive";
-var DEFAULT_APK_SIZE_BYTES = 7893650;
+var DEFAULT_APK_SIZE_BYTES = 7897746;
 var APP_VERSION = "3.2.0";
 var DEFAULT_OTA_SERVER_URL = "https://ais-pre-sd7psl2bnxgqgy6mwqyrp5-846997521525.europe-west2.run.app";
 var OTA_URL_STORAGE_KEY = "mihrab_ota_site_url_v1";
 var AUTO_OTA_STORAGE_KEY = "mihrab_auto_ota_sync_v1";
 function getBundledBuildId() {
 	try {
-		return "mihrab-1795898283079";
+		return "mihrab-1796325776803";
 	} catch {}
 	return `local-${APP_VERSION}`;
 }
@@ -15828,11 +16682,41 @@ function hasNewerBuildVersion(localBuildId, remoteBuildId) {
 function hasNativeCapacitorLocalNotifications() {
 	if (typeof window === "undefined") return false;
 	const cap = window.Capacitor;
-	return Boolean(cap?.Plugins?.LocalNotifications && typeof cap.Plugins.LocalNotifications.schedule === "function");
+	if (!cap) return false;
+	if (typeof cap.isPluginAvailable === "function" && cap.isPluginAvailable("LocalNotifications")) return true;
+	return Boolean(cap.Plugins?.LocalNotifications && typeof cap.Plugins.LocalNotifications.schedule === "function");
 }
 function isPrebuiltApkMissingNativePlugins() {
 	if (typeof window === "undefined") return false;
 	return isCapacitorAppOrigin(window.location.protocol, window.location.hostname) && !hasNativeCapacitorLocalNotifications();
+}
+var DEFAULT_GITHUB_REPO = "abdessamad-enneguaz/mihrab-noor".trim();
+var GITHUB_REPO_STORAGE_KEY = "mihrab_github_repo_v1";
+function normalizeGithubRepo(input) {
+	const parts = (input || "").trim().replace(/^https?:\/\/(www\.)?github\.com\//i, "").replace(/\.git$/i, "").replace(/^\/+|\/+$/g, "").split("/").filter(Boolean);
+	if (parts.length >= 2) return `${parts[0]}/${parts[1]}`;
+	return DEFAULT_GITHUB_REPO;
+}
+function loadGithubRepo() {
+	if (typeof window === "undefined") return DEFAULT_GITHUB_REPO;
+	try {
+		const saved = localStorage.getItem(GITHUB_REPO_STORAGE_KEY);
+		if (saved && saved.includes("/")) return normalizeGithubRepo(saved);
+	} catch {}
+	return DEFAULT_GITHUB_REPO;
+}
+function saveGithubRepo(repo) {
+	const normalized = normalizeGithubRepo(repo);
+	if (typeof window !== "undefined") try {
+		localStorage.setItem(GITHUB_REPO_STORAGE_KEY, normalized);
+	} catch {}
+	return normalized;
+}
+function buildGithubReleaseApkUrl(repo) {
+	return `https://github.com/${normalizeGithubRepo(repo)}/releases/download/latest-apk/mihrab-noor-native.apk`;
+}
+function buildGithubActionsUrl(repo) {
+	return `https://github.com/${normalizeGithubRepo(repo)}/actions`;
 }
 // src/hooks/useAppUpdater.ts
 var BUILD_STORAGE_KEY = "naghma_active_build_id";
@@ -15927,13 +16811,7 @@ function useAppUpdater() {
 		}
 	}, [otaServerUrl]);
 	const applyUpdateNow = (0, import_react.useCallback)(async () => {
-		if (isCapacitorAppOrigin(typeof window !== "undefined" ? window.location.protocol : "https:", typeof window !== "undefined" ? window.location.hostname : "") && autoOtaSync) {
-			const targetUrl = remoteOtaTargetRef.current || otaServerUrl;
-			if (await verifyLiveEndpointReachable(targetUrl)) {
-				window.location.replace(targetUrl.replace(/\/+$/, ""));
-				return;
-			}
-		}
+		if (isCapacitorAppOrigin(typeof window !== "undefined" ? window.location.protocol : "https:", typeof window !== "undefined" ? window.location.hostname : "") && autoOtaSync) await verifyLiveEndpointReachable(remoteOtaTargetRef.current || otaServerUrl);
 		try {
 			if (window.__naghmaUpdateSW) await window.__naghmaUpdateSW(true);
 			if ("caches" in window) {
@@ -15941,6 +16819,8 @@ function useAppUpdater() {
 				await Promise.all(keys.filter((k) => !k.includes("quran-json")).map((k) => caches.delete(k)));
 			}
 		} catch {}
+		setUpdateAvailable(false);
+		setStatus("uptodate");
 		window.location.reload();
 	}, [autoOtaSync, otaServerUrl]);
 	(0, import_react.useEffect)(() => {
@@ -17031,8 +17911,10 @@ function useKhatmaReminders(lang) {
 	const [loaded, setLoaded] = (0, import_react.useState)(false);
 	const [permission, setPermission] = (0, import_react.useState)(() => {
 		if (typeof window === "undefined") return "unsupported";
+		if (isNativeAndroidPlatform()) return "default";
+		if (getCapacitorLocalNotifications()) return "default";
 		if ("Notification" in window) return Notification.permission;
-		return getCapacitorLocalNotifications() ? "default" : "unsupported";
+		return "unsupported";
 	});
 	const [promptDismissed, setPromptDismissed] = (0, import_react.useState)(() => {
 		try {
@@ -17048,6 +17930,12 @@ function useKhatmaReminders(lang) {
 		return () => window.removeEventListener(LOCATION_UPDATED_EVENT, syncLoc);
 	}, []);
 	(0, import_react.useEffect)(() => {
+		if (isNativeAndroidPlatform()) {
+			checkNativeNotificationPermission().then((perm) => {
+				setPermission(perm);
+			});
+			return;
+		}
 		const capNotif = getCapacitorLocalNotifications();
 		if (!capNotif?.checkPermissions) return;
 		capNotif.checkPermissions().then((res) => {
@@ -17098,23 +17986,26 @@ function useKhatmaReminders(lang) {
 	const syncOutsideAppSchedule = (0, import_react.useCallback)(async (nextPlan, nextPrefs, permState) => {
 		if (permState !== "granted") return;
 		const items = buildUpcomingNotificationTriggers(/* @__PURE__ */ new Date(), nextPlan, nextPrefs, activeLoc, lang);
-		const capNotif = getCapacitorLocalNotifications();
-		if (capNotif?.schedule) try {
-			if (capNotif.cancel) await capNotif.cancel({ notifications: Array.from({ length: 30 }, (_, i) => ({ id: 101 + i })) });
-			if (items.length > 0) await capNotif.schedule({ notifications: items.slice(0, 20).map((it) => ({
-				id: it.id,
-				title: it.title,
-				body: it.body,
-				schedule: {
-					at: new Date(it.fireAtMs),
-					allowWhileIdle: true
-				},
-				extra: {
-					route: it.route,
-					surahId: it.surahId ?? null
-				}
-			})) });
-		} catch {}
+		if (isNativeAndroidPlatform()) await scheduleNativeLocalNotifications(items);
+		else {
+			const capNotif = getCapacitorLocalNotifications();
+			if (capNotif?.schedule) try {
+				if (capNotif.cancel) await capNotif.cancel({ notifications: Array.from({ length: 30 }, (_, i) => ({ id: 101 + i })) });
+				if (items.length > 0) await capNotif.schedule({ notifications: items.slice(0, 20).map((it) => ({
+					id: it.id,
+					title: it.title,
+					body: it.body,
+					schedule: {
+						at: new Date(it.fireAtMs),
+						allowWhileIdle: true
+					},
+					extra: {
+						route: it.route,
+						surahId: it.surahId ?? null
+					}
+				})) });
+			} catch {}
+		}
 		if (typeof navigator !== "undefined" && "serviceWorker" in navigator) try {
 			const reg = await navigator.serviceWorker.getRegistration();
 			(reg?.active || navigator.serviceWorker.controller)?.postMessage({
@@ -17149,16 +18040,22 @@ function useKhatmaReminders(lang) {
 	]);
 	const dispatchBrowserNotification = (0, import_react.useCallback)(async (title, body, tag = "mihrab-reminder", route = "home", surahId) => {
 		if (typeof window === "undefined") return "unsupported";
+		if (isNativeAndroidPlatform()) {
+			let perm = await checkNativeNotificationPermission();
+			if (perm === "default") perm = await requestNativeNotificationPermission();
+			setPermission(perm);
+			if (perm === "granted") await fireNativeLocalNotificationNow(title, body, {
+				route,
+				surahId: surahId ?? null
+			});
+			return perm;
+		}
 		const capNotif = getCapacitorLocalNotifications();
 		if (capNotif?.schedule && permission === "granted") try {
 			await capNotif.schedule({ notifications: [{
 				id: Math.floor(Date.now() % 1e5),
 				title,
 				body,
-				schedule: {
-					at: new Date(Date.now() + 500),
-					allowWhileIdle: true
-				},
 				extra: {
 					route,
 					surahId: surahId ?? null
@@ -17210,23 +18107,28 @@ function useKhatmaReminders(lang) {
 	}, [permission]);
 	const ensureNotificationPermission = (0, import_react.useCallback)(async () => {
 		let perm = permission;
-		const capNotif = getCapacitorLocalNotifications();
-		if (capNotif?.requestPermissions) try {
-			const res = await capNotif.requestPermissions();
-			perm = res?.display === "granted" ? "granted" : res?.display === "denied" ? "denied" : "default";
+		if (isNativeAndroidPlatform()) {
+			perm = await requestNativeNotificationPermission();
 			setPermission(perm);
-		} catch {}
-		if (typeof window !== "undefined" && "Notification" in window) {
-			if (Notification.permission === "default") {
-				try {
-					perm = await Notification.requestPermission();
-				} catch {
+		} else {
+			const capNotif = getCapacitorLocalNotifications();
+			if (capNotif?.requestPermissions) try {
+				const res = await capNotif.requestPermissions();
+				perm = res?.display === "granted" ? "granted" : res?.display === "denied" ? "denied" : "default";
+				setPermission(perm);
+			} catch {}
+			if (typeof window !== "undefined" && "Notification" in window) {
+				if (Notification.permission === "default") {
+					try {
+						perm = await Notification.requestPermission();
+					} catch {
+						perm = Notification.permission;
+					}
+					setPermission(perm);
+				} else {
 					perm = Notification.permission;
+					setPermission(perm);
 				}
-				setPermission(perm);
-			} else {
-				perm = Notification.permission;
-				setPermission(perm);
 			}
 		}
 		if (perm === "granted") {
@@ -17494,7 +18396,8 @@ function usePWAInstall() {
 	const [isIOS, setIsIOS] = (0, import_react.useState)(false);
 	(0, import_react.useEffect)(() => {
 		const ua = window.navigator.userAgent.toLowerCase();
-		const isAndroidWebView = /; wv\)/.test(ua) || typeof window.Capacitor !== "undefined" || typeof window.Android !== "undefined";
+		const cap = window.Capacitor;
+		const isAndroidWebView = /; wv\)/.test(ua) || Boolean(cap?.isNativePlatform?.()) || typeof window.Android !== "undefined";
 		const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true || isAndroidWebView;
 		setIsInstalled(isStandalone);
 		setIsIOS(/iphone|ipad|ipod/.test(ua));
@@ -21825,21 +22728,21 @@ var SplashScreen = ({ isDataReady }) => {
 	});
 };
 // src/App.tsx
-var MushafView = (0, import_react.lazy)(() => __vitePreload(() => import("./MushafView-B3hS95cS.js").then((m) => ({ default: m.MushafView })), __vite__mapDeps([0,1,2])));
-var SurahsPage = (0, import_react.lazy)(() => __vitePreload(() => import("./SurahsPage-BYd9SlVH.js").then((m) => ({ default: m.SurahsPage })), __vite__mapDeps([3,1,4])));
-var QiblaPage = (0, import_react.lazy)(() => __vitePreload(() => import("./QiblaPage-QwhBByQV.js").then((m) => ({ default: m.QiblaPage })), __vite__mapDeps([5,1])));
-var AdhkarPage = (0, import_react.lazy)(() => __vitePreload(() => import("./AdhkarPage-Fogufqd7.js").then((m) => ({ default: m.AdhkarPage })), __vite__mapDeps([6,1,7,2,8])));
-var KhatmaPage = (0, import_react.lazy)(() => __vitePreload(() => import("./KhatmaPage-CuFzAl8y.js").then((m) => ({ default: m.KhatmaPage })), __vite__mapDeps([9,1,7,10])));
-var DownloadApkPage = (0, import_react.lazy)(() => __vitePreload(() => import("./DownloadApkPage-BwCEgJpW.js").then((m) => ({ default: m.DownloadApkPage })), __vite__mapDeps([11,1])));
-var VaultView = (0, import_react.lazy)(() => __vitePreload(() => import("./VaultView-CcYKRN8l.js").then((m) => ({ default: m.VaultView })), __vite__mapDeps([12,1,7,4])));
-var PrivacyPage = (0, import_react.lazy)(() => __vitePreload(() => import("./PrivacyPage-CF47VDrg.js").then((m) => ({ default: m.PrivacyPage })), __vite__mapDeps([13,1,14,15,16])));
-var TafsirDrawer = (0, import_react.lazy)(() => __vitePreload(() => import("./TafsirDrawer-BQrZkq8d.js").then((m) => ({ default: m.TafsirDrawer })), __vite__mapDeps([17,1,18])));
-var SearchModal = (0, import_react.lazy)(() => __vitePreload(() => import("./SearchModal-Ck1h7FKn.js").then((m) => ({ default: m.SearchModal })), __vite__mapDeps([19,1,14,15])));
-var InstallModal = (0, import_react.lazy)(() => __vitePreload(() => import("./InstallModal-BSG9Uu6_.js").then((m) => ({ default: m.InstallModal })), __vite__mapDeps([20,1,7])));
-var HeartGuideModal = (0, import_react.lazy)(() => __vitePreload(() => import("./HeartGuideModal-DK2GWfvp.js").then((m) => ({ default: m.HeartGuideModal })), __vite__mapDeps([21,1,18])));
-var OnboardingModal = (0, import_react.lazy)(() => __vitePreload(() => import("./OnboardingModal-Dg6C5fFR.js").then((m) => ({ default: m.OnboardingModal })), __vite__mapDeps([22,1])));
-var NotificationsModal = (0, import_react.lazy)(() => __vitePreload(() => import("./NotificationsModal-DNyGGyrU.js").then((m) => ({ default: m.NotificationsModal })), __vite__mapDeps([23,1,7,10,8])));
-var IntroLandingPage = (0, import_react.lazy)(() => __vitePreload(() => import("./IntroLandingPage-TBhKveC6.js").then((m) => ({ default: m.IntroLandingPage })), __vite__mapDeps([24,1,15,16,8])));
+var MushafView = (0, import_react.lazy)(() => __vitePreload(() => import("./MushafView-BkYbILJ3.js").then((m) => ({ default: m.MushafView })), __vite__mapDeps([0,1,2])));
+var SurahsPage = (0, import_react.lazy)(() => __vitePreload(() => import("./SurahsPage-ijpPcH7-.js").then((m) => ({ default: m.SurahsPage })), __vite__mapDeps([3,1,4])));
+var QiblaPage = (0, import_react.lazy)(() => __vitePreload(() => import("./QiblaPage-DnybgRSX.js").then((m) => ({ default: m.QiblaPage })), __vite__mapDeps([5,1])));
+var AdhkarPage = (0, import_react.lazy)(() => __vitePreload(() => import("./AdhkarPage-Cp20O3yp.js").then((m) => ({ default: m.AdhkarPage })), __vite__mapDeps([6,1,7,2,8])));
+var KhatmaPage = (0, import_react.lazy)(() => __vitePreload(() => import("./KhatmaPage-oqnQWdxO.js").then((m) => ({ default: m.KhatmaPage })), __vite__mapDeps([9,1,7,10])));
+var DownloadApkPage = (0, import_react.lazy)(() => __vitePreload(() => import("./DownloadApkPage-BP3MGElx.js").then((m) => ({ default: m.DownloadApkPage })), __vite__mapDeps([11,1,12])));
+var VaultView = (0, import_react.lazy)(() => __vitePreload(() => import("./VaultView-CC0eRSfT.js").then((m) => ({ default: m.VaultView })), __vite__mapDeps([13,1,7,4])));
+var PrivacyPage = (0, import_react.lazy)(() => __vitePreload(() => import("./PrivacyPage-hlJ1gxeW.js").then((m) => ({ default: m.PrivacyPage })), __vite__mapDeps([14,1,15,16,12,17])));
+var TafsirDrawer = (0, import_react.lazy)(() => __vitePreload(() => import("./TafsirDrawer-BW2KMwIe.js").then((m) => ({ default: m.TafsirDrawer })), __vite__mapDeps([18,1,19])));
+var SearchModal = (0, import_react.lazy)(() => __vitePreload(() => import("./SearchModal-wBZVzgnP.js").then((m) => ({ default: m.SearchModal })), __vite__mapDeps([20,1,15,16])));
+var InstallModal = (0, import_react.lazy)(() => __vitePreload(() => import("./InstallModal-B7GGlYWE.js").then((m) => ({ default: m.InstallModal })), __vite__mapDeps([21,1,7])));
+var HeartGuideModal = (0, import_react.lazy)(() => __vitePreload(() => import("./HeartGuideModal-CHx94KDU.js").then((m) => ({ default: m.HeartGuideModal })), __vite__mapDeps([22,1,19])));
+var OnboardingModal = (0, import_react.lazy)(() => __vitePreload(() => import("./OnboardingModal-Dl3q8SGc.js").then((m) => ({ default: m.OnboardingModal })), __vite__mapDeps([23,1])));
+var NotificationsModal = (0, import_react.lazy)(() => __vitePreload(() => import("./NotificationsModal-CA_L7EJp.js").then((m) => ({ default: m.NotificationsModal })), __vite__mapDeps([24,1,7,10,8])));
+var IntroLandingPage = (0, import_react.lazy)(() => __vitePreload(() => import("./IntroLandingPage-OhbLoSpb.js").then((m) => ({ default: m.IntroLandingPage })), __vite__mapDeps([25,1,16,17,8])));
 var DEFAULT_SETTINGS = {
 	theme: "light",
 	riwayat: "hafs",
@@ -22327,6 +23230,18 @@ function App() {
 			navigator.serviceWorker.removeEventListener("message", handleSwMessage);
 		};
 	}, [openSurah, navigateToRoute]);
+	(0, import_react.useEffect)(() => {
+		let cleanup = null;
+		subscribeNativeNotificationTaps(({ route, surahId }) => {
+			if (surahId) openSurah(surahId, 1);
+			else if (route) navigateToRoute(route);
+		}).then((unsub) => {
+			cleanup = unsub;
+		});
+		return () => {
+			cleanup?.();
+		};
+	}, [openSurah, navigateToRoute]);
 	const coldSurahHandledRef = (0, import_react.useRef)(false);
 	(0, import_react.useEffect)(() => {
 		if (coldSurahHandledRef.current || surahs.length === 0 || typeof window === "undefined") return;
@@ -22596,7 +23511,7 @@ function App() {
 				role: "status",
 				"aria-live": "polite",
 				"data-testid": "khatma-toast",
-				className: "fixed top-16 end-3 sm:end-6 z-50 w-[calc(100%-1.5rem)] max-w-sm rounded-2xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] p-3.5 shadow-2xl flex items-start gap-3",
+				className: "fixed top-16 end-3 sm:end-6 z-[60] w-[calc(100%-1.5rem)] max-w-sm rounded-2xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] p-3.5 shadow-2xl flex items-start gap-3",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "h-8 w-8 rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] text-[#27784C] dark:text-[#52B77F] flex items-center justify-center shrink-0",
@@ -23145,4 +24060,4 @@ var AppErrorBoundary = class extends import_react.Component {
 	}
 };
 (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppErrorBoundary, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}) }));
-export { RECITERS as $, isPrebuiltApkMissingNativePlugins as A, getVerseTextByRiwayat as B, saveStoredPrayerMethod as C, BookOpen as Ct, DEFAULT_APK_SIZE_BYTES as D, DEFAULT_APK_MIME as E, AudioLines as Et, syncActiveVerseDomHighlight as F, getBookmarkCategory as G, saveAdhkarProgress as H, formatAyahLoopProgress as I, searchQuran as J, highlightArabicWords as K, INTRO_SAMPLE_VERSES as L, ACTIVE_VERSE_ATTR as M, VERSE_KEY_ATTR as N, formatApkSizeMb as O, shouldAutoScrollToVerse as P, tokenizeVerseWords as Q, getLocalDateISO as R, saveSelectedCity as S, Bookmark as St, DEFAULT_APK_FILENAME as T, BellRing as Tt, formatBytes as U, loadAdhkarProgress as V, formatHizbLabel as W, stripTashkeel as X, stripLeadingBismillah as Y, toArabicDigits as Z, QIBLA_CITIES as _, Copy as _t, evaluateSwipeDismiss as a, Search as at, loadActiveLocation as b, ChevronRight as bt, KaabaIconSvg as c, RefreshCw as ct, triggerHaptic as d, Moon as dt, X as et, getApkDownloadUrl as f, MoonStar as ft, LOCATION_UPDATED_EVENT as g, Download as gt, fetchOfficialPrayerEntries as h, Headphones as ht, evaluatePageSwipeTurn as i, Share2 as it, loadOtaServerUrl as j, isLocalApkPath as k, NaghmaAppIconImg as l, Play as lt, computeDailyPrayerSchedule as m, LoaderCircle as mt, computePageSwipeDrag as n, Smartphone as nt, getReciterMonogram as o, RotateCcw as ot, PRAYER_METHODS as p, LocateFixed as pt, highlightLatinQuery as q, computeSheetDragOffset as r, SlidersHorizontal as rt, localizeReciterSubtitle as s, Repeat as st, ReciterPickerList as t, Sun as tt, SurahCartoucheBanner as u, Pause as ut, computeQiblaBearing as v, Compass as vt, APP_VERSION as w, Bell as wt, saveGpsLocation as x, Check as xt, getRotationGuidance as y, Clock as yt, fetchVerseFrenchTranslation as z };
+export { searchQuran as $, formatApkSizeMb as A, BellRing as At, syncActiveVerseDomHighlight as B, saveStoredPrayerMethod as C, Compass as Ct, DEFAULT_APK_SIZE_BYTES as D, Bookmark as Dt, DEFAULT_APK_MIME as E, Check as Et, saveGithubRepo as F, getVerseTextByRiwayat as G, INTRO_SAMPLE_VERSES as H, WebPlugin as I, formatBytes as J, loadAdhkarProgress as K, ACTIVE_VERSE_ATTR as L, isPrebuiltApkMissingNativePlugins as M, loadGithubRepo as N, buildGithubActionsUrl as O, BookOpen as Ot, loadOtaServerUrl as P, highlightLatinQuery as Q, VERSE_KEY_ATTR as R, saveSelectedCity as S, Copy as St, DEFAULT_APK_FILENAME as T, ChevronRight as Tt, getLocalDateISO as U, formatAyahLoopProgress as V, fetchVerseFrenchTranslation as W, getBookmarkCategory as X, formatHizbLabel as Y, highlightArabicWords as Z, QIBLA_CITIES as _, MoonStar as _t, evaluateSwipeDismiss as a, X as at, loadActiveLocation as b, Headphones as bt, KaabaIconSvg as c, SlidersHorizontal as ct, triggerHaptic as d, RotateCcw as dt, stripLeadingBismillah as et, getApkDownloadUrl as f, Repeat as ft, LOCATION_UPDATED_EVENT as g, Moon as gt, fetchOfficialPrayerEntries as h, Pause as ht, evaluatePageSwipeTurn as i, RECITERS as it, isLocalApkPath as j, AudioLines as jt, buildGithubReleaseApkUrl as k, Bell as kt, NaghmaAppIconImg as l, Share2 as lt, computeDailyPrayerSchedule as m, Play as mt, computePageSwipeDrag as n, toArabicDigits as nt, getReciterMonogram as o, Sun as ot, PRAYER_METHODS as p, RefreshCw as pt, saveAdhkarProgress as q, computeSheetDragOffset as r, tokenizeVerseWords as rt, localizeReciterSubtitle as s, Smartphone as st, ReciterPickerList as t, stripTashkeel as tt, SurahCartoucheBanner as u, Search as ut, computeQiblaBearing as v, LocateFixed as vt, APP_VERSION as w, Clock as wt, saveGpsLocation as x, Download as xt, getRotationGuidance as y, LoaderCircle as yt, shouldAutoScrollToVerse as z };

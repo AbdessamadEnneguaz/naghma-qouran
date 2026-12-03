@@ -44,6 +44,9 @@
         <meta-data
             android:name="com.capacitorjs.plugins.localnotifications.smallIcon"
             android:resource="@drawable/ic_stat_mihrab" />
+        <meta-data
+            android:name="com.capacitorjs.plugins.localnotifications.iconColor"
+            android:value="#0F5132" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

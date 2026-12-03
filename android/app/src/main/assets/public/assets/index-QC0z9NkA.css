@@ -1292,6 +1292,10 @@
     min-width: 44px;
   }
 
+  .min-w-\[160px\] {
+    min-width: 160px;
+  }
+
   .min-w-\[165px\] {
     min-width: 165px;
   }
@@ -1885,6 +1889,10 @@
 
   .bg-\[\#F4F7F5\] {
     background-color: #f4f7f5;
+  }
+
+  .bg-\[\#F4F7F5\]\/75 {
+    background-color: oklab(97.3307% -.0038003 .00159931 / .75);
   }
 
   .bg-black\/15 {
@@ -2683,6 +2691,10 @@
 
   .opacity-80 {
     opacity: .8;
+  }
+
+  .opacity-85 {
+    opacity: .85;
   }
 
   .opacity-90 {
@@ -3623,6 +3635,10 @@
 
   .dark\:bg-\[\#0A110E\]:where(.dark, .dark *) {
     background-color: #0a110e;
+  }
+
+  .dark\:bg-\[\#0A110E\]\/75:where(.dark, .dark *) {
+    background-color: oklab(16.9099% -.0121746 .00287515 / .75);
   }
 
   .dark\:bg-\[\#0D1612\]\/88:where(.dark, .dark *) {

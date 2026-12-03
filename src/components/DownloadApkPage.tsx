@@ -8,6 +8,7 @@ import {
   DEFAULT_APK_FILENAME,
   DEFAULT_APK_MIME,
   DEFAULT_APK_SIZE_BYTES,
+  buildGithubActionsUrl,
   buildGithubReleaseApkUrl,
   formatApkSizeMb,
   isLocalApkPath,
@@ -63,6 +64,7 @@ export const DownloadApkPage: React.FC<DownloadApkPageProps> = ({
   const [pwaHintVisible, setPwaHintVisible] = useState<boolean>(false);
 
   const nativeReleaseApkUrl = buildGithubReleaseApkUrl(githubRepo);
+  const githubActionsUrl = buildGithubActionsUrl(githubRepo);
 
   useEffect(() => {
     setOtaUrlDraft(otaServerUrl);
@@ -133,24 +135,6 @@ export const DownloadApkPage: React.FC<DownloadApkPageProps> = ({
           ) : (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href={nativeReleaseApkUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-testid="download-native-github-apk-cta"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#27784C] dark:bg-[#52B77F] hover:opacity-90 px-4 sm:px-5 py-3.5 text-xs sm:text-sm font-semibold text-white dark:text-[#0A110E] transition-opacity text-center"
-                >
-                  <Download className="h-4 w-4 shrink-0" strokeWidth={1.6} />
-                  <span>
-                    {lang === 'ar'
-                      ? 'تحميل Native APK (خلفية + إشعارات)'
-                      : lang === 'fr'
-                        ? 'Télécharger APK Natif (GitHub)'
-                        : 'Download Native APK (GitHub Release)'}
-                  </span>
-                  <ExternalLink className="h-3.5 w-3.5 opacity-80 shrink-0" strokeWidth={1.6} />
-                </a>
-
                 <button
                   type="button"
                   data-testid="download-instant-pwa-cta"
@@ -161,33 +145,36 @@ export const DownloadApkPage: React.FC<DownloadApkPageProps> = ({
                       setPwaHintVisible((prev) => !prev);
                     }
                   }}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] px-4 sm:px-5 py-3.5 text-xs sm:text-sm font-semibold text-[#142019] dark:text-[#F1F5F3] hover:border-[#27784C] dark:hover:border-[#52B77F] transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#27784C] dark:bg-[#52B77F] hover:opacity-90 px-4 sm:px-5 py-3.5 text-xs sm:text-sm font-semibold text-white dark:text-[#0A110E] transition-opacity text-center"
                 >
-                  <Smartphone className="h-4 w-4 shrink-0 text-[#27784C] dark:text-[#52B77F]" strokeWidth={1.6} />
+                  <Smartphone className="h-4 w-4 shrink-0" strokeWidth={1.6} />
                   <span>
                     {isInstallable
                       ? t.installNowBtn
                       : lang === 'ar'
-                        ? 'تثبيت فوري عبر Chrome (PWA)'
+                        ? 'تثبيت فوري عبر Chrome (صوت خلفية + إشعارات)'
                         : lang === 'fr'
-                          ? 'Installer PWA (Chrome)'
-                          : 'Install Instant PWA'}
+                          ? 'Installer App Chrome (Audio Arrière-plan + Alertes)'
+                          : 'Install Instant App (Background Audio + Alerts)'}
                   </span>
                 </button>
 
                 <a
-                  href={apkUrl}
-                  download={DEFAULT_APK_FILENAME}
-                  type={DEFAULT_APK_MIME}
-                  data-testid="download-page-apk-cta"
-                  onClick={() => setDownloadStarted(true)}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#0A110E] px-4 py-3 text-xs font-semibold text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3] transition-colors"
+                  href={nativeReleaseApkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="download-native-github-apk-cta"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-[#27784C]/40 dark:border-[#52B77F]/45 bg-[#F4F7F5] dark:bg-[#15241D] px-4 sm:px-5 py-3.5 text-xs sm:text-sm font-semibold text-[#142019] dark:text-[#F1F5F3] hover:border-[#27784C] dark:hover:border-[#52B77F] transition-colors text-center"
                 >
-                  <Download className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
-                  <span>{t.downloadApkCta}</span>
-                  <span className="text-[11px] opacity-85 tabular-nums" dir="ltr">
-                    ({apkSizeLabel})
+                  <Download className="h-4 w-4 shrink-0 text-[#27784C] dark:text-[#52B77F]" strokeWidth={1.6} />
+                  <span>
+                    {lang === 'ar'
+                      ? 'تحميل Native APK (GitHub CI)'
+                      : lang === 'fr'
+                        ? 'Télécharger APK Natif (GitHub CI)'
+                        : 'Download Native APK (GitHub Release)'}
                   </span>
+                  <ExternalLink className="h-3.5 w-3.5 opacity-80 shrink-0" strokeWidth={1.6} />
                 </a>
               </div>
 
@@ -204,11 +191,46 @@ export const DownloadApkPage: React.FC<DownloadApkPageProps> = ({
                 </p>
               )}
 
+              {/* Legacy Direct Shell APK Box (honest distinction from compiled native CI APK) */}
+              <div className="rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5]/75 dark:bg-[#0A110E]/75 p-3 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="space-y-0.5 min-w-0 flex-1">
+                  <div className="text-[11px] font-semibold text-[#142019] dark:text-[#F1F5F3]">
+                    {lang === 'ar'
+                      ? 'ملف APK احتياطي مباشر (للقراءة دون اتصال فقط)'
+                      : lang === 'fr'
+                        ? 'APK WebView de secours (lecture hors ligne uniquement)'
+                        : 'Fallback Offline Shell APK (No Background Service)'}
+                  </div>
+                  <p className="text-[11px] text-[#5A6B62] dark:text-[#92A59B] leading-snug">
+                    {lang === 'ar'
+                      ? 'احذف أي نسخة APK قديمة من الهاتف أولاً قبل التثبيت. للصوت في الخلفية والإشعارات خارج التطبيق استخدم زر التثبيت عبر Chrome أو Native APK من GitHub.'
+                      : lang === 'fr'
+                        ? 'Désinstallez toute ancienne version avant d’installer ce fichier. Pour l’audio en arrière-plan et les notifications téléphone, utilisez Chrome PWA ou l’APK Natif GitHub.'
+                        : 'Uninstall any prior APK before installing. For background audio and phone notifications, use Chrome PWA or the Native APK built on GitHub Actions.'}
+                  </p>
+                </div>
+
+                <a
+                  href={apkUrl}
+                  download={DEFAULT_APK_FILENAME}
+                  type={DEFAULT_APK_MIME}
+                  data-testid="download-page-apk-cta"
+                  onClick={() => setDownloadStarted(true)}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] px-3.5 py-2 text-xs font-semibold text-[#142019] dark:text-[#F1F5F3] hover:border-[#27784C] transition-colors shrink-0"
+                >
+                  <Download className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+                  <span>{t.downloadApkCta}</span>
+                  <span className="text-[11px] opacity-85 tabular-nums" dir="ltr">
+                    ({apkSizeLabel})
+                  </span>
+                </a>
+              </div>
+
               {downloadStarted && (
                 <p className="text-xs font-medium text-[#27784C] dark:text-[#52B77F]">
                   {lang === 'ar'
-                    ? 'بدأ تنزيل mihrab-noor.apk — افتح الملف من إشعارات المتصفح للتثبيت.'
-                    : 'Downloading mihrab-noor.apk — open the file from your browser downloads to install.'}
+                    ? 'بدأ تنزيل mihrab-noor.apk — احذف أي نسخة سابقة ثم افتح الملف للتثبيت.'
+                    : 'Downloading mihrab-noor.apk — uninstall any earlier build first, then open the downloaded file.'}
                 </p>
               )}
 
@@ -235,7 +257,7 @@ export const DownloadApkPage: React.FC<DownloadApkPageProps> = ({
                   value={githubRepoDraft}
                   onChange={(e) => setGithubRepoDraft(e.target.value)}
                   placeholder="owner/repo"
-                  className="flex-1 min-w-[180px] rounded-lg border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] px-2.5 py-1.5 text-xs text-[#142019] dark:text-[#F1F5F3] font-mono"
+                  className="flex-1 min-w-[160px] rounded-lg border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] px-2.5 py-1.5 text-xs text-[#142019] dark:text-[#F1F5F3] font-mono"
                 />
                 <button
                   type="submit"
@@ -250,6 +272,15 @@ export const DownloadApkPage: React.FC<DownloadApkPageProps> = ({
                       ? 'تحديث الرابط'
                       : 'Set Release Link'}
                 </button>
+                <a
+                  href={githubActionsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] px-2.5 py-1.5 text-[11px] font-semibold text-[#27784C] dark:text-[#52B77F]"
+                >
+                  <span>{lang === 'ar' ? 'سجل البناء' : 'CI Builds'}</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
               </form>
             </div>
           )}
