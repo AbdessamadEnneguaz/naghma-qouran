@@ -282,6 +282,20 @@ html.dark [data-verse-key][data-active-verse="true"] {
   background-color: rgba(68, 173, 114, 0.18);
 }
 
+/* Word-by-word voice tracking highlight without altering metrics or breaking Arabic ligatures */
+[data-word-key][data-active-word="true"] {
+  background-color: rgba(39, 120, 76, 0.24);
+  color: #14532d;
+  border-radius: 0.28rem;
+  box-shadow: 0 2px 0 0 rgba(39, 120, 76, 0.72);
+}
+
+html.dark [data-word-key][data-active-word="true"] {
+  background-color: rgba(82, 183, 127, 0.3);
+  color: #ecfdf5;
+  box-shadow: 0 2px 0 0 rgba(110, 231, 183, 0.85);
+}
+
 /* Subtle architectural scrollbar */
 ::-webkit-scrollbar {
   width: 5px;

@@ -168,6 +168,84 @@ export function stripTashkeel(input: string): string {
     .trim();
 }
 
+function normalizeLatinSurahQuery(input: string): string {
+  return input
+    .toLowerCase()
+    .replace(/^(surah|sura|sourate|surat)\s+/i, '')
+    .replace(/['’`-]/g, '')
+    .replace(/^al\s*/i, 'al')
+    .replace(/aa+/g, 'a')
+    .replace(/ee+/g, 'i')
+    .replace(/oo+/g, 'u')
+    .replace(/ou/g, 'u')
+    .replace(/eh/g, 'ah')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function normalizeArabicSurahQuery(input: string): string {
+  return stripTashkeel(input)
+    .replace(/^(سوره|سورة)\s+/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Matches 114 Surahs reliably across Arabic names (with/without tashkeel or "سورة" prefix),
+ * English/French names, transliteration variants (e.g. yasin/yaseen, kahf, baqarah), or Surah number.
+ */
+export function filterSurahsByQuery(surahs: SurahMeta[], query: string): SurahMeta[] {
+  const raw = query.trim();
+  if (!raw) return surahs;
+
+  const numericStr = raw.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  if (/^\d{1,3}$/.test(numericStr)) {
+    const exactId = Number(numericStr);
+    const exact = surahs.filter((s) => s.id === exactId);
+    if (exact.length > 0) return exact;
+    return surahs.filter((s) => String(s.id).startsWith(numericStr));
+  }
+
+  const qRawLower = raw.toLowerCase();
+  const qLatin = normalizeLatinSurahQuery(raw);
+  const qAr = normalizeArabicSurahQuery(raw);
+  const qArNoAl = qAr.replace(/^ال/, '');
+
+  return surahs.filter((s) => {
+    const arName = normalizeArabicSurahQuery(s.nameAr);
+    const arNameNoAl = arName.replace(/^ال/, '');
+    if (
+      qAr.length > 0 &&
+      (arName.includes(qAr) || (qArNoAl.length >= 2 && arNameNoAl.includes(qArNoAl)))
+    ) {
+      return true;
+    }
+
+    if (
+      s.nameEn.toLowerCase().includes(qRawLower) ||
+      s.transliteration.toLowerCase().includes(qRawLower) ||
+      s.meaningEn.toLowerCase().includes(qRawLower) ||
+      s.meaningFr.toLowerCase().includes(qRawLower)
+    ) {
+      return true;
+    }
+
+    if (qLatin.length >= 2) {
+      const latinFields = [s.nameEn, s.transliteration, s.meaningEn, s.meaningFr].map((f) =>
+        normalizeLatinSurahQuery(f)
+      );
+      const qLatinNoAl = qLatin.replace(/^al/, '');
+      return latinFields.some(
+        (lf) =>
+          lf.includes(qLatin) ||
+          (qLatinNoAl.length >= 2 && lf.replace(/^al/, '').includes(qLatinNoAl))
+      );
+    }
+
+    return false;
+  });
+}
+
 export function formatAudioTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
   const total = Math.floor(seconds);

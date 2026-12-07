@@ -1,6 +1,6 @@
 import { a as __toESM, n as createLucideIcon, r as require_react, t as require_jsx_runtime } from "./jsx-runtime-C_MSr2-h.js";
 import { t as ArrowRight } from "./arrow-right-LLkBzNqC.js";
-import { At as BellRing, Ct as Compass, H as INTRO_SAMPLE_VERSES, Ot as BookOpen, _t as MoonStar, bt as Headphones, d as triggerHaptic, gt as Moon, ht as Pause, l as NaghmaAppIconImg, mt as Play, ot as Sun, st as Smartphone, xt as Download } from "./index-CNcNLvCg.js";
+import { Dt as Compass, Ft as BellRing, K as INTRO_SAMPLE_VERSES, Nt as BookOpen, Tt as Download, bt as Moon, d as triggerHaptic, dt as Smartphone, l as NaghmaAppIconImg, ut as Sun, vt as Play, wt as Headphones, xt as MoonStar, yt as Pause } from "./index-vqvfy9Vq.js";
 import { t as ShieldCheck } from "./shield-check-DpL6Rklr.js";
 import { t as Sparkles } from "./sparkles-B8fhnMj3.js";
 /**
@@ -233,16 +233,16 @@ var IntroLandingPage = ({ lang, t, theme, riwayat, isPlayingSample, playingSurah
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 gloss-sheen opacity-80" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "relative z-10 max-w-3xl space-y-5",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/25 px-3.5 py-1 text-[11px] font-bold tracking-wide",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "h-2 w-2 rounded-full bg-[#6EE7B7] led-dot-pulse animate-pulse" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: copy.badge })]
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/25 px-3.5 py-1 text-xs font-semibold tracking-wide",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: copy.badge })
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-								className: "text-2xl sm:text-4xl font-bold leading-tight tracking-tight",
+								className: "text-2xl sm:text-4xl font-bold leading-tight tracking-tight text-balance",
 								children: copy.heroTitle
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-sm sm:text-base text-white/88 leading-relaxed max-w-2xl",
+								className: "text-sm sm:text-base text-white/90 leading-relaxed max-w-2xl",
 								children: copy.heroSubtitle
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -250,19 +250,19 @@ var IntroLandingPage = ({ lang, t, theme, riwayat, isPlayingSample, playingSurah
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "rounded-2xl bg-white/10 border border-white/20 p-4 backdrop-blur-md space-y-1.5",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-xs font-bold text-[#A7F3D0]",
+										className: "text-xs sm:text-sm font-bold text-[#A7F3D0]",
 										children: copy.whatIsLabel
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-xs leading-relaxed text-white/90",
+										className: "text-xs sm:text-sm leading-relaxed text-white/92",
 										children: copy.whatIsDesc
 									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "rounded-2xl bg-white/10 border border-white/20 p-4 backdrop-blur-md space-y-1.5",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-xs font-bold text-[#A7F3D0]",
+										className: "text-xs sm:text-sm font-bold text-[#A7F3D0]",
 										children: copy.whyUseLabel
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-xs leading-relaxed text-white/90",
+										className: "text-xs sm:text-sm leading-relaxed text-white/92",
 										children: copy.whyUseDesc
 									})]
 								})]

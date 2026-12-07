@@ -216,6 +216,37 @@ export async function loadPageVerses(page: number): Promise<QuranVerse[]> {
   return hydrated;
 }
 
+const surahVersesMemCache = new Map<number, QuranVerse[]>();
+
+/**
+ * Loads ALL verses belonging to `surah` (1..114), even across multi-page Surahs,
+ * so acoustic timing alignment and full-Surah validation never operate on a single-page slice.
+ */
+export async function loadSurahVerses(surah: number): Promise<QuranVerse[]> {
+  if (!Number.isInteger(surah) || surah < 1 || surah > 114) return [];
+  const cached = surahVersesMemCache.get(surah);
+  if (cached && cached.length > 0) return cached;
+
+  if (allVersesMemCache && allVersesMemCache.length === 6236) {
+    const slice = allVersesMemCache.filter((v) => v.surah === surah);
+    surahVersesMemCache.set(surah, slice);
+    return slice;
+  }
+
+  const rows = await ensureFullHafsRows();
+  const targetRows: Array<{index: number; row: CompactHafsRow}> = [];
+  for (let i = 0; i < rows.length; i++) {
+    if (rows[i][0] === surah) {
+      targetRows.push({index: i, row: rows[i]});
+    } else if (targetRows.length > 0) {
+      break;
+    }
+  }
+  const hydrated = hydratePageRows(targetRows, false);
+  surahVersesMemCache.set(surah, hydrated);
+  return hydrated;
+}
+
 /**
  * Finds the exact verse and its containing Mushaf page on demand
  * without holding all 6,236 verses in React state.

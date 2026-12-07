@@ -348,28 +348,27 @@ export const IntroLandingPage: React.FC<IntroLandingPageProps> = ({
         <section className="rounded-3xl emerald-3d-hero led-backdrop p-6 sm:p-10 text-white relative overflow-hidden">
           <div className="pointer-events-none absolute inset-0 gloss-sheen opacity-80" />
           <div className="relative z-10 max-w-3xl space-y-5">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/25 px-3.5 py-1 text-[11px] font-bold tracking-wide">
-              <span className="h-2 w-2 rounded-full bg-[#6EE7B7] led-dot-pulse animate-pulse" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/25 px-3.5 py-1 text-xs font-semibold tracking-wide">
               <span>{copy.badge}</span>
             </div>
 
-            <h1 className="text-2xl sm:text-4xl font-bold leading-tight tracking-tight">
+            <h1 className="text-2xl sm:text-4xl font-bold leading-tight tracking-tight text-balance">
               {copy.heroTitle}
             </h1>
 
-            <p className="text-sm sm:text-base text-white/88 leading-relaxed max-w-2xl">
+            <p className="text-sm sm:text-base text-white/90 leading-relaxed max-w-2xl">
               {copy.heroSubtitle}
             </p>
 
             {/* Quick What & Why Summary Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div className="rounded-2xl bg-white/10 border border-white/20 p-4 backdrop-blur-md space-y-1.5">
-                <div className="text-xs font-bold text-[#A7F3D0]">{copy.whatIsLabel}</div>
-                <p className="text-xs leading-relaxed text-white/90">{copy.whatIsDesc}</p>
+                <div className="text-xs sm:text-sm font-bold text-[#A7F3D0]">{copy.whatIsLabel}</div>
+                <p className="text-xs sm:text-sm leading-relaxed text-white/92">{copy.whatIsDesc}</p>
               </div>
               <div className="rounded-2xl bg-white/10 border border-white/20 p-4 backdrop-blur-md space-y-1.5">
-                <div className="text-xs font-bold text-[#A7F3D0]">{copy.whyUseLabel}</div>
-                <p className="text-xs leading-relaxed text-white/90">{copy.whyUseDesc}</p>
+                <div className="text-xs sm:text-sm font-bold text-[#A7F3D0]">{copy.whyUseLabel}</div>
+                <p className="text-xs sm:text-sm leading-relaxed text-white/92">{copy.whyUseDesc}</p>
               </div>
             </div>
 

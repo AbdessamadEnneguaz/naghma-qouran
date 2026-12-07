@@ -86,7 +86,7 @@ export const Header: React.FC<HeaderProps> = ({
                 onNavigate(link.id);
               }}
               aria-current={activeRoute === link.id ? 'page' : undefined}
-              className={`relative whitespace-nowrap shrink-0 py-1 tactile-press ${
+              className={`relative whitespace-nowrap shrink-0 py-1.5 tactile-press ${
                 activeRoute === link.id
                   ? 'text-[#27784C] dark:text-[#52B77F] font-semibold'
                   : 'text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3]'
@@ -96,7 +96,7 @@ export const Header: React.FC<HeaderProps> = ({
               {activeRoute === link.id && (
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-1 -bottom-0.5 h-[2px] rounded-full bg-[#27784C] dark:bg-[#52B77F] led-dot-pulse"
+                  className="absolute inset-x-1 -bottom-0.5 h-[2.5px] rounded-full bg-[#27784C] dark:bg-[#52B77F]"
                 />
               )}
             </button>
@@ -113,13 +113,13 @@ export const Header: React.FC<HeaderProps> = ({
                 onNavigate('download');
               }}
               aria-label={t.downloadApkBtn}
-              className={`h-8.5 px-3 rounded-xl text-xs font-semibold tactile-press whitespace-nowrap shrink-0 ${
+              className={`h-9 px-3 rounded-xl text-xs font-semibold tactile-press whitespace-nowrap shrink-0 ${
                 activeRoute === 'download'
                   ? 'btn-3d-emerald text-white'
                   : 'led-icon-tile text-[#27784C] dark:text-[#52B77F]'
               }`}
             >
-              APK
+              {lang === 'ar' ? 'التطبيق' : 'APK'}
             </button>
           )}
           <button
@@ -131,17 +131,15 @@ export const Header: React.FC<HeaderProps> = ({
             }}
             aria-label={lang === 'ar' ? 'إشعارات التطبيق' : 'App Notifications'}
             title={lang === 'ar' ? 'إشعارات التطبيق' : 'App Notifications'}
-            className="relative h-8.5 w-8.5 flex items-center justify-center rounded-xl led-icon-tile text-[#27784C] dark:text-[#52B77F]"
+            className="relative h-9 w-9 flex items-center justify-center rounded-xl led-icon-tile text-[#27784C] dark:text-[#52B77F]"
           >
-            <Bell className="h-4 w-4" strokeWidth={1.8} />
-            <span
-              aria-hidden="true"
-              className={`absolute top-1.5 end-1.5 h-2 w-2 rounded-full transition-opacity ${
-                hasActiveNotifications
-                  ? 'bg-emerald-500 led-dot-pulse opacity-100'
-                  : 'bg-[#27784C]/40 dark:bg-[#52B77F]/50 opacity-75'
-              }`}
-            />
+            <Bell className="h-4 w-4" strokeWidth={1.85} />
+            {hasActiveNotifications && (
+              <span
+                aria-hidden="true"
+                className="absolute top-1.5 end-1.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#0D1612]"
+              />
+            )}
           </button>
           <button
             type="button"
@@ -157,7 +155,7 @@ export const Header: React.FC<HeaderProps> = ({
                   ? 'التبديل إلى العربية'
                   : 'Switch interface to English'
             }
-            className="h-8.5 px-2.5 rounded-xl surface-3d tactile-press text-xs font-semibold text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3] whitespace-nowrap shrink-0"
+            className="h-9 px-2.5 rounded-xl surface-3d tactile-press text-xs font-semibold text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3] whitespace-nowrap shrink-0"
           >
             {t.langToggleLabel}
           </button>
@@ -168,7 +166,7 @@ export const Header: React.FC<HeaderProps> = ({
               onToggleTheme();
             }}
             aria-label={theme === 'dark' ? t.themeToLight : t.themeToDark}
-            className="h-8.5 w-8.5 flex items-center justify-center rounded-xl led-icon-tile text-[#27784C] dark:text-[#52B77F]"
+            className="h-9 w-9 flex items-center justify-center rounded-xl led-icon-tile text-[#27784C] dark:text-[#52B77F]"
           >
             {theme === 'dark' ? (
               <Sun className="h-4 w-4" strokeWidth={1.75} />

@@ -61,3 +61,64 @@ test('syncActiveVerseDomHighlight toggles [data-verse-key] attributes without to
   syncActiveVerseDomHighlight(2, 2, false, mockRoot);
   assert.equal(el2.getAttribute(ACTIVE_VERSE_ATTR), null);
 });
+
+test('syncActiveWordDomHighlight and isRectComfortablyInView track spoken word cleanly', async () => {
+  const {
+    ACTIVE_WORD_ATTR,
+    ACTIVE_WORD_CLASS,
+    WORD_KEY_ATTR,
+    isRectComfortablyInView,
+    syncActiveWordDomHighlight,
+  } = await import('./verseHighlightDom');
+
+  class MockWordEl {
+    attrs = new Map<string, string>();
+    classList = {
+      set: new Set<string>(),
+      add: (c: string) => this.classList.set.add(c),
+      remove: (c: string) => this.classList.set.delete(c),
+    };
+    constructor(key: string) {
+      this.attrs.set(WORD_KEY_ATTR, key);
+    }
+    getAttribute(name: string) {
+      return this.attrs.get(name) ?? null;
+    }
+    setAttribute(name: string, val: string) {
+      this.attrs.set(name, val);
+    }
+    removeAttribute(name: string) {
+      this.attrs.delete(name);
+    }
+  }
+
+  const w0 = new MockWordEl('1:2:0');
+  const w1 = new MockWordEl('1:2:1');
+  const els = [w0, w1];
+  const mockRoot = {
+    querySelectorAll: (sel: string) =>
+      els.filter((e) => sel.includes(ACTIVE_WORD_ATTR) && e.getAttribute(ACTIVE_WORD_ATTR) === 'true'),
+    querySelector: (sel: string) =>
+      els.find((e) => sel.includes(`"${e.getAttribute(WORD_KEY_ATTR)}"`)) ?? null,
+  } as unknown as ParentNode;
+
+  syncActiveWordDomHighlight(1, 2, 0, true, mockRoot);
+  assert.equal(w0.getAttribute(ACTIVE_WORD_ATTR), 'true');
+  assert.equal(w0.classList.set.has(ACTIVE_WORD_CLASS), true);
+
+  syncActiveWordDomHighlight(1, 2, 1, true, mockRoot);
+  assert.equal(w0.getAttribute(ACTIVE_WORD_ATTR), null);
+  assert.equal(w1.getAttribute(ACTIVE_WORD_ATTR), 'true');
+
+  syncActiveWordDomHighlight(1, 2, null, false, mockRoot);
+  assert.equal(w1.getAttribute(ACTIVE_WORD_ATTR), null);
+
+  assert.equal(
+    isRectComfortablyInView({top: 200, bottom: 250, viewportHeight: 800}),
+    true
+  );
+  assert.equal(
+    isRectComfortablyInView({top: 700, bottom: 750, viewportHeight: 800}),
+    false
+  );
+});

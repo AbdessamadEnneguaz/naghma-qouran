@@ -340,3 +340,80 @@ export function getRotationGuidance(
     labelAr: `أدِر الهاتف ${absDeg}° إلى اليمين`,
   };
 }
+
+export function normalizeDegrees(deg: number): number {
+  if (!Number.isFinite(deg)) return 0;
+  return ((deg % 360) + 360) % 360;
+}
+
+/**
+ * Computes tilt-compensated compass heading (0..360 clockwise from North) from
+ * W3C DeviceOrientation Euler angles (alpha, beta, gamma) plus screen orientation angle.
+ * Handles both flat/slightly-tilted holding (|beta| <= 65°) and upright holding (|beta| > 65°).
+ */
+export function computeTiltCompensatedHeading(params: {
+  alpha: number;
+  beta?: number | null;
+  gamma?: number | null;
+  screenAngle?: number;
+}): number {
+  const {alpha, beta = 0, gamma = 0, screenAngle = 0} = params;
+  const safeBeta = typeof beta === 'number' && Number.isFinite(beta) ? beta : 0;
+  const safeGamma = typeof gamma === 'number' && Number.isFinite(gamma) ? gamma : 0;
+  const safeScreen = Number.isFinite(screenAngle) ? screenAngle : 0;
+
+  const a = alpha * DEG_TO_RAD;
+  const b = safeBeta * DEG_TO_RAD;
+  const g = safeGamma * DEG_TO_RAD;
+
+  const cA = Math.cos(a);
+  const sA = Math.sin(a);
+  const cB = Math.cos(b);
+  const sB = Math.sin(b);
+  const cG = Math.cos(g);
+  const sG = Math.sin(g);
+
+  let east: number;
+  let north: number;
+
+  if (Math.abs(safeBeta) > 65) {
+    // Phone held upright: project the camera/back vector (-Z_device) onto Earth horizontal plane
+    const sign = safeBeta >= 0 ? 1 : -1;
+    east = -sign * (cA * sG + sA * sB * cG);
+    north = -sign * (sA * sG - cA * sB * cG);
+  } else {
+    // Phone held flat or angled: project top edge (+Y_device) onto Earth horizontal plane
+    east = -sA * cB;
+    north = cA * cB;
+  }
+
+  if (Math.hypot(east, north) < 1e-4) {
+    return normalizeDegrees(360 - alpha + safeScreen);
+  }
+
+  const headingRad = Math.atan2(east, north);
+  return normalizeDegrees(headingRad * RAD_TO_DEG + safeScreen);
+}
+
+/**
+ * Smoothly updates an unwrapped compass angle using shortest-arc interpolation so
+ * 359° -> 1° transitions never cause a full 358° backward CSS rotation jump.
+ */
+export function smoothHeadingAngle(
+  prevUnwrappedDeg: number | null,
+  rawHeadingDeg: number,
+  factor = 0.24
+): {unwrappedDeg: number; displayHeadingDeg: number} {
+  const cleanRaw = normalizeDegrees(rawHeadingDeg);
+  if (prevUnwrappedDeg === null || !Number.isFinite(prevUnwrappedDeg)) {
+    const rounded = Math.round(cleanRaw) % 360;
+    return {unwrappedDeg: cleanRaw, displayHeadingDeg: rounded};
+  }
+  const prevMod = normalizeDegrees(prevUnwrappedDeg);
+  const shortestDelta = (((cleanRaw - prevMod) % 360) + 540) % 360 - 180;
+  const clampedFactor = Math.max(0.05, Math.min(1, factor));
+  const unwrappedDeg = prevUnwrappedDeg + shortestDelta * clampedFactor;
+  const displayHeadingDeg = Math.round(normalizeDegrees(unwrappedDeg)) % 360;
+  return {unwrappedDeg, displayHeadingDeg};
+}
+

@@ -588,15 +588,15 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                   <div className="pointer-events-none absolute inset-0 gloss-sheen" />
                   <span className="relative z-10 h-12 w-12 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center font-bold text-sm shrink-0">
                     {isPlaying ? (
-                      <AudioLines className="h-5 w-5 animate-pulse" strokeWidth={2} />
+                      <AudioLines className="h-5 w-5" strokeWidth={2} />
                     ) : (
                       getReciterMonogram(reciter.nameEn)
                     )}
                   </span>
                   <div className="relative z-10 min-w-0 flex-1 space-y-0.5">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-white/80">
+                    <div className="text-xs font-semibold text-white/85">
                       {lang === 'ar'
-                        ? `القارئ الحالي · اضغط لاختيار من ${toArabicDigits(RECITERS.length)} قارئ`
+                        ? `القارئ الحالي · اختر من ${toArabicDigits(RECITERS.length)} قارئ`
                         : lang === 'fr'
                           ? `Récitateur · Choisir parmi ${RECITERS.length}`
                           : `Active Reciter · Choose from ${RECITERS.length}`}
@@ -604,7 +604,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                     <div className="text-sm sm:text-base font-bold truncate">
                       {lang === 'ar' ? reciter.nameAr : reciter.nameEn}
                     </div>
-                    <div className="text-[11px] text-white/85 truncate">
+                    <div className="text-xs text-white/90 truncate">
                       {localizeReciterSubtitle(reciter, lang)}
                     </div>
                   </div>
@@ -654,7 +654,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                         {lang === 'ar' ? 'سرعة التلاوة' : lang === 'fr' ? 'Vitesse' : 'Speed'}
                       </div>
                       <p
-                        className={`text-[10.5px] leading-snug mt-0.5 ${
+                        className={`text-xs leading-snug mt-0.5 ${
                           playbackSpeed !== 1
                             ? 'text-white/85'
                             : 'text-[#5A6B62] dark:text-[#92A59B]'
@@ -713,7 +713,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                         {lang === 'ar' ? 'تكرار الآية' : lang === 'fr' ? 'Répétition' : 'Repeat'}
                       </div>
                       <p
-                        className={`text-[10.5px] leading-snug mt-0.5 ${
+                        className={`text-xs leading-snug mt-0.5 ${
                           loopMode !== 'none'
                             ? 'text-white/85'
                             : 'text-[#5A6B62] dark:text-[#92A59B]'
@@ -775,7 +775,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                         {isListening ? t.micStop : t.micRecite}
                       </div>
                       <p
-                        className={`text-[10.5px] leading-snug mt-0.5 ${
+                        className={`text-xs leading-snug mt-0.5 ${
                           isListening
                             ? 'text-white/85'
                             : 'text-[#5A6B62] dark:text-[#92A59B]'
@@ -831,7 +831,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                         {t.hifzMode}
                       </div>
                       <p
-                        className={`text-[10.5px] leading-snug mt-0.5 ${
+                        className={`text-xs leading-snug mt-0.5 ${
                           hifzMode ? 'text-white/85' : 'text-[#5A6B62] dark:text-[#92A59B]'
                         }`}
                       >
@@ -886,7 +886,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                         {lang === 'ar' ? 'الترجمة' : lang === 'fr' ? 'Traduction' : 'Translation'}
                       </div>
                       <p
-                        className={`text-[10.5px] leading-snug mt-0.5 ${
+                        className={`text-xs leading-snug mt-0.5 ${
                           settings.showTranslation
                             ? 'text-white/85'
                             : 'text-[#5A6B62] dark:text-[#92A59B]'
@@ -943,7 +943,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                         {lang === 'ar' ? 'مؤقت النوم' : lang === 'fr' ? 'Minuteur' : 'Sleep Timer'}
                       </div>
                       <p
-                        className={`text-[10.5px] leading-snug mt-0.5 ${
+                        className={`text-xs leading-snug mt-0.5 ${
                           sleepTimer !== 0
                             ? 'text-white/85'
                             : 'text-[#5A6B62] dark:text-[#92A59B]'
@@ -1014,7 +1014,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                               : 'Save Offline'}
                         </div>
                         <p
-                          className={`text-[10.5px] leading-snug mt-0.5 ${
+                          className={`text-xs leading-snug mt-0.5 ${
                             isCurrentSurahOffline
                               ? 'text-white/85'
                               : 'text-[#5A6B62] dark:text-[#92A59B]'
@@ -1068,7 +1068,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                           {t.wakeLockLabel}
                         </div>
                         <p
-                          className={`text-[10.5px] leading-snug mt-0.5 ${
+                          className={`text-xs leading-snug mt-0.5 ${
                             wakeLockEnabled
                               ? 'text-white/85'
                               : 'text-[#5A6B62] dark:text-[#92A59B]'
@@ -1094,7 +1094,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                       <div className="text-xs sm:text-sm font-bold text-[#142019] dark:text-[#F1F5F3]">
                         {t.talqeenTitle}
                       </div>
-                      <p className="text-[11px] text-[#5A6B62] dark:text-[#92A59B]">
+                      <p className="text-xs text-[#5A6B62] dark:text-[#92A59B]">
                         {reciter.mode === 'ayah' ? t.talqeenDesc : t.talqeenSwitchAyahNote}
                       </p>
                     </div>

@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(MihrabMediaPlugin.class);
+        registerPlugin(MihrabCompassPlugin.class);
         super.onCreate(savedInstanceState);
 
         if (getBridge() != null) {

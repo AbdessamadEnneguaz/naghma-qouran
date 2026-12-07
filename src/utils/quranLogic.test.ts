@@ -345,4 +345,58 @@ test('highlightArabicWords preserves whole words without breaking ligatures and 
   );
 });
 
+test('filterSurahsByQuery matches Arabic, prefixed Surah queries, transliteration aliases, and numbers', async () => {
+  const {filterSurahsByQuery} = await import('./quranLogic');
+  const list: SurahMeta[] = [
+    {
+      id: 1,
+      nameAr: 'سُورَةُ ٱلْفَاتِحَةِ',
+      nameEn: 'Al-Faatiha',
+      meaningEn: 'The Opening',
+      meaningFr: "L'ouverture",
+      transliteration: 'Al-Fatihah',
+      revelationType: 'Meccan',
+      totalAyahs: 7,
+      startPage: 1,
+      endPage: 1,
+      juzStart: 1,
+    },
+    {
+      id: 18,
+      nameAr: 'سُورَةُ ٱلْكَهْفِ',
+      nameEn: 'Al-Kahf',
+      meaningEn: 'The Cave',
+      meaningFr: 'La Caverne',
+      transliteration: 'Al-Kahf',
+      revelationType: 'Meccan',
+      totalAyahs: 110,
+      startPage: 293,
+      endPage: 304,
+      juzStart: 15,
+    },
+    {
+      id: 36,
+      nameAr: 'سُورَةُ يَسٓ',
+      nameEn: 'Yaseen',
+      meaningEn: 'Yaseen',
+      meaningFr: 'Ya-Sin',
+      transliteration: 'Ya-Sin',
+      revelationType: 'Meccan',
+      totalAyahs: 83,
+      startPage: 440,
+      endPage: 445,
+      juzStart: 22,
+    },
+  ];
+
+  assert.deepEqual(filterSurahsByQuery(list, 'الكهف').map((s) => s.id), [18]);
+  assert.deepEqual(filterSurahsByQuery(list, 'سورة الكهف').map((s) => s.id), [18]);
+  assert.deepEqual(filterSurahsByQuery(list, 'kahf').map((s) => s.id), [18]);
+  assert.deepEqual(filterSurahsByQuery(list, '18').map((s) => s.id), [18]);
+  assert.deepEqual(filterSurahsByQuery(list, 'yasin').map((s) => s.id), [36]);
+  assert.deepEqual(filterSurahsByQuery(list, 'fatiha').map((s) => s.id), [1]);
+  assert.deepEqual(filterSurahsByQuery(list, '١٨').map((s) => s.id), [18]);
+});
+
+
 

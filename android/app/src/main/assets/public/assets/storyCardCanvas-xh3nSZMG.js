@@ -1,4 +1,4 @@
-import { nt as toArabicDigits } from "./index-CNcNLvCg.js";
+import { ot as toArabicDigits } from "./index-vqvfy9Vq.js";
 // src/utils/storyCardCanvas.ts
 function wrapLines(ctx, text, maxWidth) {
 	const words = text.split(/\s+/).filter(Boolean);

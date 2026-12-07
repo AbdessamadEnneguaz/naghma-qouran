@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/MushafView-BkYbILJ3.js","assets/jsx-runtime-C_MSr2-h.js","assets/chevron-left-fK3TiImw.js","assets/SurahsPage-ijpPcH7-.js","assets/trash-2-ZTSwKDgM.js","assets/QiblaPage-DnybgRSX.js","assets/AdhkarPage-Cp20O3yp.js","assets/circle-check-BpkttCqY.js","assets/sparkles-B8fhnMj3.js","assets/KhatmaPage-oqnQWdxO.js","assets/send-DGsZX9lW.js","assets/DownloadApkPage-BP3MGElx.js","assets/external-link-Co59r0nB.js","assets/VaultView-CC0eRSfT.js","assets/PrivacyPage-hlJ1gxeW.js","assets/arrow-left-NYAY938H.js","assets/arrow-right-LLkBzNqC.js","assets/shield-check-DpL6Rklr.js","assets/TafsirDrawer-BW2KMwIe.js","assets/storyCardCanvas-8rUMbBxw.js","assets/SearchModal-wBZVzgnP.js","assets/InstallModal-B7GGlYWE.js","assets/HeartGuideModal-CHx94KDU.js","assets/OnboardingModal-Dl3q8SGc.js","assets/NotificationsModal-CA_L7EJp.js","assets/IntroLandingPage-OhbLoSpb.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/MushafView-COHgZL9M.js","assets/jsx-runtime-C_MSr2-h.js","assets/chevron-left-fK3TiImw.js","assets/SurahsPage-ByW-e5Ju.js","assets/trash-2-ZTSwKDgM.js","assets/QiblaPage-BY8cfOw2.js","assets/shield-check-DpL6Rklr.js","assets/AdhkarPage-BE5O0ANM.js","assets/circle-check-BpkttCqY.js","assets/sparkles-B8fhnMj3.js","assets/KhatmaPage-B5N1VWWt.js","assets/send-DGsZX9lW.js","assets/DownloadApkPage-DEFD4Br6.js","assets/external-link-Co59r0nB.js","assets/VaultView-0tRUyS5v.js","assets/PrivacyPage-hlJ1gxeW.js","assets/arrow-left-NYAY938H.js","assets/arrow-right-LLkBzNqC.js","assets/TafsirDrawer-1kBgxoob.js","assets/storyCardCanvas-xh3nSZMG.js","assets/SearchModal-zTLVRTVu.js","assets/InstallModal-GcYO_7bd.js","assets/HeartGuideModal-CUDqkXKs.js","assets/OnboardingModal-B32g62cv.js","assets/NotificationsModal-DTCmFLCB.js","assets/IntroLandingPage-B0h-_Uak.js"])))=>i.map(i=>d[i]);
 import { a as __toESM, i as __commonJSMin, n as createLucideIcon, r as require_react, t as require_jsx_runtime } from "./jsx-runtime-C_MSr2-h.js";
 // \0vite/modulepreload-polyfill.js
 (function polyfill() {
@@ -14604,6 +14604,42 @@ function disposeAudioKeepAlive() {
 		audioCtx = null;
 	}
 }
+// src/utils/audioGaplessLogic.ts
+function computeRingIndices(activeIdx) {
+	return {
+		active: activeIdx,
+		next1: (activeIdx + 1) % 3,
+		next2: (activeIdx + 2) % 3
+	};
+}
+function makeAyahTrackKey(reciterId, mode, surah, ayah) {
+	return mode === "surah" ? `${reciterId}:S:${surah}` : `${reciterId}:${surah}:${ayah}`;
+}
+/**
+* Triggers a seamless handoff slightly before HTMLAudioElement fires `ended`
+* (~110ms) to bridge MP3 trailing encoder silence and mobile WebView decoder spin-up.
+*/
+function shouldPreTriggerGaplessHandoff(check) {
+	if (check.loopAyah || check.talqeenEnabled || check.hasHifzLoop || !check.hasPreloadedNext || !check.isNextAudioReady) return false;
+	if (!Number.isFinite(check.durationSec) || !Number.isFinite(check.currentTimeSec) || check.durationSec < .7 || check.currentTimeSec <= .15) return false;
+	const speed = Math.max(.5, Math.min(2, check.playbackSpeed || 1));
+	const leadWindowSec = Math.max(.08, Math.min(.18, .11 * speed));
+	const remaining = check.durationSec - check.currentTimeSec;
+	return remaining > 0 && remaining <= leadWindowSec;
+}
+/**
+* Evicts oldest entries from a Map in insertion order so RAM blob cache stays bounded.
+*/
+function trimLruCache(cache, maxSize, onEvict) {
+	const safeMax = Math.max(1, maxSize);
+	while (cache.size > safeMax) {
+		const first = cache.entries().next();
+		if (first.done) break;
+		const [key, val] = first.value;
+		cache.delete(key);
+		onEvict?.(val, key);
+	}
+}
 // node_modules/@capacitor/core/dist/index.js
 /*! Capacitor: https://capacitorjs.com/ - MIT License */
 var createCapacitorPlatforms = (win) => {
@@ -15111,7 +15147,7 @@ var Weekday;
 	Weekday[Weekday["Saturday"] = 7] = "Saturday";
 })(Weekday || (Weekday = {}));
 // node_modules/@capacitor/local-notifications/dist/esm/index.js
-var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-D1ihNImo.js").then((m) => new m.LocalNotificationsWeb()), []) });
+var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-BZyT5KYr.js").then((m) => new m.LocalNotificationsWeb()), []) });
 // node_modules/@capawesome-team/capacitor-android-foreground-service/dist/esm/definitions.js
 /**
 * The importance level.
@@ -15184,6 +15220,46 @@ function getMihrabMediaPlugin() {
 	if (typeof window === "undefined") return null;
 	const plugin = (window.Capacitor?.Plugins)?.MihrabMedia;
 	return plugin && typeof plugin.startOrUpdate === "function" ? plugin : null;
+}
+function getMihrabCompassPlugin() {
+	if (typeof window === "undefined") return null;
+	const plugin = (window.Capacitor?.Plugins)?.MihrabCompass;
+	return plugin && typeof plugin.start === "function" ? plugin : null;
+}
+async function subscribeNativeCompass(onHeading) {
+	if (!isNativeAndroidPlatform()) return {
+		supported: false,
+		cleanup: () => {}
+	};
+	const plugin = getMihrabCompassPlugin();
+	if (!plugin?.start || !plugin.addListener) return {
+		supported: false,
+		cleanup: () => {}
+	};
+	try {
+		if (!(await plugin.start())?.supported) return {
+			supported: false,
+			cleanup: () => {}
+		};
+		const handle = await plugin.addListener("heading", (evt) => {
+			if (typeof evt?.heading === "number" && Number.isFinite(evt.heading)) onHeading({
+				heading: evt.heading,
+				accuracy: evt.accuracy || "medium"
+			});
+		});
+		return {
+			supported: true,
+			cleanup: () => {
+				handle.remove().catch(() => {});
+				plugin.stop?.().catch(() => {});
+			}
+		};
+	} catch {
+		return {
+			supported: false,
+			cleanup: () => {}
+		};
+	}
 }
 function buildMediaNotificationMetadata(surahName, surahNumber, ayahNumber, reciterName, lang) {
 	if (lang === "ar") return {
@@ -15423,10 +15499,15 @@ function matchesSlot(slot, reciter, surah, ayah) {
 }
 function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffsetSec = 0, lang = "en", viewSurah = 1, viewAyah = 1, onActiveVerseChange, onFallbackReciter }) {
 	const decksRef = (0, import_react.useRef)(null);
-	const lookahead2Ref = (0, import_react.useRef)(null);
 	const activeDeckIdxRef = (0, import_react.useRef)(0);
-	const deckSlotsRef = (0, import_react.useRef)([null, null]);
-	const lookahead2SlotRef = (0, import_react.useRef)(null);
+	const deckSlotsRef = (0, import_react.useRef)([
+		null,
+		null,
+		null
+	]);
+	const ramBlobCacheRef = (0, import_react.useRef)(/* @__PURE__ */ new Map());
+	const ramPrefetchInFlightRef = (0, import_react.useRef)(/* @__PURE__ */ new Set());
+	const handoffCompletedKeyRef = (0, import_react.useRef)(null);
 	const exactTimingCacheRef = (0, import_react.useRef)(/* @__PURE__ */ new Map());
 	const pendingSurahSeekAyahRef = (0, import_react.useRef)(null);
 	const loadedTrackRef = (0, import_react.useRef)(null);
@@ -15641,28 +15722,86 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 			audio.removeAttribute("src");
 			audio.load();
 		}
-		if (slot?.objectUrl) URL.revokeObjectURL(slot.objectUrl);
+		if (slot?.objectUrl && slot.ownsObjectUrl) URL.revokeObjectURL(slot.objectUrl);
+	}, []);
+	const storeRamCachedUrl = (0, import_react.useCallback)((trackKey, objUrl) => {
+		const cache = ramBlobCacheRef.current;
+		const prev = cache.get(trackKey);
+		if (prev && prev !== objUrl) URL.revokeObjectURL(prev);
+		cache.delete(trackKey);
+		cache.set(trackKey, objUrl);
+		trimLruCache(cache, 12, (evictedUrl) => {
+			if (!deckSlotsRef.current.some((s) => s?.objectUrl === evictedUrl)) URL.revokeObjectURL(evictedUrl);
+		});
 	}, []);
 	const resolveAudioSource = (0, import_react.useCallback)(async (targetReciter, surah, ayah) => {
-		const globalAyah = getGlobalAyahNumber(surah, ayah);
+		const remoteCandidates = getAyahAudioCandidates(targetReciter, surah, ayah, getGlobalAyahNumber(surah, ayah));
+		const trackKey = makeAyahTrackKey(targetReciter.id, targetReciter.mode, surah, ayah);
+		const ramHit = ramBlobCacheRef.current.get(trackKey);
+		if (ramHit) {
+			ramBlobCacheRef.current.delete(trackKey);
+			ramBlobCacheRef.current.set(trackKey, ramHit);
+			return {
+				candidates: [ramHit, ...remoteCandidates],
+				objectUrl: ramHit,
+				ownsObjectUrl: false
+			};
+		}
 		const cachedBlob = await getCachedAudioBlob(targetReciter, surah, targetReciter.mode === "ayah" ? ayah : void 0);
 		if (cachedBlob) {
 			const objUrl = URL.createObjectURL(cachedBlob);
+			if (targetReciter.mode === "ayah") {
+				storeRamCachedUrl(trackKey, objUrl);
+				return {
+					candidates: [objUrl, ...remoteCandidates],
+					objectUrl: objUrl,
+					ownsObjectUrl: false
+				};
+			}
 			return {
-				candidates: [objUrl, ...getAyahAudioCandidates(targetReciter, surah, ayah, globalAyah)],
-				objectUrl: objUrl
+				candidates: [objUrl, ...remoteCandidates],
+				objectUrl: objUrl,
+				ownsObjectUrl: true
 			};
 		}
 		return {
-			candidates: getAyahAudioCandidates(targetReciter, surah, ayah, globalAyah),
-			objectUrl: null
+			candidates: remoteCandidates,
+			objectUrl: null,
+			ownsObjectUrl: false
 		};
-	}, []);
-	const assignTargetToBuffer = (0, import_react.useCallback)(async (audio, getSlot, setSlot, targetReciter, surah, ayah, _epoch, isCurrentEpoch) => {
-		if (matchesSlot(getSlot(), targetReciter, surah, ayah) && audio.src) return;
+	}, [storeRamCachedUrl]);
+	const warmPrefetchAyahBlob = (0, import_react.useCallback)(async (targetReciter, surah, ayah) => {
+		if (targetReciter.mode !== "ayah") return;
+		const trackKey = makeAyahTrackKey(targetReciter.id, targetReciter.mode, surah, ayah);
+		if (ramBlobCacheRef.current.has(trackKey) || ramPrefetchInFlightRef.current.has(trackKey)) return;
+		ramPrefetchInFlightRef.current.add(trackKey);
+		try {
+			const cachedBlob = await getCachedAudioBlob(targetReciter, surah, ayah);
+			if (cachedBlob) {
+				const objUrl = URL.createObjectURL(cachedBlob);
+				storeRamCachedUrl(trackKey, objUrl);
+				return;
+			}
+			if (typeof fetch !== "function" || typeof navigator !== "undefined" && !navigator.onLine) return;
+			const candidates = getAyahAudioCandidates(targetReciter, surah, ayah, getGlobalAyahNumber(surah, ayah));
+			for (const url of candidates) try {
+				const res = await fetch(url, { mode: "cors" });
+				if (!res.ok) continue;
+				const blob = await res.blob();
+				if (blob.size < 512) continue;
+				const objUrl = URL.createObjectURL(blob);
+				storeRamCachedUrl(trackKey, objUrl);
+				return;
+			} catch {}
+		} finally {
+			ramPrefetchInFlightRef.current.delete(trackKey);
+		}
+	}, [storeRamCachedUrl]);
+	const assignTargetToBuffer = (0, import_react.useCallback)(async (audio, getSlot, setSlot, targetReciter, surah, ayah, isCurrentEpoch) => {
+		if (matchesSlot(getSlot(), targetReciter, surah, ayah) && audio.src && audio.error === null) return;
 		const resolved = await resolveAudioSource(targetReciter, surah, ayah);
 		if (!isCurrentEpoch()) {
-			if (resolved.objectUrl) URL.revokeObjectURL(resolved.objectUrl);
+			if (resolved.objectUrl && resolved.ownsObjectUrl) URL.revokeObjectURL(resolved.objectUrl);
 			return;
 		}
 		releaseSlot(audio, getSlot());
@@ -15674,6 +15813,7 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 			candidates: resolved.candidates,
 			candidateIdx: 0,
 			objectUrl: resolved.objectUrl,
+			ownsObjectUrl: resolved.ownsObjectUrl,
 			ready: false
 		});
 		audio.preload = "auto";
@@ -15681,64 +15821,53 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 		audio.load();
 	}, [releaseSlot, resolveAudioSource]);
 	/**
-	* O(1) Lookahead buffer: preloads N+1 into Standby Deck and N+2 into Lookahead2
-	* without scanning all 6,236 verses.
+	* Symmetric 3-deck O(1) ring buffer:
+	* - activeDeckIdx plays N
+	* - next1 holds N+1 decoded & untouched across transitions
+	* - next2 holds N+2 decoded & untouched across transitions
+	* - Plus N+3 warmed into RAM blob cache for zero-gap continuous Ayah reading
 	*/
 	const preloadUpcoming = (0, import_react.useCallback)(async (curSurah, curAyah) => {
 		const decks = decksRef.current;
-		const lookahead2 = lookahead2Ref.current;
-		if (!decks || !lookahead2) return;
+		if (!decks) return;
 		const epoch = ++preloadEpochRef.current;
 		const isCurrent = () => preloadEpochRef.current === epoch;
 		const { reciter: curReciter } = stateRef.current;
-		const targets = curReciter.mode === "ayah" ? getUpcomingSurahAyahTargets(curSurah, curAyah, 2) : getUpcomingSurahs(curSurah, 2).map((s) => ({
+		const { next1, next2 } = computeRingIndices(activeDeckIdxRef.current);
+		const targets = curReciter.mode === "ayah" ? getUpcomingSurahAyahTargets(curSurah, curAyah, 3) : getUpcomingSurahs(curSurah, 2).map((s) => ({
 			surah: s,
 			ayah: 1
 		}));
-		const standbyIdx = activeDeckIdxRef.current === 0 ? 1 : 0;
-		const standbyAudio = decks[standbyIdx];
+		if (curReciter.mode === "ayah") for (const t of targets) warmPrefetchAyahBlob(curReciter, t.surah, t.ayah);
 		if (targets[0]) {
 			const t1 = targets[0];
-			const currentStandby = deckSlotsRef.current[standbyIdx];
-			if (!matchesSlot(currentStandby, curReciter, t1.surah, t1.ayah)) {
-				const l2 = lookahead2SlotRef.current;
-				if (matchesSlot(l2, curReciter, t1.surah, t1.ayah) && l2) {
-					releaseSlot(standbyAudio, currentStandby);
-					const promotedSlot = {
-						...l2,
-						ready: false
-					};
-					lookahead2SlotRef.current = null;
-					lookahead2.pause();
-					lookahead2.removeAttribute("src");
-					lookahead2.load();
-					deckSlotsRef.current[standbyIdx] = promotedSlot;
-					standbyAudio.preload = "auto";
-					standbyAudio.src = promotedSlot.candidates[promotedSlot.candidateIdx] || promotedSlot.candidates[0];
-					standbyAudio.load();
-				} else await assignTargetToBuffer(standbyAudio, () => deckSlotsRef.current[standbyIdx], (next) => {
-					deckSlotsRef.current[standbyIdx] = next;
-				}, curReciter, t1.surah, t1.ayah, epoch, isCurrent);
-			}
+			await assignTargetToBuffer(decks[next1], () => deckSlotsRef.current[next1], (next) => {
+				deckSlotsRef.current[next1] = next;
+			}, curReciter, t1.surah, t1.ayah, isCurrent);
 		} else {
-			releaseSlot(standbyAudio, deckSlotsRef.current[standbyIdx]);
-			deckSlotsRef.current[standbyIdx] = null;
+			releaseSlot(decks[next1], deckSlotsRef.current[next1]);
+			deckSlotsRef.current[next1] = null;
 		}
 		if (!isCurrent()) return;
 		if (targets[1]) {
 			const t2 = targets[1];
-			await assignTargetToBuffer(lookahead2, () => lookahead2SlotRef.current, (next) => {
-				lookahead2SlotRef.current = next;
-			}, curReciter, t2.surah, t2.ayah, epoch, isCurrent);
+			await assignTargetToBuffer(decks[next2], () => deckSlotsRef.current[next2], (next) => {
+				deckSlotsRef.current[next2] = next;
+			}, curReciter, t2.surah, t2.ayah, isCurrent);
 		} else {
-			releaseSlot(lookahead2, lookahead2SlotRef.current);
-			lookahead2SlotRef.current = null;
+			releaseSlot(decks[next2], deckSlotsRef.current[next2]);
+			deckSlotsRef.current[next2] = null;
 		}
-	}, [assignTargetToBuffer, releaseSlot]);
+	}, [
+		assignTargetToBuffer,
+		releaseSlot,
+		warmPrefetchAyahBlob
+	]);
 	const loadAndPlay = (0, import_react.useCallback)(async (surah, ayah, autoplay = true) => {
 		const decks = decksRef.current;
 		if (!decks) return;
 		clearTalqeenTimer();
+		handoffCompletedKeyRef.current = null;
 		const epoch = ++playEpochRef.current;
 		const curReciter = stateRef.current.reciter;
 		autoplayIntendedRef.current = autoplay;
@@ -15759,22 +15888,31 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 		notifyActiveVerseChange(surah, ayah);
 		if (autoplay) startAudioKeepAlive();
 		const curIdx = activeDeckIdxRef.current;
-		const standbyIdx = curIdx === 0 ? 1 : 0;
-		const standbySlot = deckSlotsRef.current[standbyIdx];
-		const standbyDeck = decks[standbyIdx];
-		if (matchesSlot(standbySlot, curReciter, surah, ayah) && standbyDeck.src && standbyDeck.error === null) {
-			decks[curIdx].pause();
-			decks[curIdx].currentTime = 0;
-			activeDeckIdxRef.current = standbyIdx;
-			standbyDeck.currentTime = 0;
-			standbyDeck.playbackRate = stateRef.current.playbackSpeed;
-			const dur = Number.isFinite(standbyDeck.duration) ? standbyDeck.duration : 0;
+		const matchingDeckIdx = [
+			0,
+			1,
+			2
+		].find((idx) => {
+			const slot = deckSlotsRef.current[idx];
+			const deck = decks[idx];
+			return matchesSlot(slot, curReciter, surah, ayah) && Boolean(deck.src) && deck.error === null;
+		});
+		if (matchingDeckIdx !== void 0) {
+			const targetDeck = decks[matchingDeckIdx];
+			if (matchingDeckIdx !== curIdx) {
+				decks[curIdx].pause();
+				decks[curIdx].currentTime = 0;
+				activeDeckIdxRef.current = matchingDeckIdx;
+			}
+			targetDeck.currentTime = 0;
+			targetDeck.playbackRate = stateRef.current.playbackSpeed;
+			const dur = Number.isFinite(targetDeck.duration) ? targetDeck.duration : 0;
 			setDuration(dur);
 			emitProgress(0, dur, true);
-			setIsBuffering(standbyDeck.readyState < 3);
+			setIsBuffering(targetDeck.readyState < 3);
 			try {
 				if (autoplay) {
-					await standbyDeck.play();
+					await targetDeck.play();
 					if (playEpochRef.current !== epoch) return;
 					loadedTrackRef.current = {
 						surah,
@@ -15783,6 +15921,7 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 					};
 					setIsPlaying(true);
 				} else {
+					targetDeck.pause();
 					loadedTrackRef.current = {
 						surah,
 						ayah,
@@ -15805,7 +15944,7 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 		try {
 			const resolved = await resolveAudioSource(curReciter, surah, ayah);
 			if (playEpochRef.current !== epoch) {
-				if (resolved.objectUrl) URL.revokeObjectURL(resolved.objectUrl);
+				if (resolved.objectUrl && resolved.ownsObjectUrl) URL.revokeObjectURL(resolved.objectUrl);
 				return;
 			}
 			releaseSlot(activeDeck, deckSlotsRef.current[activeIdx]);
@@ -15817,6 +15956,7 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 				candidates: resolved.candidates,
 				candidateIdx: 0,
 				objectUrl: resolved.objectUrl,
+				ownsObjectUrl: resolved.ownsObjectUrl,
 				ready: false
 			};
 			deckSlotsRef.current[activeIdx] = nextSlot;
@@ -15860,15 +16000,111 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 		releaseSlot,
 		resolveAudioSource
 	]);
+	const computeNextSequentialTarget = (0, import_react.useCallback)((s, a, loop, sleep, r) => {
+		if (r.mode === "surah") {
+			if (sleep === -1) return {
+				surah: s,
+				ayah: a,
+				stopPlayback: true,
+				clearSleep: true
+			};
+			if (s < 114) return {
+				surah: s + 1,
+				ayah: 1
+			};
+			return {
+				surah: s,
+				ayah: a,
+				stopPlayback: true
+			};
+		}
+		const next = getNextSurahAyah(s, a);
+		if (!next) {
+			if (loop === "surah") return {
+				surah: s,
+				ayah: 1
+			};
+			return {
+				surah: s,
+				ayah: a,
+				stopPlayback: true
+			};
+		}
+		if (next.surah !== s) {
+			if (loop === "surah") return {
+				surah: s,
+				ayah: 1
+			};
+			if (sleep === -1) return {
+				surah: s,
+				ayah: a,
+				stopPlayback: true,
+				clearSleep: true
+			};
+		}
+		return next;
+	}, []);
+	const promotePreloadedNext = (0, import_react.useCallback)((fromIdx, fromTrackKey, nextTarget, r, speed) => {
+		const decks = decksRef.current;
+		if (!decks) return false;
+		const { next1 } = computeRingIndices(fromIdx);
+		const nextDeck = decks[next1];
+		const nextSlot = deckSlotsRef.current[next1];
+		if (!matchesSlot(nextSlot, r, nextTarget.surah, nextTarget.ayah) || !nextDeck.src || nextDeck.error !== null) return false;
+		handoffCompletedKeyRef.current = fromTrackKey;
+		activeDeckIdxRef.current = next1;
+		autoplayIntendedRef.current = true;
+		playEpochRef.current += 1;
+		nextDeck.playbackRate = speed;
+		if (nextDeck.currentTime > 0) nextDeck.currentTime = 0;
+		nextDeck.play().catch((err) => {
+			if (err instanceof DOMException && err.name === "AbortError") return;
+			loadAndPlay(nextTarget.surah, nextTarget.ayah, true);
+		});
+		const prevDeck = decks[fromIdx];
+		if (!prevDeck.paused) prevDeck.pause();
+		prevDeck.currentTime = 0;
+		if (typeof navigator !== "undefined" && "mediaSession" in navigator) try {
+			navigator.mediaSession.playbackState = "playing";
+		} catch {}
+		stateRef.current.activeSurah = nextTarget.surah;
+		stateRef.current.activeAyah = nextTarget.ayah;
+		loadedTrackRef.current = {
+			surah: nextTarget.surah,
+			ayah: nextTarget.ayah,
+			reciterId: r.id
+		};
+		setActiveSurah(nextTarget.surah);
+		setActiveAyah(nextTarget.ayah);
+		const dur = Number.isFinite(nextDeck.duration) ? nextDeck.duration : 0;
+		setDuration(dur);
+		emitProgress(0, dur, true);
+		setIsPlaying(true);
+		startAudioKeepAlive();
+		setIsBuffering(nextDeck.readyState < 3);
+		notifyActiveVerseChange(nextTarget.surah, nextTarget.ayah);
+		if (r.mode === "surah") ensureSurahTiming(r, nextTarget.surah, true);
+		preloadUpcoming(nextTarget.surah, nextTarget.ayah);
+		return true;
+	}, [
+		emitProgress,
+		ensureSurahTiming,
+		loadAndPlay,
+		notifyActiveVerseChange,
+		preloadUpcoming
+	]);
 	(0, import_react.useEffect)(() => {
 		const deck0 = new Audio();
 		const deck1 = new Audio();
-		const lookahead2 = new Audio();
+		const deck2 = new Audio();
 		deck0.preload = "auto";
 		deck1.preload = "auto";
-		lookahead2.preload = "auto";
-		decksRef.current = [deck0, deck1];
-		lookahead2Ref.current = lookahead2;
+		deck2.preload = "auto";
+		decksRef.current = [
+			deck0,
+			deck1,
+			deck2
+		];
 		activeDeckIdxRef.current = 0;
 		const attachDeckListeners = (deckIdx, audio) => {
 			const handleTimeUpdate = () => {
@@ -15907,6 +16143,8 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 			const handleEnded = () => {
 				if (deckIdx !== activeDeckIdxRef.current) return;
 				const { activeSurah: s, activeAyah: a, loopMode: loop, sleepTimer: sleep, reciter: r, surahs: allSurahs, talqeen: tq, playbackSpeed: speed } = stateRef.current;
+				const currentTrackKey = makeAyahTrackKey(r.id, r.mode, s, a);
+				if (handoffCompletedKeyRef.current === currentTrackKey) return;
 				if (tq.enabled && r.mode === "ayah") {
 					const maxSurahAyah = allSurahs.find((item) => item.id === s)?.totalAyahs || a;
 					const rangeStart = Math.max(1, Math.min(maxSurahAyah, tq.startAyah));
@@ -15956,95 +16194,24 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 					});
 					return;
 				}
-				let nextTarget = null;
-				if (r.mode === "surah") {
-					if (loop === "surah") {
-						audio.currentTime = 0;
-						audio.playbackRate = speed;
-						autoplayIntendedRef.current = true;
-						audio.play().catch(() => {
-							loadAndPlay(s, 1, true);
-						});
-						return;
-					}
-					if (sleep === -1) {
-						autoplayIntendedRef.current = false;
-						setIsPlaying(false);
-						setSleepTimer(0);
-						return;
-					}
-					if (s < 114) nextTarget = {
-						surah: s + 1,
-						ayah: 1
-					};
-					else {
-						autoplayIntendedRef.current = false;
-						setIsPlaying(false);
-						return;
-					}
-				} else {
-					const next = getNextSurahAyah(s, a);
-					if (!next) {
-						if (loop === "surah") nextTarget = {
-							surah: s,
-							ayah: 1
-						};
-						else {
-							autoplayIntendedRef.current = false;
-							setIsPlaying(false);
-							return;
-						}
-					} else if (next.surah !== s) {
-						if (loop === "surah") nextTarget = {
-							surah: s,
-							ayah: 1
-						};
-						else if (sleep === -1) {
-							autoplayIntendedRef.current = false;
-							setIsPlaying(false);
-							setSleepTimer(0);
-							return;
-						} else nextTarget = next;
-					} else nextTarget = next;
-				}
-				if (!nextTarget) return;
-				const decks = decksRef.current;
-				const standbyIdx = deckIdx === 0 ? 1 : 0;
-				const standbyAudio = decks?.[standbyIdx];
-				const standbySlot = deckSlotsRef.current[standbyIdx];
-				if (standbyAudio && matchesSlot(standbySlot, r, nextTarget.surah, nextTarget.ayah) && standbyAudio.src && standbyAudio.error === null) {
-					activeDeckIdxRef.current = standbyIdx;
+				if (r.mode === "surah" && loop === "surah") {
+					audio.currentTime = 0;
+					audio.playbackRate = speed;
 					autoplayIntendedRef.current = true;
-					playEpochRef.current += 1;
-					standbyAudio.playbackRate = speed;
-					if (standbyAudio.currentTime > 0) standbyAudio.currentTime = 0;
-					standbyAudio.play().catch((err) => {
-						if (err instanceof DOMException && err.name === "AbortError") return;
-						loadAndPlay(nextTarget.surah, nextTarget.ayah, true);
+					audio.play().catch(() => {
+						loadAndPlay(s, 1, true);
 					});
-					if (typeof navigator !== "undefined" && "mediaSession" in navigator) try {
-						navigator.mediaSession.playbackState = "playing";
-					} catch {}
-					stateRef.current.activeSurah = nextTarget.surah;
-					stateRef.current.activeAyah = nextTarget.ayah;
-					loadedTrackRef.current = {
-						surah: nextTarget.surah,
-						ayah: nextTarget.ayah,
-						reciterId: r.id
-					};
-					setActiveSurah(nextTarget.surah);
-					setActiveAyah(nextTarget.ayah);
-					const dur = Number.isFinite(standbyAudio.duration) ? standbyAudio.duration : 0;
-					setDuration(dur);
-					emitProgress(0, dur, true);
-					setIsPlaying(true);
-					startAudioKeepAlive();
-					setIsBuffering(standbyAudio.readyState < 3);
-					notifyActiveVerseChange(nextTarget.surah, nextTarget.ayah);
-					if (r.mode === "surah") ensureSurahTiming(r, nextTarget.surah, true);
-					preloadUpcoming(nextTarget.surah, nextTarget.ayah);
 					return;
 				}
+				const nextTarget = computeNextSequentialTarget(s, a, loop, sleep, r);
+				if (!nextTarget) return;
+				if (nextTarget.stopPlayback) {
+					autoplayIntendedRef.current = false;
+					setIsPlaying(false);
+					if (nextTarget.clearSleep) setSleepTimer(0);
+					return;
+				}
+				if (promotePreloadedNext(deckIdx, currentTrackKey, nextTarget, r, speed)) return;
 				loadAndPlay(nextTarget.surah, nextTarget.ayah, true);
 			};
 			const handlePlay = () => {
@@ -16112,43 +16279,37 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 				audio.removeEventListener("error", handleError);
 			};
 		};
-		const handleLookahead2Error = () => {
-			const slot = lookahead2SlotRef.current;
-			if (slot && slot.candidateIdx + 1 < slot.candidates.length) {
-				slot.candidateIdx += 1;
-				lookahead2.src = slot.candidates[slot.candidateIdx];
-				lookahead2.load();
-			}
-		};
-		const handleLookahead2Ready = () => {
-			if (lookahead2SlotRef.current) lookahead2SlotRef.current.ready = true;
-		};
 		const detach0 = attachDeckListeners(0, deck0);
 		const detach1 = attachDeckListeners(1, deck1);
-		lookahead2.addEventListener("error", handleLookahead2Error);
-		lookahead2.addEventListener("canplaythrough", handleLookahead2Ready);
+		const detach2 = attachDeckListeners(2, deck2);
 		return () => {
 			clearTalqeenTimer();
 			disposeAudioKeepAlive();
 			stopNativeMediaService();
 			detach0();
 			detach1();
-			lookahead2.removeEventListener("error", handleLookahead2Error);
-			lookahead2.removeEventListener("canplaythrough", handleLookahead2Ready);
+			detach2();
 			releaseSlot(deck0, deckSlotsRef.current[0]);
 			releaseSlot(deck1, deckSlotsRef.current[1]);
-			releaseSlot(lookahead2, lookahead2SlotRef.current);
-			deckSlotsRef.current = [null, null];
-			lookahead2SlotRef.current = null;
+			releaseSlot(deck2, deckSlotsRef.current[2]);
+			deckSlotsRef.current = [
+				null,
+				null,
+				null
+			];
+			for (const objUrl of ramBlobCacheRef.current.values()) URL.revokeObjectURL(objUrl);
+			ramBlobCacheRef.current.clear();
 		};
 	}, [
 		clearTalqeenTimer,
+		computeNextSequentialTarget,
 		emitProgress,
 		ensureSurahTiming,
 		getVerifiedTimingSegments,
 		loadAndPlay,
 		notifyActiveVerseChange,
 		preloadUpcoming,
+		promotePreloadedNext,
 		releaseSlot,
 		syncMediaSessionPosition
 	]);
@@ -16161,8 +16322,29 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 			const curSec = audio.currentTime || 0;
 			const durSec = Number.isFinite(audio.duration) ? audio.duration : 0;
 			emitProgress(curSec, durSec, false);
-			const { reciter: r, activeSurah: s, audioSyncOffsetSec: offsetSec, playbackSpeed: speed } = stateRef.current;
+			const { reciter: r, activeSurah: s, activeAyah: a, audioSyncOffsetSec: offsetSec, playbackSpeed: speed, loopMode: loop, sleepTimer: sleep, talqeen: tq } = stateRef.current;
 			if (durSec > 0) syncMediaSessionPosition(durSec, curSec, speed);
+			if (r.mode === "ayah" && durSec >= .7) {
+				const curIdx = activeDeckIdxRef.current;
+				const { next1 } = computeRingIndices(curIdx);
+				const nextDeck = decksRef.current?.[next1];
+				const nextSlot = deckSlotsRef.current[next1];
+				const nextTarget = computeNextSequentialTarget(s, a, loop, sleep, r);
+				const currentTrackKey = makeAyahTrackKey(r.id, r.mode, s, a);
+				if (shouldPreTriggerGaplessHandoff({
+					currentTimeSec: curSec,
+					durationSec: durSec,
+					playbackSpeed: speed,
+					hasPreloadedNext: handoffCompletedKeyRef.current !== currentTrackKey && nextTarget !== null && !nextTarget.stopPlayback && matchesSlot(nextSlot, r, nextTarget.surah, nextTarget.ayah) && Boolean(nextDeck?.src) && nextDeck?.error === null,
+					isNextAudioReady: (nextDeck?.readyState ?? 0) >= 3,
+					loopAyah: loop === "ayah",
+					talqeenEnabled: tq.enabled,
+					hasHifzLoop: Boolean(hifzLoopRef.current && hifzLoopRef.current.target !== 1)
+				}) && nextTarget) {
+					promotePreloadedNext(curIdx, currentTrackKey, nextTarget, r, speed);
+					return;
+				}
+			}
 			if (r.mode === "surah" && durSec > 0) {
 				const segments = getVerifiedTimingSegments(r, s);
 				const pending = pendingSurahSeekAyahRef.current;
@@ -16192,16 +16374,18 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 		rafId = window.requestAnimationFrame(tick);
 		const bgInterval = window.setInterval(() => {
 			if (document.hidden) runSyncFrame();
-		}, 1e3);
+		}, 80);
 		return () => {
 			window.cancelAnimationFrame(rafId);
 			window.clearInterval(bgInterval);
 		};
 	}, [
 		isPlaying,
+		computeNextSequentialTarget,
 		emitProgress,
 		getVerifiedTimingSegments,
 		notifyActiveVerseChange,
+		promotePreloadedNext,
 		syncMediaSessionPosition
 	]);
 	(0, import_react.useEffect)(() => {
@@ -16209,6 +16393,7 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 		if (decks) {
 			decks[0].playbackRate = playbackSpeed;
 			decks[1].playbackRate = playbackSpeed;
+			decks[2].playbackRate = playbackSpeed;
 		}
 	}, [playbackSpeed]);
 	const prevReciterIdRef = (0, import_react.useRef)(reciter.id);
@@ -16216,15 +16401,12 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 		if (prevReciterIdRef.current !== reciter.id) {
 			prevReciterIdRef.current = reciter.id;
 			const decks = decksRef.current;
-			const lookahead2 = lookahead2Ref.current;
 			if (decks) {
-				const standbyIdx = activeDeckIdxRef.current === 0 ? 1 : 0;
-				releaseSlot(decks[standbyIdx], deckSlotsRef.current[standbyIdx]);
-				deckSlotsRef.current[standbyIdx] = null;
-			}
-			if (lookahead2) {
-				releaseSlot(lookahead2, lookahead2SlotRef.current);
-				lookahead2SlotRef.current = null;
+				const { next1, next2 } = computeRingIndices(activeDeckIdxRef.current);
+				releaseSlot(decks[next1], deckSlotsRef.current[next1]);
+				releaseSlot(decks[next2], deckSlotsRef.current[next2]);
+				deckSlotsRef.current[next1] = null;
+				deckSlotsRef.current[next2] = null;
 			}
 			if (hasStarted) loadAndPlay(activeSurah, activeAyah, isPlaying);
 		}
@@ -16505,6 +16687,24 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 				ms.playbackState = "none";
 			} catch {}
 		});
+		return () => {
+			safeSetHandler("play", null);
+			safeSetHandler("pause", null);
+			safeSetHandler("previoustrack", null);
+			safeSetHandler("nexttrack", null);
+			safeSetHandler("seekto", null);
+			safeSetHandler("stop", null);
+		};
+	}, [
+		clearTalqeenTimer,
+		emitProgress,
+		loadAndPlay,
+		playNext,
+		playPrev,
+		preloadUpcoming,
+		seekTo
+	]);
+	(0, import_react.useEffect)(() => {
 		let unsubscribeNative = null;
 		subscribeNativeMediaActions((action) => {
 			if (action === "play") {
@@ -16516,7 +16716,10 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 				}
 				startAudioKeepAlive();
 				autoplayIntendedRef.current = true;
-				activeDeck.play().then(() => setIsPlaying(true)).catch(() => {
+				activeDeck.play().then(() => {
+					setIsPlaying(true);
+					preloadUpcoming(s, a);
+				}).catch(() => {
 					loadAndPlay(s, a, true);
 				});
 			} else if (action === "pause") {
@@ -16545,12 +16748,6 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 		});
 		return () => {
 			unsubscribeNative?.();
-			safeSetHandler("play", null);
-			safeSetHandler("pause", null);
-			safeSetHandler("previoustrack", null);
-			safeSetHandler("nexttrack", null);
-			safeSetHandler("seekto", null);
-			safeSetHandler("stop", null);
 		};
 	}, [
 		clearTalqeenTimer,
@@ -16558,8 +16755,7 @@ function useAudioPlayer({ verses, surahs, reciter, playbackSpeed, audioSyncOffse
 		loadAndPlay,
 		playNext,
 		playPrev,
-		preloadUpcoming,
-		seekTo
+		preloadUpcoming
 	]);
 	const setHifzRepeatTarget = (0, import_react.useCallback)((repeat) => {
 		setHifzRepeatTargetState(repeat);
@@ -16621,7 +16817,7 @@ var OTA_URL_STORAGE_KEY = "mihrab_ota_site_url_v1";
 var AUTO_OTA_STORAGE_KEY = "mihrab_auto_ota_sync_v1";
 function getBundledBuildId() {
 	try {
-		return "mihrab-1796325776803";
+		return "mihrab-1796673332194";
 	} catch {}
 	return `local-${APP_VERSION}`;
 }
@@ -17269,6 +17465,58 @@ function getRotationGuidance(qiblaBearing, deviceHeading) {
 		direction: "right",
 		labelEn: `Rotate the phone ${absDeg}° to the right`,
 		labelAr: `أدِر الهاتف ${absDeg}° إلى اليمين`
+	};
+}
+function normalizeDegrees(deg) {
+	if (!Number.isFinite(deg)) return 0;
+	return (deg % 360 + 360) % 360;
+}
+/**
+* Computes tilt-compensated compass heading (0..360 clockwise from North) from
+* W3C DeviceOrientation Euler angles (alpha, beta, gamma) plus screen orientation angle.
+* Handles both flat/slightly-tilted holding (|beta| <= 65°) and upright holding (|beta| > 65°).
+*/
+function computeTiltCompensatedHeading(params) {
+	const { alpha, beta = 0, gamma = 0, screenAngle = 0 } = params;
+	const safeBeta = typeof beta === "number" && Number.isFinite(beta) ? beta : 0;
+	const safeGamma = typeof gamma === "number" && Number.isFinite(gamma) ? gamma : 0;
+	const safeScreen = Number.isFinite(screenAngle) ? screenAngle : 0;
+	const a = alpha * DEG_TO_RAD;
+	const b = safeBeta * DEG_TO_RAD;
+	const g = safeGamma * DEG_TO_RAD;
+	const cA = Math.cos(a);
+	const sA = Math.sin(a);
+	const cB = Math.cos(b);
+	const sB = Math.sin(b);
+	const cG = Math.cos(g);
+	const sG = Math.sin(g);
+	let east;
+	let north;
+	if (Math.abs(safeBeta) > 65) {
+		const sign = safeBeta >= 0 ? 1 : -1;
+		east = -sign * (cA * sG + sA * sB * cG);
+		north = -sign * (sA * sG - cA * sB * cG);
+	} else {
+		east = -sA * cB;
+		north = cA * cB;
+	}
+	if (Math.hypot(east, north) < 1e-4) return normalizeDegrees(360 - alpha + safeScreen);
+	return normalizeDegrees(Math.atan2(east, north) * RAD_TO_DEG + safeScreen);
+}
+/**
+* Smoothly updates an unwrapped compass angle using shortest-arc interpolation so
+* 359° -> 1° transitions never cause a full 358° backward CSS rotation jump.
+*/
+function smoothHeadingAngle(prevUnwrappedDeg, rawHeadingDeg, factor = .24) {
+	const cleanRaw = normalizeDegrees(rawHeadingDeg);
+	if (prevUnwrappedDeg === null || !Number.isFinite(prevUnwrappedDeg)) return {
+		unwrappedDeg: cleanRaw,
+		displayHeadingDeg: Math.round(cleanRaw) % 360
+	};
+	const unwrappedDeg = prevUnwrappedDeg + (((cleanRaw - normalizeDegrees(prevUnwrappedDeg)) % 360 + 540) % 360 - 180) * Math.max(.05, Math.min(1, factor));
+	return {
+		unwrappedDeg,
+		displayHeadingDeg: Math.round(normalizeDegrees(unwrappedDeg)) % 360
 	};
 }
 // src/utils/prayerTimes.ts
@@ -20242,10 +20490,10 @@ var Header = ({ activeRoute, lang, t, theme, hidden = false, isInstalled = false
 							onNavigate(link.id);
 						},
 						"aria-current": activeRoute === link.id ? "page" : void 0,
-						className: `relative whitespace-nowrap shrink-0 py-1 tactile-press ${activeRoute === link.id ? "text-[#27784C] dark:text-[#52B77F] font-semibold" : "text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3]"}`,
+						className: `relative whitespace-nowrap shrink-0 py-1.5 tactile-press ${activeRoute === link.id ? "text-[#27784C] dark:text-[#52B77F] font-semibold" : "text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3]"}`,
 						children: [link.label, activeRoute === link.id && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							"aria-hidden": "true",
-							className: "absolute inset-x-1 -bottom-0.5 h-[2px] rounded-full bg-[#27784C] dark:bg-[#52B77F] led-dot-pulse"
+							className: "absolute inset-x-1 -bottom-0.5 h-[2.5px] rounded-full bg-[#27784C] dark:bg-[#52B77F]"
 						})]
 					}, link.id))
 				}),
@@ -20260,8 +20508,8 @@ var Header = ({ activeRoute, lang, t, theme, hidden = false, isInstalled = false
 								onNavigate("download");
 							},
 							"aria-label": t.downloadApkBtn,
-							className: `h-8.5 px-3 rounded-xl text-xs font-semibold tactile-press whitespace-nowrap shrink-0 ${activeRoute === "download" ? "btn-3d-emerald text-white" : "led-icon-tile text-[#27784C] dark:text-[#52B77F]"}`,
-							children: "APK"
+							className: `h-9 px-3 rounded-xl text-xs font-semibold tactile-press whitespace-nowrap shrink-0 ${activeRoute === "download" ? "btn-3d-emerald text-white" : "led-icon-tile text-[#27784C] dark:text-[#52B77F]"}`,
+							children: lang === "ar" ? "التطبيق" : "APK"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
@@ -20272,13 +20520,13 @@ var Header = ({ activeRoute, lang, t, theme, hidden = false, isInstalled = false
 							},
 							"aria-label": lang === "ar" ? "إشعارات التطبيق" : "App Notifications",
 							title: lang === "ar" ? "إشعارات التطبيق" : "App Notifications",
-							className: "relative h-8.5 w-8.5 flex items-center justify-center rounded-xl led-icon-tile text-[#27784C] dark:text-[#52B77F]",
+							className: "relative h-9 w-9 flex items-center justify-center rounded-xl led-icon-tile text-[#27784C] dark:text-[#52B77F]",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, {
 								className: "h-4 w-4",
-								strokeWidth: 1.8
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								strokeWidth: 1.85
+							}), hasActiveNotifications && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								"aria-hidden": "true",
-								className: `absolute top-1.5 end-1.5 h-2 w-2 rounded-full transition-opacity ${hasActiveNotifications ? "bg-emerald-500 led-dot-pulse opacity-100" : "bg-[#27784C]/40 dark:bg-[#52B77F]/50 opacity-75"}`
+								className: "absolute top-1.5 end-1.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#0D1612]"
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -20289,7 +20537,7 @@ var Header = ({ activeRoute, lang, t, theme, hidden = false, isInstalled = false
 								onToggleLang();
 							},
 							"aria-label": lang === "en" ? "Passer en français" : lang === "fr" ? "التبديل إلى العربية" : "Switch interface to English",
-							className: "h-8.5 px-2.5 rounded-xl surface-3d tactile-press text-xs font-semibold text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3] whitespace-nowrap shrink-0",
+							className: "h-9 px-2.5 rounded-xl surface-3d tactile-press text-xs font-semibold text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3] whitespace-nowrap shrink-0",
 							children: t.langToggleLabel
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -20299,7 +20547,7 @@ var Header = ({ activeRoute, lang, t, theme, hidden = false, isInstalled = false
 								onToggleTheme();
 							},
 							"aria-label": theme === "dark" ? t.themeToLight : t.themeToDark,
-							className: "h-8.5 w-8.5 flex items-center justify-center rounded-xl led-icon-tile text-[#27784C] dark:text-[#52B77F]",
+							className: "h-9 w-9 flex items-center justify-center rounded-xl led-icon-tile text-[#27784C] dark:text-[#52B77F]",
 							children: theme === "dark" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, {
 								className: "h-4 w-4",
 								strokeWidth: 1.75
@@ -20541,55 +20789,43 @@ var HomeViewInner = ({ lang, t, surahs, lastRead, bookmarks, offlineRecords, riw
 		className: "mx-auto max-w-5xl px-4 sm:px-6 pt-4 sm:pt-6 pb-8 space-y-6",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "flex items-center justify-between gap-2 min-w-0",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-1.5 min-w-0",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, {
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-2 min-w-0",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "inline-flex items-center gap-1.5 rounded-xl surface-3d px-2.5 h-9 min-w-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, {
 								className: "h-4 w-4 text-[#27784C] dark:text-[#52B77F] shrink-0",
 								strokeWidth: 2
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
 								"aria-label": t.selectCityLabel,
 								value: activeLoc.cityId,
 								onChange: (e) => handleCityChange(e.target.value),
-								className: "bg-transparent text-sm font-semibold text-[#142019] dark:text-[#F1F5F3] pe-1 py-1 focus:outline-none cursor-pointer truncate max-w-[175px] sm:max-w-none",
+								className: "bg-transparent text-xs sm:text-sm font-semibold text-[#142019] dark:text-[#F1F5F3] pe-1 py-1 focus:outline-none cursor-pointer truncate max-w-[230px] sm:max-w-none",
 								children: QIBLA_CITIES.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 									value: c.id,
 									className: "bg-white dark:bg-[#111C17] text-[#142019] dark:text-[#F1F5F3]",
 									children: lang === "ar" ? c.nameAr : c.nameEn
 								}, c.id))
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								"data-testid": "home-gps-btn",
-								onClick: () => {
-									triggerHaptic("light");
-									handleUseGps();
-								},
-								"aria-label": t.useGpsBtn,
-								title: t.useGpsBtn,
-								className: `h-7 px-2 rounded-lg surface-3d tactile-press inline-flex items-center gap-1 text-[11px] font-semibold shrink-0 ${activeLoc.mode === "gps" ? "text-[#27784C] dark:text-[#52B77F] border-[#27784C]/35" : "text-[#5A6B62] dark:text-[#92A59B]"}`,
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LocateFixed, {
-									className: `h-3.5 w-3.5 ${gpsLoading ? "animate-spin" : ""}`,
-									strokeWidth: 1.8
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "hidden xs:inline",
-									children: "GPS"
-								})]
-							})
-						]
-					}), !isInstalled && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: onOpenDownloadApk,
-						className: "sm:hidden inline-flex items-center gap-1 rounded-xl surface-3d px-2.5 py-1.5 text-[11px] font-semibold text-[#27784C] dark:text-[#52B77F] whitespace-nowrap shrink-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, {
-							className: "h-3.5 w-3.5",
-							strokeWidth: 1.75
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.downloadApkBtn })]
-					})]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							"data-testid": "home-gps-btn",
+							onClick: () => {
+								triggerHaptic("light");
+								handleUseGps();
+							},
+							"aria-label": t.useGpsBtn,
+							title: t.useGpsBtn,
+							className: `h-9 px-3 rounded-xl surface-3d tactile-press inline-flex items-center gap-1.5 text-xs font-semibold shrink-0 whitespace-nowrap ${activeLoc.mode === "gps" ? "text-[#27784C] dark:text-[#52B77F] border-[#27784C]/35" : "text-[#5A6B62] dark:text-[#92A59B]"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LocateFixed, {
+								className: `h-3.5 w-3.5 ${gpsLoading ? "animate-spin" : ""}`,
+								strokeWidth: 1.85
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: lang === "ar" ? "موقعي" : "GPS" })]
+						})]
+					})
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex flex-wrap items-center gap-2",
 					children: [
@@ -20598,12 +20834,12 @@ var HomeViewInner = ({ lang, t, surahs, lastRead, bookmarks, offlineRecords, riw
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								onClick: () => onChangeRiwayat("hafs"),
-								className: `flex-1 sm:flex-none px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${riwayat === "hafs" ? "btn-3d-emerald text-white" : "text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3]"}`,
+								className: `flex-1 sm:flex-none px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${riwayat === "hafs" ? "btn-3d-emerald text-white" : "text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3]"}`,
 								children: t.hafsLabel
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								onClick: () => onChangeRiwayat("warsh"),
-								className: `flex-1 sm:flex-none px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${riwayat === "warsh" ? "btn-3d-emerald text-white" : "text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3]"}`,
+								className: `flex-1 sm:flex-none px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${riwayat === "warsh" ? "btn-3d-emerald text-white" : "text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3]"}`,
 								children: t.warshLabel
 							})]
 						}),
@@ -20619,10 +20855,10 @@ var HomeViewInner = ({ lang, t, surahs, lastRead, bookmarks, offlineRecords, riw
 								onChange: (e) => setPageJumpInput(e.target.value),
 								placeholder: t.jumpPlaceholder,
 								"aria-label": t.jumpToPageLabel,
-								className: "w-28 rounded-xl surface-3d px-3 py-1.5 text-xs text-[#142019] dark:text-[#F1F5F3] tabular-nums focus:outline-none focus:ring-1 focus:ring-[#27784C]"
+								className: "w-28 rounded-xl surface-3d px-3 h-9 text-xs text-[#142019] dark:text-[#F1F5F3] tabular-nums focus:outline-none focus:ring-1 focus:ring-[#27784C]"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "submit",
-								className: "rounded-xl surface-3d px-3 py-1.5 text-xs font-semibold text-[#27784C] dark:text-[#52B77F] hover:border-[#27784C]/35",
+								className: "rounded-xl surface-3d px-3 h-9 text-xs font-semibold text-[#27784C] dark:text-[#52B77F] hover:border-[#27784C]/35",
 								children: t.goBtn
 							})]
 						}),
@@ -20630,7 +20866,7 @@ var HomeViewInner = ({ lang, t, surahs, lastRead, bookmarks, offlineRecords, riw
 							type: "button",
 							"data-testid": "hero-apk-btn",
 							onClick: onOpenDownloadApk,
-							className: "hidden sm:inline-flex items-center gap-1 rounded-xl surface-3d px-3 py-1.5 text-xs font-semibold text-[#27784C] dark:text-[#52B77F] hover:border-[#27784C]/35 whitespace-nowrap",
+							className: "hidden sm:inline-flex items-center gap-1.5 rounded-xl surface-3d px-3 h-9 text-xs font-semibold text-[#27784C] dark:text-[#52B77F] hover:border-[#27784C]/35 whitespace-nowrap",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, {
 								className: "h-3.5 w-3.5",
 								strokeWidth: 1.75
@@ -20668,16 +20904,16 @@ var HomeViewInner = ({ lang, t, surahs, lastRead, bookmarks, offlineRecords, riw
 										className: "text-end space-y-0.5",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "text-xs font-medium text-white/85 tabular-nums",
+												className: "text-xs font-medium text-white/90 tabular-nums",
 												children: formatHeroDate(todayDate, lang)
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "text-[10.5px] font-medium text-white/75 truncate",
+												className: "text-[11px] font-medium text-white/80 truncate",
 												children: lang === "ar" ? activeMethodCfg.nameAr : activeMethodCfg.nameEn
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												"data-testid": "home-reading-streak",
-												className: "text-[11px] font-medium text-white/80 tabular-nums",
+												className: "text-xs font-medium text-white/85 tabular-nums",
 												children: [
 													t.readingStreakTitle,
 													": ",
@@ -20710,11 +20946,11 @@ var HomeViewInner = ({ lang, t, surahs, lastRead, bookmarks, offlineRecords, riw
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `relative z-10 h-3.5 w-3.5 rounded-full transition-all ${isNext ? "bg-white ring-4 ring-white/30 shadow-[0_0_12px_rgba(255,255,255,0.95)]" : idx <= nextPrayerIdx ? "bg-white shadow-[0_0_6px_rgba(255,255,255,0.65)]" : "bg-[#1D5E3A] border-2 border-white/85"}` }),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-[11px] sm:text-xs font-medium text-white/95 truncate max-w-full",
+													className: "text-xs font-medium text-white/95 truncate max-w-full",
 													children: lang === "ar" ? entry.nameAr : entry.nameEn
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-[10px] sm:text-[11px] text-white/85 font-semibold tabular-nums",
+													className: "text-[11px] sm:text-xs text-white/90 font-semibold tabular-nums",
 													children: entry.formatted24
 												})
 											]
@@ -20727,7 +20963,7 @@ var HomeViewInner = ({ lang, t, surahs, lastRead, bookmarks, offlineRecords, riw
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "flex-1 max-w-xs space-y-1",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "h-[3px] w-full rounded-full bg-white/20 overflow-hidden",
+										className: "h-[3.5px] w-full rounded-full bg-white/25 overflow-hidden",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: "h-full rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)] transition-all duration-300",
 											style: { width: `${pageProgressPct}%` }
@@ -20736,8 +20972,8 @@ var HomeViewInner = ({ lang, t, surahs, lastRead, bookmarks, offlineRecords, riw
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: onOpenQibla,
-									className: "inline-flex items-center gap-1 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#1D633D] shadow-[0_6px_16px_rgba(0,0,0,0.18)] hover:bg-[#F4F7F5] active:scale-[0.98] transition-all whitespace-nowrap shrink-0",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: lang === "ar" ? "كل الصلوات والقبلة" : "All Prayers" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, {
+									className: "inline-flex items-center gap-1 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#1D633D] shadow-[0_6px_16px_rgba(0,0,0,0.18)] hover:bg-[#F4F7F5] active:scale-[0.98] transition-all whitespace-nowrap shrink-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: lang === "ar" ? "القبلة والمواقيت" : lang === "fr" ? "Qibla & Prières" : "Qibla & Prayers" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, {
 										className: "h-3.5 w-3.5 rtl:rotate-180",
 										strokeWidth: 2.2
 									})]
@@ -20760,39 +20996,25 @@ var HomeViewInner = ({ lang, t, surahs, lastRead, bookmarks, offlineRecords, riw
 								"aria-hidden": "true",
 								className: "w-[3px] h-4 rounded-full bg-[#27784C] dark:bg-[#52B77F]"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-								className: "text-sm sm:text-base font-bold text-[#142019] dark:text-[#F1F5F3]",
+								className: "text-base sm:text-lg font-bold text-[#142019] dark:text-[#F1F5F3]",
 								children: t.featuresShowcaseTitle
 							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-3",
-							children: [onOpenNotifications && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								"data-testid": "home-notifications-pill",
-								onClick: () => {
-									triggerHaptic("light");
-									onOpenNotifications();
-								},
-								className: "inline-flex items-center gap-1.5 rounded-xl led-icon-tile px-2.5 py-1 text-[11px] font-semibold text-[#27784C] dark:text-[#52B77F] tactile-press",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, {
-										className: "h-3.5 w-3.5",
-										strokeWidth: 1.85
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: lang === "ar" ? "الإشعارات" : lang === "fr" ? "Alertes" : "Alerts" }),
-									hasActiveNotifications && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "h-1.5 w-1.5 rounded-full bg-emerald-500 led-dot-pulse" })
-								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => {
-									triggerHaptic("light");
-									onOpenSearch();
-								},
-								className: "inline-flex items-center gap-1.5 text-xs font-semibold text-[#27784C] dark:text-[#52B77F] hover:underline tactile-press",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, {
+						}), onOpenNotifications && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							"data-testid": "home-notifications-pill",
+							onClick: () => {
+								triggerHaptic("light");
+								onOpenNotifications();
+							},
+							className: "inline-flex items-center gap-1.5 rounded-xl led-icon-tile px-3 py-1.5 text-xs font-semibold text-[#27784C] dark:text-[#52B77F] tactile-press",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, {
 									className: "h-3.5 w-3.5",
-									strokeWidth: 1.75
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.searchBtn })]
-							})]
+									strokeWidth: 1.85
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: lang === "ar" ? "الإشعارات" : lang === "fr" ? "Rappels" : "Reminders" }),
+								hasActiveNotifications && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "h-2 w-2 rounded-full bg-emerald-500" })
+							]
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -20804,19 +21026,19 @@ var HomeViewInner = ({ lang, t, surahs, lastRead, bookmarks, offlineRecords, riw
 									triggerHaptic("medium");
 									onOpenPage(currentReadingPage);
 								},
-								className: "relative overflow-hidden rounded-2xl emerald-3d-hero led-backdrop p-3.5 sm:p-5 text-white text-start flex flex-col justify-between gap-2 min-h-[124px] hover:-translate-y-0.5 tactile-press",
+								className: "relative overflow-hidden rounded-2xl emerald-3d-hero led-backdrop p-4 sm:p-5 text-white text-start flex flex-col justify-between gap-2 min-h-[128px] hover:-translate-y-0.5 tactile-press",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 gloss-sheen" }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "relative z-10 flex items-center gap-2.5 sm:gap-3.5 min-w-0",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Quran3DStandSvg, { className: "h-11 w-11 sm:h-16 sm:w-16 shrink-0 drop-shadow-[0_6px_12px_rgba(0,0,0,0.28)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "min-w-0 space-y-0.5",
+											className: "min-w-0 space-y-1",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "text-sm sm:text-base font-bold leading-tight",
 												children: lang === "ar" ? "قراءة القرآن" : lang === "fr" ? "Lire le Coran" : "Read Quran"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "text-[10.5px] sm:text-xs text-white/85 leading-snug",
-												children: lang === "ar" ? "مصدر الطمأنينة والسكينة" : lang === "fr" ? "Source de paix et sérénité" : "Strength & Serenity"
+												className: "text-xs text-white/90 leading-snug",
+												children: lang === "ar" ? `صفحة ${numFmt(currentReadingPage)} من ${numFmt(604)}` : lang === "fr" ? `Page ${currentReadingPage} / 604` : `Page ${currentReadingPage} of 604`
 											})]
 										})]
 									}),
@@ -20838,7 +21060,7 @@ var HomeViewInner = ({ lang, t, surahs, lastRead, bookmarks, offlineRecords, riw
 									if (lastRead) onOpenPage(lastRead.page);
 									else onOpenPage(1);
 								},
-								className: "rounded-2xl surface-3d surface-3d-interactive tactile-press p-4 sm:p-5 text-start flex flex-col justify-between gap-2 min-h-[124px]",
+								className: "rounded-2xl surface-3d surface-3d-interactive tactile-press p-4 sm:p-5 text-start flex flex-col justify-between gap-2 min-h-[128px]",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex items-start justify-between gap-2",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -20848,7 +21070,7 @@ var HomeViewInner = ({ lang, t, surahs, lastRead, bookmarks, offlineRecords, riw
 											strokeWidth: 1.7
 										})
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "text-[11px] font-medium text-[#5A6B62] dark:text-[#92A59B] tabular-nums",
+										className: "text-xs font-medium text-[#5A6B62] dark:text-[#92A59B] tabular-nums",
 										children: [
 											t.pageShort,
 											" ",
@@ -20863,7 +21085,7 @@ var HomeViewInner = ({ lang, t, surahs, lastRead, bookmarks, offlineRecords, riw
 											className: "text-sm sm:text-base font-bold text-[#142019] dark:text-[#F1F5F3] truncate",
 											children: t.lastReadLabel
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[11px] sm:text-xs text-[#5A6B62] dark:text-[#92A59B] truncate",
+											className: "text-xs text-[#5A6B62] dark:text-[#92A59B] truncate",
 											children: lang === "ar" ? lastReadSurah?.nameAr || "سُورَةُ ٱلْفَاتِحَةِ" : lastReadSurah?.nameEn || "Al-Fatihah"
 										})]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -20883,7 +21105,7 @@ var HomeViewInner = ({ lang, t, surahs, lastRead, bookmarks, offlineRecords, riw
 									triggerHaptic("light");
 									onOpenAllSurahs();
 								},
-								className: "rounded-2xl surface-3d surface-3d-interactive tactile-press p-4 sm:p-5 text-start flex flex-col justify-between gap-2 min-h-[118px]",
+								className: "rounded-2xl surface-3d surface-3d-interactive tactile-press p-4 sm:p-5 text-start flex flex-col justify-between gap-2 min-h-[124px]",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: "h-10 w-10 rounded-xl led-icon-tile text-[#27784C] dark:text-[#52B77F] flex items-center justify-center shrink-0",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Headphones, {
@@ -20896,10 +21118,10 @@ var HomeViewInner = ({ lang, t, surahs, lastRead, bookmarks, offlineRecords, riw
 										className: "min-w-0",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: "text-sm sm:text-base font-bold text-[#142019] dark:text-[#F1F5F3] truncate",
-											children: lang === "ar" ? "السور والتلاوة" : lang === "fr" ? "Sourates & Audio" : "Learn Quran"
+											children: lang === "ar" ? "السور والاستماع" : lang === "fr" ? "Sourates & Audio" : "Surahs & Audio"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[11px] sm:text-xs text-[#5A6B62] dark:text-[#92A59B] truncate",
-											children: lang === "ar" ? "١١٤ سورة · تلاوة وتفسير" : "Audio & Translation"
+											className: "text-xs text-[#5A6B62] dark:text-[#92A59B] truncate",
+											children: lang === "ar" ? "١١٤ سورة · تلاوة واضحة" : lang === "fr" ? "114 sourates · Récitation" : "114 Surahs · Reciters"
 										})]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										"aria-hidden": "true",
@@ -20918,7 +21140,7 @@ var HomeViewInner = ({ lang, t, surahs, lastRead, bookmarks, offlineRecords, riw
 									triggerHaptic("light");
 									onOpenVault();
 								},
-								className: "rounded-2xl surface-3d surface-3d-interactive tactile-press p-4 sm:p-5 text-start flex flex-col justify-between gap-2 min-h-[118px]",
+								className: "rounded-2xl surface-3d surface-3d-interactive tactile-press p-4 sm:p-5 text-start flex flex-col justify-between gap-2 min-h-[124px]",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex items-start justify-between gap-2",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -20928,9 +21150,9 @@ var HomeViewInner = ({ lang, t, surahs, lastRead, bookmarks, offlineRecords, riw
 											strokeWidth: 1.7
 										})
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#27784C] dark:text-[#52B77F]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: lang === "ar" ? "عرض الكل" : "View All" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, {
-											className: "h-3 w-3 rtl:rotate-180",
+										className: "inline-flex items-center gap-0.5 text-xs font-semibold text-[#27784C] dark:text-[#52B77F]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: lang === "ar" ? "فتح" : "Open" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, {
+											className: "h-3.5 w-3.5 rtl:rotate-180",
 											strokeWidth: 2
 										})]
 									})]
@@ -20942,7 +21164,7 @@ var HomeViewInner = ({ lang, t, surahs, lastRead, bookmarks, offlineRecords, riw
 											className: "text-sm sm:text-base font-bold text-[#142019] dark:text-[#F1F5F3] truncate",
 											children: t.tabBookmarks
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "text-[11px] sm:text-xs text-[#5A6B62] dark:text-[#92A59B] truncate tabular-nums",
+											className: "text-xs text-[#5A6B62] dark:text-[#92A59B] truncate tabular-nums",
 											children: [
 												numFmt(bookmarks.length),
 												" · ",
@@ -20964,20 +21186,20 @@ var HomeViewInner = ({ lang, t, surahs, lastRead, bookmarks, offlineRecords, riw
 						]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "grid grid-cols-2 sm:grid-cols-4 gap-2.5",
+						className: "grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3",
 						children: [
 							{
 								id: "qibla",
 								Icon: Compass,
 								title: t.qiblaTitle,
-								meta: lang === "ar" ? "اتجاه مكة" : lang === "fr" ? "Boussole" : "Compass",
+								meta: lang === "ar" ? "بوصلة مكة" : lang === "fr" ? "Direction" : "Makkah Finder",
 								onClick: onOpenQibla
 							},
 							{
 								id: "daily",
 								Icon: MoonStar,
 								title: t.navAdhkar,
-								meta: lang === "ar" ? "الأذكار والتسبيح" : "Adhkar & Tasbih",
+								meta: lang === "ar" ? "أذكار وتسبيح" : "Adhkar & Tasbih",
 								onClick: onOpenAdhkar
 							},
 							{
@@ -20991,7 +21213,7 @@ var HomeViewInner = ({ lang, t, surahs, lastRead, bookmarks, offlineRecords, riw
 								id: "search",
 								Icon: Search,
 								title: t.searchBtn,
-								meta: lang === "ar" ? "٦٢٣٦ آية" : "6,236 Ayahs",
+								meta: lang === "ar" ? "بحث في الآيات" : lang === "fr" ? "Chercher un verset" : "Search Ayahs",
 								onClick: onOpenSearch
 							}
 						].map(({ id, Icon, title, meta, onClick }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -21001,12 +21223,12 @@ var HomeViewInner = ({ lang, t, surahs, lastRead, bookmarks, offlineRecords, riw
 								triggerHaptic("light");
 								onClick();
 							},
-							className: "rounded-xl surface-3d surface-3d-interactive tactile-press p-3 text-start flex items-center gap-2.5",
+							className: "rounded-xl surface-3d surface-3d-interactive tactile-press p-3.5 text-start flex items-center gap-3 min-h-[60px]",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "h-9 w-9 rounded-xl led-icon-tile text-[#27784C] dark:text-[#52B77F] flex items-center justify-center shrink-0",
+								className: "h-10 w-10 rounded-xl led-icon-tile text-[#27784C] dark:text-[#52B77F] flex items-center justify-center shrink-0",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, {
-									className: "h-[18px] w-[18px]",
-									strokeWidth: 1.7
+									className: "h-5 w-5",
+									strokeWidth: 1.75
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "min-w-0",
@@ -21014,7 +21236,7 @@ var HomeViewInner = ({ lang, t, surahs, lastRead, bookmarks, offlineRecords, riw
 									className: "text-xs sm:text-sm font-semibold text-[#142019] dark:text-[#F1F5F3] truncate",
 									children: title
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-[11px] text-[#5A6B62] dark:text-[#92A59B] truncate tabular-nums",
+									className: "text-xs text-[#5A6B62] dark:text-[#92A59B] truncate tabular-nums",
 									children: meta
 								})]
 							})]
@@ -21830,7 +22052,7 @@ var AudioPlayerBar = ({ lang, t, surahs, activeSurah, activeAyah, isPlaying, isB
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 											className: "relative z-10 h-12 w-12 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center font-bold text-sm shrink-0",
 											children: isPlaying ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AudioLines, {
-												className: "h-5 w-5 animate-pulse",
+												className: "h-5 w-5",
 												strokeWidth: 2
 											}) : getReciterMonogram(reciter.nameEn)
 										}),
@@ -21838,15 +22060,15 @@ var AudioPlayerBar = ({ lang, t, surahs, activeSurah, activeAyah, isPlaying, isB
 											className: "relative z-10 min-w-0 flex-1 space-y-0.5",
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "text-[11px] font-semibold uppercase tracking-wider text-white/80",
-													children: lang === "ar" ? `القارئ الحالي · اضغط لاختيار من ${toArabicDigits(RECITERS.length)} قارئ` : lang === "fr" ? `Récitateur · Choisir parmi ${RECITERS.length}` : `Active Reciter · Choose from ${RECITERS.length}`
+													className: "text-xs font-semibold text-white/85",
+													children: lang === "ar" ? `القارئ الحالي · اختر من ${toArabicDigits(RECITERS.length)} قارئ` : lang === "fr" ? `Récitateur · Choisir parmi ${RECITERS.length}` : `Active Reciter · Choose from ${RECITERS.length}`
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "text-sm sm:text-base font-bold truncate",
 													children: lang === "ar" ? reciter.nameAr : reciter.nameEn
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "text-[11px] text-white/85 truncate",
+													className: "text-xs text-white/90 truncate",
 													children: localizeReciterSubtitle(reciter, lang)
 												})
 											]
@@ -21885,7 +22107,7 @@ var AudioPlayerBar = ({ lang, t, surahs, activeSurah, activeAyah, isPlaying, isB
 												className: "text-xs sm:text-sm font-bold leading-tight",
 												children: lang === "ar" ? "سرعة التلاوة" : lang === "fr" ? "Vitesse" : "Speed"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: `text-[10.5px] leading-snug mt-0.5 ${playbackSpeed !== 1 ? "text-white/85" : "text-[#5A6B62] dark:text-[#92A59B]"}`,
+												className: `text-xs leading-snug mt-0.5 ${playbackSpeed !== 1 ? "text-white/85" : "text-[#5A6B62] dark:text-[#92A59B]"}`,
 												children: lang === "ar" ? "تبطيء أو تسريع الصوت" : lang === "fr" ? "Ralentir ou accélérer" : "Tap to cycle pace"
 											})] })]
 										}),
@@ -21913,7 +22135,7 @@ var AudioPlayerBar = ({ lang, t, surahs, activeSurah, activeAyah, isPlaying, isB
 												className: "text-xs sm:text-sm font-bold leading-tight",
 												children: lang === "ar" ? "تكرار الآية" : lang === "fr" ? "Répétition" : "Repeat"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: `text-[10.5px] leading-snug mt-0.5 ${loopMode !== "none" ? "text-white/85" : "text-[#5A6B62] dark:text-[#92A59B]"}`,
+												className: `text-xs leading-snug mt-0.5 ${loopMode !== "none" ? "text-white/85" : "text-[#5A6B62] dark:text-[#92A59B]"}`,
 												children: lang === "ar" ? "إعادة الآية أو السورة" : lang === "fr" ? "Boucler verset ou sourate" : "Loop verse or surah"
 											})] })]
 										}),
@@ -21942,7 +22164,7 @@ var AudioPlayerBar = ({ lang, t, surahs, activeSurah, activeAyah, isPlaying, isB
 												className: "text-xs sm:text-sm font-bold leading-tight",
 												children: isListening ? t.micStop : t.micRecite
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: `text-[10.5px] leading-snug mt-0.5 ${isListening ? "text-white/85" : "text-[#5A6B62] dark:text-[#92A59B]"}`,
+												className: `text-xs leading-snug mt-0.5 ${isListening ? "text-white/85" : "text-[#5A6B62] dark:text-[#92A59B]"}`,
 												children: lang === "ar" ? "اقرأ وتأكد من حفظك" : lang === "fr" ? "Suivi vocal en direct" : "Recite & track words"
 											})] })]
 										}),
@@ -21971,7 +22193,7 @@ var AudioPlayerBar = ({ lang, t, surahs, activeSurah, activeAyah, isPlaying, isB
 												className: "text-xs sm:text-sm font-bold leading-tight",
 												children: t.hifzMode
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: `text-[10.5px] leading-snug mt-0.5 ${hifzMode ? "text-white/85" : "text-[#5A6B62] dark:text-[#92A59B]"}`,
+												className: `text-xs leading-snug mt-0.5 ${hifzMode ? "text-white/85" : "text-[#5A6B62] dark:text-[#92A59B]"}`,
 												children: lang === "ar" ? "إخفاء الآيات لاختبار الحفظ" : lang === "fr" ? "Masquer pour mémoriser" : "Blur verses to test memory"
 											})] })]
 										}),
@@ -21996,7 +22218,7 @@ var AudioPlayerBar = ({ lang, t, surahs, activeSurah, activeAyah, isPlaying, isB
 												className: "text-xs sm:text-sm font-bold leading-tight",
 												children: lang === "ar" ? "الترجمة" : lang === "fr" ? "Traduction" : "Translation"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: `text-[10.5px] leading-snug mt-0.5 ${settings.showTranslation ? "text-white/85" : "text-[#5A6B62] dark:text-[#92A59B]"}`,
+												className: `text-xs leading-snug mt-0.5 ${settings.showTranslation ? "text-white/85" : "text-[#5A6B62] dark:text-[#92A59B]"}`,
 												children: lang === "ar" ? "إظهار المعاني تحت الآية" : lang === "fr" ? "Afficher le sens des versets" : "Show verse meaning"
 											})] })]
 										}),
@@ -22021,7 +22243,7 @@ var AudioPlayerBar = ({ lang, t, surahs, activeSurah, activeAyah, isPlaying, isB
 												className: "text-xs sm:text-sm font-bold leading-tight",
 												children: lang === "ar" ? "مؤقت النوم" : lang === "fr" ? "Minuteur" : "Sleep Timer"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: `text-[10.5px] leading-snug mt-0.5 ${sleepTimer !== 0 ? "text-white/85" : "text-[#5A6B62] dark:text-[#92A59B]"}`,
+												className: `text-xs leading-snug mt-0.5 ${sleepTimer !== 0 ? "text-white/85" : "text-[#5A6B62] dark:text-[#92A59B]"}`,
 												children: lang === "ar" ? "إيقاف التلاوة تلقائياً" : lang === "fr" ? "Arrêt automatique" : "Auto-stop after duration"
 											})] })]
 										}),
@@ -22053,7 +22275,7 @@ var AudioPlayerBar = ({ lang, t, surahs, activeSurah, activeAyah, isPlaying, isB
 												className: "text-xs sm:text-sm font-bold leading-tight",
 												children: lang === "ar" ? "حفظ للاستماع" : lang === "fr" ? "Hors ligne" : "Save Offline"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: `text-[10.5px] leading-snug mt-0.5 ${isCurrentSurahOffline ? "text-white/85" : "text-[#5A6B62] dark:text-[#92A59B]"}`,
+												className: `text-xs leading-snug mt-0.5 ${isCurrentSurahOffline ? "text-white/85" : "text-[#5A6B62] dark:text-[#92A59B]"}`,
 												children: lang === "ar" ? "تشغيل السورة بدون إنترنت" : lang === "fr" ? "Écouter sans internet" : "Play anytime offline"
 											})] })]
 										}),
@@ -22079,7 +22301,7 @@ var AudioPlayerBar = ({ lang, t, surahs, activeSurah, activeAyah, isPlaying, isB
 												className: "text-xs sm:text-sm font-bold leading-tight",
 												children: t.wakeLockLabel
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: `text-[10.5px] leading-snug mt-0.5 ${wakeLockEnabled ? "text-white/85" : "text-[#5A6B62] dark:text-[#92A59B]"}`,
+												className: `text-xs leading-snug mt-0.5 ${wakeLockEnabled ? "text-white/85" : "text-[#5A6B62] dark:text-[#92A59B]"}`,
 												children: wakeLockActive ? t.wakeLockActive : lang === "ar" ? "منع انطفاء الشاشة" : lang === "fr" ? "Écran toujours allumé" : "Keep display awake"
 											})] })]
 										})
@@ -22095,7 +22317,7 @@ var AudioPlayerBar = ({ lang, t, surahs, activeSurah, activeAyah, isPlaying, isB
 												className: "text-xs sm:text-sm font-bold text-[#142019] dark:text-[#F1F5F3]",
 												children: t.talqeenTitle
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "text-[11px] text-[#5A6B62] dark:text-[#92A59B]",
+												className: "text-xs text-[#5A6B62] dark:text-[#92A59B]",
 												children: reciter.mode === "ayah" ? t.talqeenDesc : t.talqeenSwitchAyahNote
 											})]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -22728,21 +22950,21 @@ var SplashScreen = ({ isDataReady }) => {
 	});
 };
 // src/App.tsx
-var MushafView = (0, import_react.lazy)(() => __vitePreload(() => import("./MushafView-BkYbILJ3.js").then((m) => ({ default: m.MushafView })), __vite__mapDeps([0,1,2])));
-var SurahsPage = (0, import_react.lazy)(() => __vitePreload(() => import("./SurahsPage-ijpPcH7-.js").then((m) => ({ default: m.SurahsPage })), __vite__mapDeps([3,1,4])));
-var QiblaPage = (0, import_react.lazy)(() => __vitePreload(() => import("./QiblaPage-DnybgRSX.js").then((m) => ({ default: m.QiblaPage })), __vite__mapDeps([5,1])));
-var AdhkarPage = (0, import_react.lazy)(() => __vitePreload(() => import("./AdhkarPage-Cp20O3yp.js").then((m) => ({ default: m.AdhkarPage })), __vite__mapDeps([6,1,7,2,8])));
-var KhatmaPage = (0, import_react.lazy)(() => __vitePreload(() => import("./KhatmaPage-oqnQWdxO.js").then((m) => ({ default: m.KhatmaPage })), __vite__mapDeps([9,1,7,10])));
-var DownloadApkPage = (0, import_react.lazy)(() => __vitePreload(() => import("./DownloadApkPage-BP3MGElx.js").then((m) => ({ default: m.DownloadApkPage })), __vite__mapDeps([11,1,12])));
-var VaultView = (0, import_react.lazy)(() => __vitePreload(() => import("./VaultView-CC0eRSfT.js").then((m) => ({ default: m.VaultView })), __vite__mapDeps([13,1,7,4])));
-var PrivacyPage = (0, import_react.lazy)(() => __vitePreload(() => import("./PrivacyPage-hlJ1gxeW.js").then((m) => ({ default: m.PrivacyPage })), __vite__mapDeps([14,1,15,16,12,17])));
-var TafsirDrawer = (0, import_react.lazy)(() => __vitePreload(() => import("./TafsirDrawer-BW2KMwIe.js").then((m) => ({ default: m.TafsirDrawer })), __vite__mapDeps([18,1,19])));
-var SearchModal = (0, import_react.lazy)(() => __vitePreload(() => import("./SearchModal-wBZVzgnP.js").then((m) => ({ default: m.SearchModal })), __vite__mapDeps([20,1,15,16])));
-var InstallModal = (0, import_react.lazy)(() => __vitePreload(() => import("./InstallModal-B7GGlYWE.js").then((m) => ({ default: m.InstallModal })), __vite__mapDeps([21,1,7])));
-var HeartGuideModal = (0, import_react.lazy)(() => __vitePreload(() => import("./HeartGuideModal-CHx94KDU.js").then((m) => ({ default: m.HeartGuideModal })), __vite__mapDeps([22,1,19])));
-var OnboardingModal = (0, import_react.lazy)(() => __vitePreload(() => import("./OnboardingModal-Dl3q8SGc.js").then((m) => ({ default: m.OnboardingModal })), __vite__mapDeps([23,1])));
-var NotificationsModal = (0, import_react.lazy)(() => __vitePreload(() => import("./NotificationsModal-CA_L7EJp.js").then((m) => ({ default: m.NotificationsModal })), __vite__mapDeps([24,1,7,10,8])));
-var IntroLandingPage = (0, import_react.lazy)(() => __vitePreload(() => import("./IntroLandingPage-OhbLoSpb.js").then((m) => ({ default: m.IntroLandingPage })), __vite__mapDeps([25,1,16,17,8])));
+var MushafView = (0, import_react.lazy)(() => __vitePreload(() => import("./MushafView-COHgZL9M.js").then((m) => ({ default: m.MushafView })), __vite__mapDeps([0,1,2])));
+var SurahsPage = (0, import_react.lazy)(() => __vitePreload(() => import("./SurahsPage-ByW-e5Ju.js").then((m) => ({ default: m.SurahsPage })), __vite__mapDeps([3,1,4])));
+var QiblaPage = (0, import_react.lazy)(() => __vitePreload(() => import("./QiblaPage-BY8cfOw2.js").then((m) => ({ default: m.QiblaPage })), __vite__mapDeps([5,1,6])));
+var AdhkarPage = (0, import_react.lazy)(() => __vitePreload(() => import("./AdhkarPage-BE5O0ANM.js").then((m) => ({ default: m.AdhkarPage })), __vite__mapDeps([7,1,8,2,9])));
+var KhatmaPage = (0, import_react.lazy)(() => __vitePreload(() => import("./KhatmaPage-B5N1VWWt.js").then((m) => ({ default: m.KhatmaPage })), __vite__mapDeps([10,1,8,11])));
+var DownloadApkPage = (0, import_react.lazy)(() => __vitePreload(() => import("./DownloadApkPage-DEFD4Br6.js").then((m) => ({ default: m.DownloadApkPage })), __vite__mapDeps([12,1,13])));
+var VaultView = (0, import_react.lazy)(() => __vitePreload(() => import("./VaultView-0tRUyS5v.js").then((m) => ({ default: m.VaultView })), __vite__mapDeps([14,1,8,4])));
+var PrivacyPage = (0, import_react.lazy)(() => __vitePreload(() => import("./PrivacyPage-hlJ1gxeW.js").then((m) => ({ default: m.PrivacyPage })), __vite__mapDeps([15,1,16,17,13,6])));
+var TafsirDrawer = (0, import_react.lazy)(() => __vitePreload(() => import("./TafsirDrawer-1kBgxoob.js").then((m) => ({ default: m.TafsirDrawer })), __vite__mapDeps([18,1,19])));
+var SearchModal = (0, import_react.lazy)(() => __vitePreload(() => import("./SearchModal-zTLVRTVu.js").then((m) => ({ default: m.SearchModal })), __vite__mapDeps([20,1,16,17])));
+var InstallModal = (0, import_react.lazy)(() => __vitePreload(() => import("./InstallModal-GcYO_7bd.js").then((m) => ({ default: m.InstallModal })), __vite__mapDeps([21,1,8])));
+var HeartGuideModal = (0, import_react.lazy)(() => __vitePreload(() => import("./HeartGuideModal-CUDqkXKs.js").then((m) => ({ default: m.HeartGuideModal })), __vite__mapDeps([22,1,19])));
+var OnboardingModal = (0, import_react.lazy)(() => __vitePreload(() => import("./OnboardingModal-B32g62cv.js").then((m) => ({ default: m.OnboardingModal })), __vite__mapDeps([23,1])));
+var NotificationsModal = (0, import_react.lazy)(() => __vitePreload(() => import("./NotificationsModal-DTCmFLCB.js").then((m) => ({ default: m.NotificationsModal })), __vite__mapDeps([24,1,8,11,9])));
+var IntroLandingPage = (0, import_react.lazy)(() => __vitePreload(() => import("./IntroLandingPage-B0h-_Uak.js").then((m) => ({ default: m.IntroLandingPage })), __vite__mapDeps([25,1,17,6,9])));
 var DEFAULT_SETTINGS = {
 	theme: "light",
 	riwayat: "hafs",
@@ -24060,4 +24282,4 @@ var AppErrorBoundary = class extends import_react.Component {
 	}
 };
 (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppErrorBoundary, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}) }));
-export { searchQuran as $, formatApkSizeMb as A, BellRing as At, syncActiveVerseDomHighlight as B, saveStoredPrayerMethod as C, Compass as Ct, DEFAULT_APK_SIZE_BYTES as D, Bookmark as Dt, DEFAULT_APK_MIME as E, Check as Et, saveGithubRepo as F, getVerseTextByRiwayat as G, INTRO_SAMPLE_VERSES as H, WebPlugin as I, formatBytes as J, loadAdhkarProgress as K, ACTIVE_VERSE_ATTR as L, isPrebuiltApkMissingNativePlugins as M, loadGithubRepo as N, buildGithubActionsUrl as O, BookOpen as Ot, loadOtaServerUrl as P, highlightLatinQuery as Q, VERSE_KEY_ATTR as R, saveSelectedCity as S, Copy as St, DEFAULT_APK_FILENAME as T, ChevronRight as Tt, getLocalDateISO as U, formatAyahLoopProgress as V, fetchVerseFrenchTranslation as W, getBookmarkCategory as X, formatHizbLabel as Y, highlightArabicWords as Z, QIBLA_CITIES as _, MoonStar as _t, evaluateSwipeDismiss as a, X as at, loadActiveLocation as b, Headphones as bt, KaabaIconSvg as c, SlidersHorizontal as ct, triggerHaptic as d, RotateCcw as dt, stripLeadingBismillah as et, getApkDownloadUrl as f, Repeat as ft, LOCATION_UPDATED_EVENT as g, Moon as gt, fetchOfficialPrayerEntries as h, Pause as ht, evaluatePageSwipeTurn as i, RECITERS as it, isLocalApkPath as j, AudioLines as jt, buildGithubReleaseApkUrl as k, Bell as kt, NaghmaAppIconImg as l, Share2 as lt, computeDailyPrayerSchedule as m, Play as mt, computePageSwipeDrag as n, toArabicDigits as nt, getReciterMonogram as o, Sun as ot, PRAYER_METHODS as p, RefreshCw as pt, saveAdhkarProgress as q, computeSheetDragOffset as r, tokenizeVerseWords as rt, localizeReciterSubtitle as s, Smartphone as st, ReciterPickerList as t, stripTashkeel as tt, SurahCartoucheBanner as u, Search as ut, computeQiblaBearing as v, LocateFixed as vt, APP_VERSION as w, Clock as wt, saveGpsLocation as x, Download as xt, getRotationGuidance as y, LoaderCircle as yt, shouldAutoScrollToVerse as z };
+export { formatHizbLabel as $, DEFAULT_APK_SIZE_BYTES as A, ChevronRight as At, WebPlugin as B, saveGpsLocation as C, LoaderCircle as Ct, APP_VERSION as D, Compass as Dt, smoothHeadingAngle as E, Copy as Et, isPrebuiltApkMissingNativePlugins as F, BellRing as Ft, formatAyahLoopProgress as G, VERSE_KEY_ATTR as H, loadGithubRepo as I, AudioLines as It, fetchVerseFrenchTranslation as J, INTRO_SAMPLE_VERSES as K, loadOtaServerUrl as L, buildGithubReleaseApkUrl as M, Bookmark as Mt, formatApkSizeMb as N, BookOpen as Nt, DEFAULT_APK_FILENAME as O, Clock as Ot, isLocalApkPath as P, Bell as Pt, formatBytes as Q, saveGithubRepo as R, normalizeDegrees as S, LocateFixed as St, saveStoredPrayerMethod as T, Download as Tt, shouldAutoScrollToVerse as U, ACTIVE_VERSE_ATTR as V, syncActiveVerseDomHighlight as W, loadAdhkarProgress as X, getVerseTextByRiwayat as Y, saveAdhkarProgress as Z, QIBLA_CITIES as _, RefreshCw as _t, evaluateSwipeDismiss as a, stripTashkeel as at, getRotationGuidance as b, Moon as bt, KaabaIconSvg as c, RECITERS as ct, triggerHaptic as d, Smartphone as dt, getBookmarkCategory as et, getApkDownloadUrl as f, SlidersHorizontal as ft, LOCATION_UPDATED_EVENT as g, Repeat as gt, fetchOfficialPrayerEntries as h, RotateCcw as ht, evaluatePageSwipeTurn as i, stripLeadingBismillah as it, buildGithubActionsUrl as j, Check as jt, DEFAULT_APK_MIME as k, CircleAlert as kt, NaghmaAppIconImg as l, X as lt, computeDailyPrayerSchedule as m, Search as mt, computePageSwipeDrag as n, highlightLatinQuery as nt, getReciterMonogram as o, toArabicDigits as ot, PRAYER_METHODS as p, Share2 as pt, getLocalDateISO as q, computeSheetDragOffset as r, searchQuran as rt, localizeReciterSubtitle as s, tokenizeVerseWords as st, ReciterPickerList as t, highlightArabicWords as tt, SurahCartoucheBanner as u, Sun as ut, computeQiblaBearing as v, Play as vt, saveSelectedCity as w, Headphones as wt, loadActiveLocation as x, MoonStar as xt, computeTiltCompensatedHeading as y, Pause as yt, subscribeNativeCompass as z };

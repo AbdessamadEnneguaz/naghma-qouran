@@ -1,5 +1,5 @@
 import { a as __toESM, n as createLucideIcon, r as require_react, t as require_jsx_runtime } from "./jsx-runtime-C_MSr2-h.js";
-import { At as BellRing, Et as Check, Tt as ChevronRight, it as RECITERS, l as NaghmaAppIconImg } from "./index-CNcNLvCg.js";
+import { At as ChevronRight, Ft as BellRing, ct as RECITERS, jt as Check, l as NaghmaAppIconImg } from "./index-vqvfy9Vq.js";
 /**
 * @license lucide-react v0.546.0 - ISC
 *

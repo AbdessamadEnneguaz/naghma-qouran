@@ -31,6 +31,17 @@ interface MihrabMediaPluginInterface {
   ) => Promise<PluginListenerHandle>;
 }
 
+export type NativeCompassAccuracy = 'high' | 'medium' | 'low' | 'uncalibrated';
+
+interface MihrabCompassPluginInterface {
+  start?: () => Promise<{supported: boolean}>;
+  stop?: () => Promise<void>;
+  addListener?: (
+    eventName: 'heading',
+    listener: (evt: {heading: number; accuracy: NativeCompassAccuracy}) => void
+  ) => Promise<PluginListenerHandle>;
+}
+
 let playbackChannelReady = false;
 let remindersChannelReady = false;
 let mediaServiceRunning = false;
@@ -49,6 +60,46 @@ export function getMihrabMediaPlugin(): MihrabMediaPluginInterface | null {
     .Capacitor?.Plugins;
   const plugin = plugins?.MihrabMedia as MihrabMediaPluginInterface | undefined;
   return plugin && typeof plugin.startOrUpdate === 'function' ? plugin : null;
+}
+
+export function getMihrabCompassPlugin(): MihrabCompassPluginInterface | null {
+  if (typeof window === 'undefined') return null;
+  const plugins = (window as unknown as {Capacitor?: {Plugins?: Record<string, unknown>}})
+    .Capacitor?.Plugins;
+  const plugin = plugins?.MihrabCompass as MihrabCompassPluginInterface | undefined;
+  return plugin && typeof plugin.start === 'function' ? plugin : null;
+}
+
+export async function subscribeNativeCompass(
+  onHeading: (payload: {heading: number; accuracy: NativeCompassAccuracy}) => void
+): Promise<{supported: boolean; cleanup: () => void}> {
+  if (!isNativeAndroidPlatform()) return {supported: false, cleanup: () => {}};
+  const plugin = getMihrabCompassPlugin();
+  if (!plugin?.start || !plugin.addListener) return {supported: false, cleanup: () => {}};
+
+  try {
+    const startRes = await plugin.start();
+    if (!startRes?.supported) {
+      return {supported: false, cleanup: () => {}};
+    }
+    const handle = await plugin.addListener('heading', (evt) => {
+      if (typeof evt?.heading === 'number' && Number.isFinite(evt.heading)) {
+        onHeading({
+          heading: evt.heading,
+          accuracy: evt.accuracy || 'medium',
+        });
+      }
+    });
+    return {
+      supported: true,
+      cleanup: () => {
+        void handle.remove().catch(() => {});
+        void plugin.stop?.().catch(() => {});
+      },
+    };
+  } catch {
+    return {supported: false, cleanup: () => {}};
+  }
 }
 
 export function buildMediaNotificationMetadata(

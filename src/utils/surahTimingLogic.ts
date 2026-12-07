@@ -1,10 +1,13 @@
 import type {QuranVerse} from '../types/quran';
 import {stripTashkeel} from './quranLogic';
+import {parseQuranComWordSegments, type WordTimingSegment} from './audioWordSyncLogic';
 
 export interface AyahTimingSegment {
   ayah: number;
   startMs: number;
   endMs: number;
+  words?: WordTimingSegment[];
+  sourceAudioUrl?: string;
 }
 
 export interface AcousticValley {
@@ -23,9 +26,13 @@ interface RawQuranComTimestampRow {
   ayah?: number | string;
   timestamp_from?: number | string;
   timestamp_to?: number | string;
+  segments?: unknown;
 }
 
-function normalizeSegments(parsed: AyahTimingSegment[]): AyahTimingSegment[] {
+function normalizeSegments(
+  parsed: AyahTimingSegment[],
+  sourceAudioUrl?: string
+): AyahTimingSegment[] {
   if (parsed.length === 0) return [];
   parsed.sort((a, b) => a.ayah - b.ayah || a.startMs - b.startMs);
 
@@ -47,19 +54,112 @@ function normalizeSegments(parsed: AyahTimingSegment[]): AyahTimingSegment[] {
     } else if (cur.endMs <= cur.startMs) {
       cur.endMs = cur.startMs + 4000;
     }
+    if (sourceAudioUrl && i === 0) {
+      cur.sourceAudioUrl = sourceAudioUrl;
+    }
   }
 
   return deduped;
 }
 
 /**
+ * Validates that timing segments cover a Surah completely (all ayahs 1..totalAyahs),
+ * stay strictly monotonic, and match reasonable positive boundaries.
+ * Prevents half-complete or corrupted upstream tables from drifting on certain Surahs.
+ */
+export function validateSurahTimingSegments(
+  segments: AyahTimingSegment[],
+  expectedTotalAyahs?: number
+): boolean {
+  if (!Array.isArray(segments) || segments.length === 0) return false;
+  let prevStart = -1;
+  for (let i = 0; i < segments.length; i++) {
+    const seg = segments[i];
+    if (!Number.isInteger(seg.ayah) || seg.ayah < 1) return false;
+    if (!Number.isFinite(seg.startMs) || !Number.isFinite(seg.endMs)) return false;
+    if (seg.startMs < 0 || seg.endMs <= seg.startMs) return false;
+    if (seg.startMs < prevStart) return false;
+    if (i > 0 && seg.ayah !== segments[i - 1].ayah + 1) return false;
+    prevStart = seg.startMs;
+  }
+
+  if (expectedTotalAyahs && expectedTotalAyahs > 0) {
+    if (segments[0].ayah !== 1) return false;
+    if (segments.length < expectedTotalAyahs) return false;
+  }
+
+  return true;
+}
+
+/**
+ * Aligns/calibrates cached or API timing segments against actual loaded audio duration
+ * when a mirror/file has a slight speed variance or trailing/leading silence pad,
+ * or detects extreme mismatch (> 18% & > 12s) indicating an incompatible timing source.
+ */
+export function calibrateTimingSegmentsToAudioDuration(
+  segments: AyahTimingSegment[],
+  actualAudioDurationMs: number
+): {segments: AyahTimingSegment[]; mismatchTooLarge: boolean} {
+  if (
+    segments.length === 0 ||
+    !Number.isFinite(actualAudioDurationMs) ||
+    actualAudioDurationMs <= 0
+  ) {
+    return {segments, mismatchTooLarge: false};
+  }
+
+  const lastEndMs = segments[segments.length - 1].endMs;
+  if (lastEndMs <= 0) return {segments, mismatchTooLarge: true};
+
+  const diffMs = Math.abs(actualAudioDurationMs - lastEndMs);
+  const relDiff = diffMs / Math.max(actualAudioDurationMs, lastEndMs);
+
+  // If timing already matches audio within 900ms or 1.5%, keep raw timestamps untouched
+  if (diffMs <= 900 || relDiff <= 0.015) {
+    return {segments, mismatchTooLarge: false};
+  }
+
+  // Huge discrepancy (> 20% and > 15s) -> likely mismatched audio vs timing edition
+  if (relDiff > 0.2 && diffMs > 15000) {
+    return {segments, mismatchTooLarge: true};
+  }
+
+  // Smooth linear scale calibration keeping Ayah 1 start anchor intact if there is an intro Basmala
+  const introOffsetMs = segments[0].startMs > 500 && segments[0].startMs < 15000 ? segments[0].startMs : 0;
+  const segActiveSpan = Math.max(1000, lastEndMs - introOffsetMs);
+  const actualActiveSpan = Math.max(1000, actualAudioDurationMs - introOffsetMs);
+  const scale = actualActiveSpan / segActiveSpan;
+
+  const calibrated = segments.map((seg) => {
+    const mapTime = (t: number) =>
+      t <= introOffsetMs
+        ? Math.round(t)
+        : Math.round(introOffsetMs + (t - introOffsetMs) * scale);
+    const startMs = mapTime(seg.startMs);
+    const endMs = Math.max(startMs + 1, mapTime(seg.endMs));
+    return {
+      ...seg,
+      startMs,
+      endMs,
+      words: seg.words?.map((w) => ({
+        ...w,
+        startMs: Math.round(w.startMs * scale),
+        endMs: Math.max(Math.round(w.startMs * scale) + 1, Math.round(w.endMs * scale)),
+      })),
+    };
+  });
+
+  return {segments: calibrated, mismatchTooLarge: false};
+}
+
+/**
  * Parses Quran.com v4 chapter_recitations JSON (`audio_file.timestamps[]`)
- * containing `verse_key`, `timestamp_from`, and `timestamp_to` in milliseconds.
+ * containing `verse_key`, `timestamp_from`, `timestamp_to`, and optional word `segments[]`.
  */
 export function parseQuranComChapterTimestamps(raw: unknown): AyahTimingSegment[] {
   if (!raw || typeof raw !== 'object') return [];
   const record = raw as {
-    audio_file?: {timestamps?: unknown};
+    audio_file?: {timestamps?: unknown; audio_url?: string};
     timestamps?: unknown;
   };
   const list = Array.isArray(raw)
@@ -71,6 +171,8 @@ export function parseQuranComChapterTimestamps(raw: unknown): AyahTimingSegment[
         : null;
 
   if (!Array.isArray(list) || list.length === 0) return [];
+  const sourceAudioUrl =
+    typeof record.audio_file?.audio_url === 'string' ? record.audio_file.audio_url : undefined;
 
   const parsed: AyahTimingSegment[] = [];
   for (const item of list as RawQuranComTimestampRow[]) {
@@ -85,14 +187,16 @@ export function parseQuranComChapterTimestamps(raw: unknown): AyahTimingSegment[
     const endMs = Number(item?.timestamp_to);
     if (!Number.isInteger(ayah) || ayah < 1) continue;
     if (!Number.isFinite(startMs) || startMs < 0) continue;
+    const words = parseQuranComWordSegments(item?.segments, startMs);
     parsed.push({
       ayah,
       startMs,
       endMs: Number.isFinite(endMs) && endMs > startMs ? endMs : startMs,
+      ...(words.length > 0 ? {words} : {}),
     });
   }
 
-  return normalizeSegments(parsed);
+  return normalizeSegments(parsed, sourceAudioUrl);
 }
 
 /**
@@ -276,7 +380,6 @@ export function alignVersesToAcousticValleys(
       const minEnd = v === V ? M - 1 : minPrev + 1;
 
       for (let j = minEnd; j <= maxEnd; j++) {
-        // Pause quality reward at boundary j (smaller ratio = deeper silence = lower cost)
         const valleyReward = v === V ? 0 : -0.85 * (1 - Math.min(1, B[j].ratio));
 
         let localBest = Number.POSITIVE_INFINITY;
@@ -288,7 +391,6 @@ export function alignVersesToAcousticValleys(
           const segMs = B[j].ms - B[i].ms;
           if (segMs < 450) continue;
 
-          // Asymmetric relative duration prior so genuine pauses dominate over short breath jitter
           const relDiff = (segMs - expMs) / Math.max(expMs, 800);
           const durPenalty = relDiff * relDiff;
           const total = prevCost + durPenalty + valleyReward;
@@ -375,6 +477,17 @@ export function findAyahAtTimeMs(
   return candidate;
 }
 
+export function findSegmentAtTimeMs(
+  timings: AyahTimingSegment[],
+  currentTimeMs: number,
+  syncOffsetSec = 0
+): AyahTimingSegment | null {
+  if (timings.length === 0 || !Number.isFinite(currentTimeMs)) return null;
+  const ayah = findAyahAtTimeMs(timings, currentTimeMs, syncOffsetSec);
+  if (ayah === null) return null;
+  return timings.find((t) => t.ayah === ayah) ?? null;
+}
+
 export function getFallbackAyahReciterId(riwayat: 'hafs' | 'warsh'): string {
   return riwayat === 'warsh' ? 'warsh_abdulbasit' : 'hafs_alafasy';
 }
@@ -390,4 +503,3 @@ export function shouldFallbackToAyahDeck(params: {
   if (!params.timingResolved) return false;
   return !params.hasSegments;
 }
-
