@@ -37,23 +37,23 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* 3D Reflective Surface & Luminous Emerald Hero Utilities */
+/* Calm Elevated Surfaces & Luminous Emerald Hero Utilities */
 .surface-3d {
   background-color: #FFFFFF;
-  border: 1px solid rgba(25, 92, 57, 0.08);
+  border: 1px solid rgba(25, 92, 57, 0.06);
   box-shadow:
-    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.95),
-    0 10px 26px -8px rgba(17, 68, 43, 0.09),
-    0 2px 6px -1px rgba(0, 0, 0, 0.04);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
+    0 8px 22px -10px rgba(17, 68, 43, 0.065),
+    0 1px 3px 0 rgba(0, 0, 0, 0.025);
 }
 
 html.dark .surface-3d {
   background-color: #111C17;
-  border: 1px solid rgba(110, 231, 183, 0.11);
+  border: 1px solid rgba(110, 231, 183, 0.09);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
-    0 14px 30px -10px rgba(0, 0, 0, 0.65),
-    0 3px 8px -2px rgba(0, 0, 0, 0.35);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
+    0 12px 28px -12px rgba(0, 0, 0, 0.58),
+    0 2px 6px -2px rgba(0, 0, 0, 0.28);
 }
 
 .surface-3d-interactive {
@@ -63,19 +63,19 @@ html.dark .surface-3d {
 }
 
 .surface-3d-interactive:hover {
-  transform: translate3d(0, -2px, 0);
-  border-color: rgba(39, 120, 76, 0.24);
+  transform: translate3d(0, -1.5px, 0);
+  border-color: rgba(39, 120, 76, 0.2);
   box-shadow:
-    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.98),
-    0 16px 32px -10px rgba(24, 87, 53, 0.16),
-    0 4px 10px -2px rgba(0, 0, 0, 0.05);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
+    0 14px 28px -12px rgba(24, 87, 53, 0.12),
+    0 3px 8px -2px rgba(0, 0, 0, 0.04);
 }
 
 html.dark .surface-3d-interactive:hover {
-  border-color: rgba(82, 183, 127, 0.35);
+  border-color: rgba(82, 183, 127, 0.28);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.10),
-    0 18px 36px -10px rgba(0, 0, 0, 0.78);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    0 16px 32px -12px rgba(0, 0, 0, 0.72);
 }
 
 .surface-3d-interactive:active {
@@ -84,37 +84,37 @@ html.dark .surface-3d-interactive:hover {
 
 .emerald-3d-hero {
   background: linear-gradient(135deg, #33915E 0%, #26774B 52%, #175433 100%);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   box-shadow:
-    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.34),
-    inset 0 -2px 6px 0 rgba(10, 42, 24, 0.35),
-    0 18px 36px -10px rgba(23, 84, 51, 0.42),
-    0 4px 12px -2px rgba(23, 84, 51, 0.18);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.3),
+    inset 0 -2px 6px 0 rgba(10, 42, 24, 0.28),
+    0 16px 34px -12px rgba(23, 84, 51, 0.36),
+    0 4px 10px -3px rgba(23, 84, 51, 0.14);
 }
 
 html.dark .emerald-3d-hero {
   background: linear-gradient(135deg, #2D8153 0%, #1F633E 52%, #134429 100%);
-  border: 1px solid rgba(110, 231, 183, 0.24);
+  border: 1px solid rgba(110, 231, 183, 0.22);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
-    inset 0 -2px 6px 0 rgba(0, 0, 0, 0.45),
-    0 20px 40px -12px rgba(0, 0, 0, 0.72);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+    inset 0 -2px 6px 0 rgba(0, 0, 0, 0.4),
+    0 18px 36px -12px rgba(0, 0, 0, 0.68);
 }
 
 .btn-3d-emerald {
   background: linear-gradient(180deg, #2F8657 0%, #216C43 100%);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
-    0 8px 18px -6px rgba(33, 108, 67, 0.48),
-    0 2px 4px -1px rgba(0, 0, 0, 0.08);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+    0 6px 14px -6px rgba(33, 108, 67, 0.4),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
     filter 180ms ease,
     box-shadow 180ms ease;
 }
 
 .btn-3d-emerald:hover {
-  filter: brightness(1.05);
+  filter: brightness(1.04);
   transform: translate3d(0, -1px, 0);
 }
 
@@ -125,13 +125,13 @@ html.dark .emerald-3d-hero {
 .gloss-sheen {
   background: radial-gradient(
     ellipse 85% 65% at 15% 5%,
-    rgba(255, 255, 255, 0.28) 0%,
-    rgba(255, 255, 255, 0.06) 45%,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.05) 45%,
     transparent 72%
   );
 }
 
-/* 2026 Ambient LED Spatial Backlight & Tactile Finger-Spring Micro-Interactions */
+/* Soft Ambient Backlight & Tactile Finger-Spring Micro-Interactions */
 @layer components {
   .led-backdrop {
     position: relative;
@@ -140,25 +140,25 @@ html.dark .emerald-3d-hero {
   .led-backdrop::after {
     content: "";
     position: absolute;
-    inset: -10px;
+    inset: -6px;
     border-radius: inherit;
     z-index: -1;
     background: radial-gradient(
-      72% 72% at 50% 54%,
-      rgba(52, 211, 153, 0.28) 0%,
-      rgba(39, 120, 76, 0.11) 48%,
+      70% 70% at 50% 54%,
+      rgba(52, 211, 153, 0.14) 0%,
+      rgba(39, 120, 76, 0.05) 50%,
       transparent 78%
     );
-    opacity: 0.9;
+    opacity: 0.55;
     pointer-events: none;
     transition: opacity 220ms ease;
   }
 
   html.dark .led-backdrop::after {
     background: radial-gradient(
-      72% 72% at 50% 54%,
-      rgba(82, 183, 127, 0.34) 0%,
-      rgba(16, 185, 129, 0.14) 50%,
+      70% 70% at 50% 54%,
+      rgba(82, 183, 127, 0.18) 0%,
+      rgba(16, 185, 129, 0.07) 52%,
       transparent 78%
     );
   }
@@ -169,12 +169,11 @@ html.dark .emerald-3d-hero {
   }
 
   .led-icon-tile {
-    background: linear-gradient(180deg, #FFFFFF 0%, #F2F7F4 100%);
-    border: 1px solid rgba(39, 120, 76, 0.22);
+    background: linear-gradient(180deg, #FFFFFF 0%, #F4F8F5 100%);
+    border: 1px solid rgba(39, 120, 76, 0.14);
     box-shadow:
-      inset 0 1.5px 0 0 rgba(255, 255, 255, 0.96),
-      0 0 18px -3px rgba(52, 211, 153, 0.38),
-      0 6px 14px -6px rgba(23, 84, 51, 0.18);
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
+      0 4px 12px -6px rgba(23, 84, 51, 0.12);
     transition: translate 200ms cubic-bezier(0.22, 1, 0.36, 1),
       scale 200ms cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 200ms ease,
@@ -183,33 +182,30 @@ html.dark .emerald-3d-hero {
 
   html.dark .led-icon-tile {
     background: linear-gradient(180deg, #172720 0%, #101C16 100%);
-    border: 1px solid rgba(82, 183, 127, 0.34);
+    border: 1px solid rgba(82, 183, 127, 0.22);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
-      0 0 20px -3px rgba(82, 183, 127, 0.42),
-      0 8px 18px -6px rgba(0, 0, 0, 0.72);
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+      0 6px 14px -6px rgba(0, 0, 0, 0.58);
   }
 
   .led-icon-tile:hover {
-    translate: 0 -1.5px;
-    border-color: rgba(39, 120, 76, 0.42);
+    translate: 0 -1px;
+    border-color: rgba(39, 120, 76, 0.3);
     box-shadow:
-      inset 0 1.5px 0 0 rgba(255, 255, 255, 0.98),
-      0 0 24px -1px rgba(52, 211, 153, 0.52),
-      0 10px 20px -8px rgba(23, 84, 51, 0.24);
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
+      0 8px 18px -8px rgba(23, 84, 51, 0.18);
   }
 
   html.dark .led-icon-tile:hover {
-    border-color: rgba(110, 231, 183, 0.52);
+    border-color: rgba(110, 231, 183, 0.38);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
-      0 0 26px -1px rgba(82, 183, 127, 0.56),
-      0 10px 22px -8px rgba(0, 0, 0, 0.85);
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
+      0 8px 20px -8px rgba(0, 0, 0, 0.75);
   }
 
   .led-icon-tile:active,
   .tactile-press:active {
-    scale: 0.955;
+    scale: 0.96;
   }
 
   .tactile-press {

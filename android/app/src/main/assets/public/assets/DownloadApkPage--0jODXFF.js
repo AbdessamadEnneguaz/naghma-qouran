@@ -1,5 +1,5 @@
 import { a as __toESM, r as require_react, t as require_jsx_runtime } from "./jsx-runtime-C_MSr2-h.js";
-import { A as DEFAULT_APK_SIZE_BYTES, D as APP_VERSION, I as loadGithubRepo, M as buildGithubReleaseApkUrl, N as formatApkSizeMb, O as DEFAULT_APK_FILENAME, P as isLocalApkPath, R as saveGithubRepo, Tt as Download, _t as RefreshCw, dt as Smartphone, f as getApkDownloadUrl, j as buildGithubActionsUrl, jt as Check, k as DEFAULT_APK_MIME, l as NaghmaAppIconImg } from "./index-vqvfy9Vq.js";
+import { A as DEFAULT_APK_SIZE_BYTES, D as APP_VERSION, I as loadGithubRepo, M as buildGithubReleaseApkUrl, N as formatApkSizeMb, O as DEFAULT_APK_FILENAME, Ot as Download, P as isLocalApkPath, Pt as Check, R as saveGithubRepo, bt as RefreshCw, f as getApkDownloadUrl, j as buildGithubActionsUrl, k as DEFAULT_APK_MIME, l as NaghmaAppIconImg, mt as Smartphone } from "./index-k2QaAAUK.js";
 import { t as ExternalLink } from "./external-link-Co59r0nB.js";
 // src/components/DownloadApkPage.tsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);

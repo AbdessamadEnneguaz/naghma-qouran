@@ -23,6 +23,7 @@ import {
 } from '../utils/quranLogic';
 import {
   findAyahAtTimeMs,
+  findAyahAtTimeWithTransitionGuard,
   findSegmentAtTimeMs,
   getFallbackAyahReciterId,
   shouldFallbackToAyahDeck,
@@ -43,7 +44,10 @@ import {
   syncActiveVerseDomHighlight,
   syncActiveWordDomHighlight,
 } from '../utils/verseHighlightDom';
-import {resolveActiveWordIndexForAyah} from '../utils/audioWordSyncLogic';
+import {
+  isVoiceActivelySustained,
+  resolveActiveWordIndexForAyah,
+} from '../utils/audioWordSyncLogic';
 import {
   buildMediaSessionMetadataPayload,
   computeSafePositionState,
@@ -54,6 +58,8 @@ import {
   stopAudioKeepAlive,
 } from '../utils/backgroundAudioKeepAlive';
 import {
+  computeAcousticTrimmedSeekStartSec,
+  computeEffectiveVocalEndSec,
   computeRingIndices,
   makeAyahTrackKey,
   shouldPreTriggerGaplessHandoff,
@@ -154,6 +160,7 @@ export function useAudioPlayer({
   const exactTimingCacheRef = useRef<Map<string, AyahTimingSegment[] | null>>(new Map());
   const verseTextCacheRef = useRef<Map<string, string>>(new Map());
   const calibratedDurationKeysRef = useRef<Set<string>>(new Set());
+  const mismatchFallbackKeysRef = useRef<Set<string>>(new Set());
   const lastWordSyncCheckMsRef = useRef<number>(0);
   const lastHighlightedWordKeyRef = useRef<string | null>(null);
   const pendingSurahSeekAyahRef = useRef<{surah: number; ayah: number} | null>(null);
@@ -332,12 +339,16 @@ export function useAudioPlayer({
           segments && segments.length > 0
             ? segments
             : exactTimingCacheRef.current.get(`${reciterObj.id}:${surah}`) ?? [];
-        const seg = activeSegs.find((item) => item.ayah === ayah);
+        const seg =
+          activeSegs.find((item) => item.ayah === ayah) ??
+          findSegmentAtTimeMs(activeSegs, curSec * 1000, offsetSec);
         if (seg) {
           elapsedInAyahMs = Math.max(0, (curSec + offsetSec) * 1000 - seg.startMs);
           ayahDurationMs = Math.max(250, seg.endMs - seg.startMs);
           if (seg.words && seg.words.length > 0) {
             wordSegments = seg.words;
+          } else {
+            speechEnvelope = getCachedAyahSpeechEnvelopeSync(reciterObj.id, surah, ayah);
           }
         }
       }
@@ -407,7 +418,11 @@ export function useAudioPlayer({
       if (exactTimingCacheRef.current.has(exactKey)) {
         return exactTimingCacheRef.current.get(exactKey) ?? [];
       }
-      const syncCached = getCachedSurahTimingSync(targetReciter.id, surah);
+      const syncCached = getCachedSurahTimingSync(
+        targetReciter.id,
+        surah,
+        targetReciter.riwayat
+      );
       if (syncCached && syncCached.length > 0) {
         exactTimingCacheRef.current.set(exactKey, syncCached);
         return syncCached;
@@ -463,7 +478,12 @@ export function useAudioPlayer({
 
       let resolvedSegments = segments;
       if (loadedDurMs > 0) {
-        const cal = updateCachedSurahTimingDuration(targetReciter.id, surah, loadedDurMs);
+        const cal = updateCachedSurahTimingDuration(
+          targetReciter.id,
+          surah,
+          loadedDurMs,
+          targetReciter.riwayat
+        );
         if (
           cal.mismatchTooLarge &&
           triggeredByPlayback &&
@@ -585,7 +605,7 @@ export function useAudioPlayer({
     }
     cache.delete(trackKey);
     cache.set(trackKey, objUrl);
-    trimLruCache(cache, 12, (evictedUrl) => {
+    trimLruCache(cache, 24, (evictedUrl) => {
       // Only revoke if not actively attached to any of the 3 playing/standby decks
       const isAttached = deckSlotsRef.current.some((s) => s?.objectUrl === evictedUrl);
       if (!isAttached) {
@@ -753,13 +773,23 @@ export function useAudioPlayer({
 
       const targets: Array<{surah: number; ayah: number}> =
         curReciter.mode === 'ayah'
-          ? getUpcomingSurahAyahTargets(curSurah, curAyah, 3)
+          ? getUpcomingSurahAyahTargets(curSurah, curAyah, 6)
           : getUpcomingSurahs(curSurah, 2).map((s) => ({surah: s, ayah: 1}));
 
-      // Kick off RAM warm prefetch for N+1, N+2, N+3 in background
-      if (curReciter.mode === 'ayah') {
-        for (const t of targets) {
-          void warmPrefetchAyahBlob(curReciter, t.surah, t.ayah);
+      // Bounded 2-worker background queue: keeps next 6 ayahs pre-fetched & envelope-analyzed without CPU spikes
+      if (curReciter.mode === 'ayah' && targets.length > 0) {
+        const bgTargets = [...targets];
+        const worker = async () => {
+          while (bgTargets.length > 0) {
+            if (!isCurrent()) return;
+            const nextT = bgTargets.shift();
+            if (!nextT) return;
+            await warmPrefetchAyahBlob(curReciter, nextT.surah, nextT.ayah);
+          }
+        };
+        void worker();
+        if (targets.length > 1) {
+          void worker();
         }
       }
 
@@ -1013,22 +1043,31 @@ export function useAudioPlayer({
       autoplayIntendedRef.current = true;
       playEpochRef.current += 1;
 
+      const nextEnv =
+        r.mode === 'ayah'
+          ? getCachedAyahSpeechEnvelopeSync(r.id, nextTarget.surah, nextTarget.ayah)
+          : null;
+      const trimStartSec =
+        r.mode === 'ayah' ? computeAcousticTrimmedSeekStartSec(nextEnv?.speechStartMs) : 0;
+
       nextDeck.playbackRate = speed;
-      if (nextDeck.currentTime > 0) {
-        nextDeck.currentTime = 0;
+      if (Math.abs(nextDeck.currentTime - trimStartSec) > 0.04) {
+        nextDeck.currentTime = trimStartSec;
       }
 
-      // Start incoming deck BEFORE pausing outgoing deck to minimize audio pipeline gap
+      // Start incoming deck cleanly BEFORE stopping outgoing deck for zero audible gap
       nextDeck.play().catch((err) => {
         if (err instanceof DOMException && err.name === 'AbortError') return;
         void loadAndPlay(nextTarget.surah, nextTarget.ayah, true);
       });
 
       const prevDeck = decks[fromIdx];
-      if (!prevDeck.paused) {
-        prevDeck.pause();
-      }
-      prevDeck.currentTime = 0;
+      window.setTimeout(() => {
+        if (activeDeckIdxRef.current !== fromIdx && !prevDeck.paused) {
+          prevDeck.pause();
+          prevDeck.currentTime = 0;
+        }
+      }, 24);
 
       if (typeof navigator !== 'undefined' && 'mediaSession' in navigator) {
         try {
@@ -1054,16 +1093,31 @@ export function useAudioPlayer({
       startAudioKeepAlive();
       setIsBuffering(nextDeck.readyState < 3);
 
+      lastHighlightedWordKeyRef.current = null;
+      void hydrateSurahVerseTexts(nextTarget.surah);
       void notifyActiveVerseChange(nextTarget.surah, nextTarget.ayah);
 
       if (r.mode === 'surah') {
         void ensureSurahTiming(r, nextTarget.surah, true);
+      } else {
+        if (r.quranComReciterId) {
+          void prefetchSurahWordSegments(r, nextTarget.surah);
+        }
+        void warmPrefetchAyahBlob(r, nextTarget.surah, nextTarget.ayah);
       }
 
       void preloadUpcoming(nextTarget.surah, nextTarget.ayah);
       return true;
     },
-    [emitProgress, ensureSurahTiming, loadAndPlay, notifyActiveVerseChange, preloadUpcoming]
+    [
+      emitProgress,
+      ensureSurahTiming,
+      hydrateSurahVerseTexts,
+      loadAndPlay,
+      notifyActiveVerseChange,
+      preloadUpcoming,
+      warmPrefetchAyahBlob,
+    ]
   );
 
   // Initialize Symmetric 3-Deck Rotating Audio Ring once
@@ -1115,7 +1169,12 @@ export function useAudioPlayer({
         } else if (isBackground && !audio.paused && r.mode === 'surah' && durSec > 0) {
           const segments = getVerifiedTimingSegments(r, s);
           if (segments.length > 0) {
-            const matchedAyah = findAyahAtTimeMs(segments, curSec * 1000, offsetSec);
+            const matchedAyah = findAyahAtTimeWithTransitionGuard({
+              timings: segments,
+              currentTimeMs: curSec * 1000,
+              syncOffsetSec: offsetSec,
+              previousAyah: stateRef.current.activeAyah,
+            });
             if (matchedAyah !== null && matchedAyah !== stateRef.current.activeAyah) {
               stateRef.current.activeAyah = matchedAyah;
               loadedTrackRef.current = {
@@ -1262,7 +1321,21 @@ export function useAudioPlayer({
       const handleCanPlay = () => {
         const slot = deckSlotsRef.current[deckIdx];
         if (slot) slot.ready = true;
-        if (deckIdx !== activeDeckIdxRef.current) return;
+        if (deckIdx !== activeDeckIdxRef.current) {
+          // Pre-park standby deck right at the start of the reciter's voice so transition is instantaneous
+          if (slot && slot.mode === 'ayah' && audio.paused) {
+            const env = getCachedAyahSpeechEnvelopeSync(slot.reciterId, slot.surah, slot.ayah);
+            const trimStartSec = computeAcousticTrimmedSeekStartSec(env?.speechStartMs);
+            if (trimStartSec > 0.03 && Math.abs(audio.currentTime - trimStartSec) > 0.04) {
+              try {
+                audio.currentTime = trimStartSec;
+              } catch {
+                // ignore partial metadata seek lock
+              }
+            }
+          }
+          return;
+        }
         setIsBuffering(false);
         const durSec = Number.isFinite(audio.duration) ? audio.duration : 0;
         if (durSec > 0) {
@@ -1380,7 +1453,7 @@ export function useAudioPlayer({
         syncMediaSessionPosition(durSec, curSec, speed);
       }
 
-      // Gapless early handoff before MP3 trailing silence / WebView ended lag
+      // Gapless early handoff right after reciter finishes vocal reverb tail (never mid-Madd!)
       if (r.mode === 'ayah' && durSec >= 0.7) {
         const curIdx = activeDeckIdxRef.current;
         const {next1} = computeRingIndices(curIdx);
@@ -1396,16 +1469,22 @@ export function useAudioPlayer({
           Boolean(nextDeck?.src) &&
           nextDeck?.error === null;
 
+        const curEnvelope = getCachedAyahSpeechEnvelopeSync(r.id, s, a);
+        const effectiveDurSec = computeEffectiveVocalEndSec(durSec, curEnvelope?.speechEndMs);
+        const isSustained = isVoiceActivelySustained(curEnvelope, curSec * 1000);
+
         if (
           shouldPreTriggerGaplessHandoff({
             currentTimeSec: curSec,
             durationSec: durSec,
+            effectiveDurationSec: effectiveDurSec,
             playbackSpeed: speed,
             hasPreloadedNext: canPreTrigger,
             isNextAudioReady: (nextDeck?.readyState ?? 0) >= 3,
             loopAyah: loop === 'ayah',
             talqeenEnabled: tq.enabled,
             hasHifzLoop: Boolean(hifzLoopRef.current && hifzLoopRef.current.target !== 1),
+            isVoiceStillSustained: isSustained,
           }) &&
           nextTarget
         ) {
@@ -1423,8 +1502,22 @@ export function useAudioPlayer({
           const calKey = `${r.id}:${s}:${Math.round(durSec * 10)}`;
           if (!calibratedDurationKeysRef.current.has(calKey)) {
             calibratedDurationKeysRef.current.add(calKey);
-            const cal = updateCachedSurahTimingDuration(r.id, s, durSec * 1000);
-            if (cal.segments && cal.segments.length > 0 && !cal.mismatchTooLarge) {
+            const cal = updateCachedSurahTimingDuration(r.id, s, durSec * 1000, r.riwayat);
+            if (cal.mismatchTooLarge) {
+              const fbKey = `${r.id}:${s}`;
+              if (onFallbackReciter && !mismatchFallbackKeysRef.current.has(fbKey)) {
+                mismatchFallbackKeysRef.current.add(fbKey);
+                void getCachedAudioBlob(r, s).then((cachedChapter) => {
+                  if (
+                    !cachedChapter &&
+                    stateRef.current.reciter.id === r.id &&
+                    stateRef.current.activeSurah === s
+                  ) {
+                    onFallbackReciter(getFallbackAyahReciterId(r.riwayat));
+                  }
+                });
+              }
+            } else if (cal.segments && cal.segments.length > 0) {
               segments = cal.segments;
               exactTimingCacheRef.current.set(`${r.id}:${s}`, cal.segments);
             }
@@ -1443,7 +1536,12 @@ export function useAudioPlayer({
             );
           }
         } else if (segments.length > 0) {
-          const matchedAyah = findAyahAtTimeMs(segments, curSec * 1000, offsetSec);
+          const matchedAyah = findAyahAtTimeWithTransitionGuard({
+            timings: segments,
+            currentTimeMs: curSec * 1000,
+            syncOffsetSec: offsetSec,
+            previousAyah: stateRef.current.activeAyah,
+          });
           if (matchedAyah !== null) {
             resolvedActiveAyah = matchedAyah;
             if (matchedAyah !== stateRef.current.activeAyah) {
@@ -1654,22 +1752,47 @@ export function useAudioPlayer({
         const {
           reciter: r,
           activeSurah: s,
+          activeAyah: a,
           audioSyncOffsetSec: offsetSec,
         } = stateRef.current;
+        let nextAyahForWord = a;
+        let activeSegsForWord: AyahTimingSegment[] | undefined;
         if (r.mode === 'surah') {
           const segments = getVerifiedTimingSegments(r, s);
           if (segments.length > 0) {
+            activeSegsForWord = segments;
             const matchedAyah = findAyahAtTimeMs(segments, clamped * 1000, offsetSec);
-            if (matchedAyah !== null && matchedAyah !== stateRef.current.activeAyah) {
-              stateRef.current.activeAyah = matchedAyah;
-              setActiveAyah(matchedAyah);
-              void notifyActiveVerseChange(s, matchedAyah);
+            if (matchedAyah !== null) {
+              nextAyahForWord = matchedAyah;
+              if (matchedAyah !== stateRef.current.activeAyah) {
+                stateRef.current.activeAyah = matchedAyah;
+                setActiveAyah(matchedAyah);
+                void notifyActiveVerseChange(s, matchedAyah);
+              }
             }
           }
         }
+        lastHighlightedWordKeyRef.current = null;
+        if (durSec > 0) {
+          updateActiveWordHighlight(
+            r,
+            s,
+            nextAyahForWord,
+            clamped,
+            durSec,
+            offsetSec,
+            activeSegsForWord
+          );
+        }
       }
     },
-    [emitProgress, getVerifiedTimingSegments, notifyActiveVerseChange, syncMediaSessionPosition]
+    [
+      emitProgress,
+      getVerifiedTimingSegments,
+      notifyActiveVerseChange,
+      syncMediaSessionPosition,
+      updateActiveWordHighlight,
+    ]
   );
 
   const cycleLoopMode = useCallback(() => {

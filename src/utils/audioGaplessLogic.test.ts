@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  computeAcousticTrimmedSeekStartSec,
+  computeEffectiveVocalEndSec,
   computeRingIndices,
   makeAyahTrackKey,
   shouldPreTriggerGaplessHandoff,
@@ -13,7 +15,7 @@ test('computeRingIndices rotates cleanly across the 3 audio decks', () => {
   assert.deepEqual(computeRingIndices(2), {active: 2, next1: 0, next2: 1});
 });
 
-test('shouldPreTriggerGaplessHandoff fires only near EOF when standby audio is decoded', () => {
+test('shouldPreTriggerGaplessHandoff fires at trimmed vocal end and waits while voice is still sustained', () => {
   assert.equal(
     shouldPreTriggerGaplessHandoff({
       currentTimeSec: 3.91,
@@ -26,6 +28,39 @@ test('shouldPreTriggerGaplessHandoff fires only near EOF when standby audio is d
       hasHifzLoop: false,
     }),
     true
+  );
+
+  // Uses effectiveDurationSec (3.55s vocal end inside 4.2s padded MP3) to eliminate trailing silence gap
+  assert.equal(
+    shouldPreTriggerGaplessHandoff({
+      currentTimeSec: 3.46,
+      durationSec: 4.2,
+      effectiveDurationSec: 3.55,
+      playbackSpeed: 1,
+      hasPreloadedNext: true,
+      isNextAudioReady: true,
+      loopAyah: false,
+      talqeenEnabled: false,
+      hasHifzLoop: false,
+      isVoiceStillSustained: false,
+    }),
+    true
+  );
+
+  // Never pre-triggers while reciter voice is actively sustained on a Madd
+  assert.equal(
+    shouldPreTriggerGaplessHandoff({
+      currentTimeSec: 3.95,
+      durationSec: 4.0,
+      playbackSpeed: 1,
+      hasPreloadedNext: true,
+      isNextAudioReady: true,
+      loopAyah: false,
+      talqeenEnabled: false,
+      hasHifzLoop: false,
+      isVoiceStillSustained: true,
+    }),
+    false
   );
 
   // Too early in playback
@@ -72,6 +107,14 @@ test('shouldPreTriggerGaplessHandoff fires only near EOF when standby audio is d
     }),
     false
   );
+});
+
+test('computeAcousticTrimmedSeekStartSec and computeEffectiveVocalEndSec trim silence without clipping consonants', () => {
+  assert.equal(computeAcousticTrimmedSeekStartSec(40), 0);
+  assert.equal(computeAcousticTrimmedSeekStartSec(365), 0.3);
+  assert.equal(computeEffectiveVocalEndSec(5.0, 4400), 4.495);
+  // Ignores implausibly short envelope end as safety fallback
+  assert.equal(computeEffectiveVocalEndSec(5.0, 1200), 5.0);
 });
 
 test('makeAyahTrackKey and trimLruCache keep track keys and RAM cache bounded', () => {

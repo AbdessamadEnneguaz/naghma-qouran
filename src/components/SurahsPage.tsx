@@ -1,12 +1,12 @@
 import React, {useMemo, useState} from 'react';
-import {Play, Search, Trash2} from 'lucide-react';
+import {Play, Search, Trash2, X} from 'lucide-react';
 import type {
   BookmarkCategory,
   BookmarkEntry,
   OfflineSurahRecord,
   SurahMeta,
 } from '../types/quran';
-import {getBookmarkCategory, stripTashkeel, toArabicDigits} from '../utils/quranLogic';
+import {filterSurahsByQuery, getBookmarkCategory, toArabicDigits} from '../utils/quranLogic';
 import type {AppLang, Translations} from '../i18n/translations';
 
 interface SurahsPageProps {
@@ -86,24 +86,15 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
   );
 
   const filteredSurahs = useMemo(() => {
-    const q = filterText.trim().toLowerCase();
-    const qAr = stripTashkeel(filterText.trim());
-    return surahs.filter((s) => {
+    const matched = filterSurahsByQuery(surahs, filterText);
+    return matched.filter((s) => {
       if (revelationFilter !== 'all' && s.revelationType !== revelationFilter) {
         return false;
       }
       if (juzFilter > 0 && getSurahApproxJuz(s.startPage) !== juzFilter) {
         return false;
       }
-      if (!q) return true;
-      return (
-        String(s.id) === q ||
-        s.nameEn.toLowerCase().includes(q) ||
-        s.meaningEn.toLowerCase().includes(q) ||
-        s.meaningFr.toLowerCase().includes(q) ||
-        s.transliteration.toLowerCase().includes(q) ||
-        stripTashkeel(s.nameAr).includes(qAr)
-      );
+      return true;
     });
   }, [surahs, filterText, revelationFilter, juzFilter]);
 
@@ -169,23 +160,48 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
 
       {directoryView === 'surahs' && (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="relative flex-1 min-w-[220px] max-w-md">
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 rounded-2xl border border-[#D4E2DA] dark:border-[#243B30] bg-white dark:bg-[#111C17] px-3.5 sm:px-4 h-12 shadow-sm focus-within:ring-2 focus-within:ring-[#27784C]/40 dark:focus-within:ring-[#52B77F]/45 focus-within:border-[#27784C] dark:focus-within:border-[#52B77F] transition-all">
               <Search
-                strokeWidth={1.5}
-                className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5A6B62] dark:text-[#92A59B]"
+                strokeWidth={2}
+                className="h-4 w-4 sm:h-5 sm:w-5 text-[#27784C] dark:text-[#52B77F] shrink-0"
               />
               <input
-                type="text"
+                type="search"
+                enterKeyHint="search"
+                data-testid="surahs-search-input"
                 value={filterText}
                 onChange={(e) => setFilterText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && filteredSurahs.length > 0) {
+                    e.preventDefault();
+                    onOpenSurah(filteredSurahs[0].id);
+                  } else if (e.key === 'Escape' && filterText) {
+                    e.preventDefault();
+                    setFilterText('');
+                  }
+                }}
                 placeholder={t.filterSurahPlaceholder}
                 aria-label={t.filterSurahPlaceholder}
-                className="w-full rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] ps-10 pe-4 py-2.5 text-sm text-[#142019] dark:text-[#F1F5F3] placeholder:text-[#5A6B62]/65 focus:outline-none focus:ring-1 focus:ring-[#27784C] dark:focus:ring-[#52B77F]"
+                className="flex-1 min-w-0 bg-transparent text-sm sm:text-base font-medium text-[#142019] dark:text-[#F1F5F3] placeholder:text-[#5A6B62]/70 dark:placeholder:text-[#92A59B]/70 focus:outline-none"
               />
+              <span className="text-xs font-semibold text-[#5A6B62] dark:text-[#92A59B] tabular-nums shrink-0">
+                {numFmt(filteredSurahs.length)} / {numFmt(surahs.length)}
+              </span>
+              {filterText.trim().length > 0 && (
+                <button
+                  type="button"
+                  data-testid="surahs-search-clear"
+                  onClick={() => setFilterText('')}
+                  aria-label={t.clear}
+                  className="h-8 w-8 rounded-xl flex items-center justify-center text-[#5A6B62] dark:text-[#92A59B] hover:bg-[#EAF1EC] dark:hover:bg-[#192A22] hover:text-[#142019] dark:hover:text-[#F1F5F3] transition-colors shrink-0"
+                >
+                  <X className="h-4 w-4" strokeWidth={2} />
+                </button>
+              )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
               <select
                 aria-label={t.juzWord}
                 value={juzFilter}

@@ -5,6 +5,7 @@ import {
   calibrateTimingSegmentsToAudioDuration,
   extractAcousticPauseValleys,
   findAyahAtTimeMs,
+  findAyahAtTimeWithTransitionGuard,
   getFallbackAyahReciterId,
   parseMp3QuranAyatTiming,
   parseQuranComChapterTimestamps,
@@ -71,11 +72,25 @@ test('validateSurahTimingSegments rejects sparse/incomplete tables and calibrate
   ];
   assert.equal(validateSurahTimingSegments(complete, 3), true);
 
-  // Mild 5% active drift gets smoothly calibrated keeping intro offset 4000ms anchored
-  const cal = calibrateTimingSegmentsToAudioDuration(complete, 29200);
+  // Mild negative/trimmed active duration gets smoothly calibrated keeping intro offset 4000ms anchored
+  const cal = calibrateTimingSegmentsToAudioDuration(complete, 26600);
   assert.equal(cal.mismatchTooLarge, false);
   assert.equal(cal.segments[0].startMs, 4000);
-  assert.equal(cal.segments[2].endMs, 29200);
+  assert.equal(cal.segments[2].endMs, 26600);
+
+  // Normal 2.1s..4s trailing MP3 silence must NOT stretch valid upstream timestamps
+  const trailingPad = calibrateTimingSegmentsToAudioDuration(complete, 30400);
+  assert.equal(trailingPad.mismatchTooLarge, false);
+  assert.deepEqual(trailingPad.segments, complete);
+
+  // Warsh reciters can use slightly different verse numbering (e.g. 105 vs 110 in Al-Kahf)
+  const warshKahf = Array.from({length: 105}, (_, idx) => ({
+    ayah: idx + 1,
+    startMs: idx * 2000,
+    endMs: (idx + 1) * 2000,
+  }));
+  assert.equal(validateSurahTimingSegments(warshKahf, 110, {riwayat: 'warsh'}), true);
+  assert.equal(validateSurahTimingSegments(warshKahf, 110, {riwayat: 'hafs'}), false);
 
   // Massive >25% & >15s discrepancy flags mismatchTooLarge
   const hugeMismatch = calibrateTimingSegmentsToAudioDuration(complete, 55000);
@@ -112,15 +127,13 @@ test('extractAcousticPauseValleys & alignVersesToAcousticValleys snap strictly t
   const pcm = new Float32Array(totalSamples);
   for (let i = 0; i < totalSamples; i++) {
     const tMs = i;
-    const inPause =
-      (tMs >= 3600 && tMs <= 4000) ||
-      (tMs >= 6000 && tMs <= 6400) ||
-      (tMs >= 10000 && tMs <= 10400);
-    pcm[i] = inPause ? 0.002 : 0.4 * Math.sin(i * 0.25);
+    const inInterAyahPause =
+      (tMs >= 6000 && tMs <= 6400) || (tMs >= 10000 && tMs <= 10400);
+    pcm[i] = inInterAyahPause ? 0.002 : 0.4 * Math.sin(i * 0.25);
   }
 
   const valleys = extractAcousticPauseValleys(pcm, sr, 40);
-  assert.ok(valleys.length >= 3, `Expected >= 3 detected silence valleys, got ${valleys.length}`);
+  assert.ok(valleys.length >= 2, `Expected >= 2 detected silence valleys, got ${valleys.length}`);
 
   const segments = alignVersesToAcousticValleys(verses, 20000, 103, valleys);
   assert.equal(segments.length, 3);
@@ -170,4 +183,57 @@ test('getFallbackAyahReciterId & shouldFallbackToAyahDeck handle chapter timing 
     }),
     false
   );
+});
+
+test('findAyahAtTimeWithTransitionGuard waits past output latency and boundary hold before advancing verse', () => {
+  const segments = [
+    {ayah: 1, startMs: 0, endMs: 5000},
+    {ayah: 2, startMs: 5000, endMs: 11000},
+  ];
+  // At 5150ms reported time (~5040ms heard), inside 180ms hold past 5000ms -> keeps Ayah 1 cleanly
+  assert.equal(
+    findAyahAtTimeWithTransitionGuard({
+      timings: segments,
+      currentTimeMs: 5150,
+      previousAyah: 1,
+    }),
+    1
+  );
+  // Once comfortably past output latency + boundary hold (5350ms), transitions to Ayah 2
+  assert.equal(
+    findAyahAtTimeWithTransitionGuard({
+      timings: segments,
+      currentTimeMs: 5350,
+      previousAyah: 1,
+    }),
+    2
+  );
+});
+
+test('alignVersesToAcousticValleys trims trailing dead silence and preserves opening Isti’adha/Basmala start anchor for Ayah 1', () => {
+  const verses: QuranVerse[] = [
+    {index: 0, surah: 112, ayah: 1, page: 604, juz: 30, hizbQuarter: 240, sajda: false, text: 'قُلْ هُوَ ٱللَّهُ أَحَدٌ'},
+    {index: 1, surah: 112, ayah: 2, page: 604, juz: 30, hizbQuarter: 240, sajda: false, text: 'ٱللَّهُ ٱلصَّمَدُ'},
+    {index: 2, surah: 112, ayah: 3, page: 604, juz: 30, hizbQuarter: 240, sajda: false, text: 'لَمْ يَلِدْ وَلَمْ يُولَدْ'},
+    {index: 3, surah: 112, ayah: 4, page: 604, juz: 30, hizbQuarter: 240, sajda: false, text: 'وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ'},
+  ];
+
+  const valleys = [
+    {midMs: 3880, ratio: 0.05},
+    {midMs: 6360, ratio: 0.12},
+    {midMs: 8400, ratio: 0.11},
+    {midMs: 10960, ratio: 0.16},
+  ];
+
+  // Total MP3 duration 19148ms includes 4s trailing silence after speechEndMs = 15120ms
+  const segs = alignVersesToAcousticValleys(verses, 19148, 112, valleys, {
+    speechStartMs: 120,
+    speechEndMs: 15120,
+  });
+  assert.equal(segs.length, 4);
+  assert.equal(segs[0].startMs, 3880);
+  assert.equal(segs[0].endMs, 6360);
+  assert.equal(segs[1].endMs, 8400);
+  assert.equal(segs[2].endMs, 10960);
+  assert.ok(segs[3].endMs >= 15120 && segs[3].endMs <= 15500);
 });

@@ -1,7 +1,7 @@
 import { a as __toESM, r as require_react, t as require_jsx_runtime } from "./jsx-runtime-C_MSr2-h.js";
 import { t as ArrowLeft } from "./arrow-left-NYAY938H.js";
 import { t as ArrowRight } from "./arrow-right-LLkBzNqC.js";
-import { lt as X, mt as Search, nt as highlightLatinQuery, ot as toArabicDigits, rt as searchQuran, tt as highlightArabicWords } from "./index-vqvfy9Vq.js";
+import { _t as Search, at as highlightArabicWords, ft as X, lt as toArabicDigits, ot as highlightLatinQuery, st as searchQuran } from "./index-k2QaAAUK.js";
 // src/components/SearchModal.tsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var import_jsx_runtime = require_jsx_runtime();

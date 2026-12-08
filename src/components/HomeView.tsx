@@ -13,8 +13,10 @@ import {
   LocateFixed,
   MapPin,
   MoonStar,
+  Play,
   Search,
   Share2,
+  X,
 } from 'lucide-react';
 import type {
   BookmarkEntry,
@@ -42,7 +44,7 @@ import {
   saveSelectedCity,
   type ActiveLocationState,
 } from '../utils/qiblaLogic';
-import {toArabicDigits} from '../utils/quranLogic';
+import {filterSurahsByQuery, toArabicDigits} from '../utils/quranLogic';
 import {triggerHaptic} from '../utils/haptics';
 import type {AppLang, Translations} from '../i18n/translations';
 import {
@@ -66,6 +68,7 @@ interface HomeViewProps {
   hasActiveNotifications?: boolean;
   onChangeRiwayat: (riwayat: Riwayat) => void;
   onOpenSurah: (surahId: number, ayah?: number) => void;
+  onPlaySurah?: (surahId: number) => void;
   onOpenPage: (page: number) => void;
   onOpenSearch: () => void;
   onOpenNotifications?: () => void;
@@ -202,6 +205,7 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
   hasActiveNotifications = false,
   onChangeRiwayat,
   onOpenSurah,
+  onPlaySurah,
   onOpenPage,
   onOpenSearch,
   onOpenNotifications,
@@ -215,8 +219,13 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
   const [activeLoc, setActiveLoc] = useState<ActiveLocationState>(() => loadActiveLocation());
   const [officialEntries, setOfficialEntries] = useState<PrayerTimeEntry[] | null>(null);
   const [gpsLoading, setGpsLoading] = useState(false);
-  const [pageJumpInput, setPageJumpInput] = useState('');
+  const [surahQuery, setSurahQuery] = useState('');
   const [copiedVerse, setCopiedVerse] = useState(false);
+
+  const matchedSurahs = useMemo(
+    () => (surahQuery.trim() ? filterSurahsByQuery(surahs, surahQuery).slice(0, 8) : []),
+    [surahs, surahQuery]
+  );
 
   const todayDate = useMemo(() => new Date(), []);
   const dateKey = `${todayDate.getFullYear()}-${todayDate.getMonth()}-${todayDate.getDate()}`;
@@ -302,15 +311,6 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
     );
   }, []);
 
-  const handlePageJumpSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const num = Number(pageJumpInput);
-    if (Number.isInteger(num) && num >= 1 && num <= 604) {
-      onOpenPage(num);
-      setPageJumpInput('');
-    }
-  };
-
   const handleCopyDailyVerse = async () => {
     const text = `${dailyVerse.ar}\n\n${
       lang === 'fr' ? dailyVerse.fr : dailyVerse.en
@@ -345,12 +345,12 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
   const activeMethodCfg = PRAYER_METHODS[activeLoc.method] || PRAYER_METHODS.mwl;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6 pt-4 sm:pt-6 pb-8 space-y-6">
-      {/* 1. Location, Live GPS & Quick Controls Bar */}
+    <div className="mx-auto max-w-5xl px-4 sm:px-6 pt-5 sm:pt-7 pb-40 md:pb-28 space-y-8 sm:space-y-9">
+      {/* 1. Calm Location, GPS & Riwayat Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center justify-between gap-2 min-w-0">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="inline-flex items-center gap-1.5 rounded-xl surface-3d px-2.5 h-9 min-w-0">
+            <div className="inline-flex items-center gap-1.5 rounded-xl surface-3d px-3 h-10 min-w-0">
               <MapPin
                 className="h-4 w-4 text-[#27784C] dark:text-[#52B77F] shrink-0"
                 strokeWidth={2}
@@ -381,7 +381,7 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
               }}
               aria-label={t.useGpsBtn}
               title={t.useGpsBtn}
-              className={`h-9 px-3 rounded-xl surface-3d tactile-press inline-flex items-center gap-1.5 text-xs font-semibold shrink-0 whitespace-nowrap ${
+              className={`h-10 px-3.5 rounded-xl surface-3d tactile-press inline-flex items-center gap-1.5 text-xs font-semibold shrink-0 whitespace-nowrap ${
                 activeLoc.mode === 'gps'
                   ? 'text-[#27784C] dark:text-[#52B77F] border-[#27784C]/35'
                   : 'text-[#5A6B62] dark:text-[#92A59B]'
@@ -393,12 +393,12 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <div className="inline-flex rounded-xl surface-3d p-0.5 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => onChangeRiwayat('hafs')}
-              className={`flex-1 sm:flex-none px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+              className={`flex-1 sm:flex-none px-4 py-2 sm:py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
                 riwayat === 'hafs'
                   ? 'btn-3d-emerald text-white'
                   : 'text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3]'
@@ -409,7 +409,7 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
             <button
               type="button"
               onClick={() => onChangeRiwayat('warsh')}
-              className={`flex-1 sm:flex-none px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+              className={`flex-1 sm:flex-none px-4 py-2 sm:py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
                 riwayat === 'warsh'
                   ? 'btn-3d-emerald text-white'
                   : 'text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3]'
@@ -419,32 +419,12 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
             </button>
           </div>
 
-          <form onSubmit={handlePageJumpSubmit} className="hidden sm:flex items-center gap-1.5">
-            <input
-              id="page-jump-input"
-              type="number"
-              min={1}
-              max={604}
-              value={pageJumpInput}
-              onChange={(e) => setPageJumpInput(e.target.value)}
-              placeholder={t.jumpPlaceholder}
-              aria-label={t.jumpToPageLabel}
-              className="w-28 rounded-xl surface-3d px-3 h-9 text-xs text-[#142019] dark:text-[#F1F5F3] tabular-nums focus:outline-none focus:ring-1 focus:ring-[#27784C]"
-            />
-            <button
-              type="submit"
-              className="rounded-xl surface-3d px-3 h-9 text-xs font-semibold text-[#27784C] dark:text-[#52B77F] hover:border-[#27784C]/35"
-            >
-              {t.goBtn}
-            </button>
-          </form>
-
           {!isInstalled && (
             <button
               type="button"
               data-testid="hero-apk-btn"
               onClick={onOpenDownloadApk}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl surface-3d px-3 h-9 text-xs font-semibold text-[#27784C] dark:text-[#52B77F] hover:border-[#27784C]/35 whitespace-nowrap"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl surface-3d px-3.5 h-10 text-xs font-semibold text-[#27784C] dark:text-[#52B77F] hover:border-[#27784C]/30 whitespace-nowrap"
             >
               <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
               <span>{t.downloadApkBtn}</span>
@@ -453,18 +433,145 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
         </div>
       </div>
 
-      {/* 2. Signature 3D Reflective Emerald Hero Prayer Timeline Card */}
+      {/* 1.5 Prominent Direct Surah Search Bar */}
+      <section aria-label={t.homeSurahSearchLabel} className="relative z-20 space-y-2">
+        <div className="flex items-center gap-2 rounded-2xl surface-3d px-3 sm:px-4 h-12 sm:h-13 border border-[#D4E2DA] dark:border-[#243B30] shadow-sm focus-within:ring-2 focus-within:ring-[#27784C]/40 dark:focus-within:ring-[#52B77F]/45 focus-within:border-[#27784C] dark:focus-within:border-[#52B77F] transition-all">
+          <Search
+            className="h-4 w-4 sm:h-5 sm:w-5 text-[#27784C] dark:text-[#52B77F] shrink-0"
+            strokeWidth={2}
+          />
+          <input
+            type="search"
+            enterKeyHint="search"
+            data-testid="home-surah-search-input"
+            value={surahQuery}
+            onChange={(e) => setSurahQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && matchedSurahs.length > 0) {
+                e.preventDefault();
+                const first = matchedSurahs[0];
+                setSurahQuery('');
+                onOpenSurah(first.id, 1);
+              } else if (e.key === 'Escape' && surahQuery) {
+                e.preventDefault();
+                setSurahQuery('');
+              }
+            }}
+            placeholder={t.homeSurahSearchPlaceholder}
+            aria-label={t.homeSurahSearchLabel}
+            className="flex-1 min-w-0 bg-transparent text-sm sm:text-base font-medium text-[#142019] dark:text-[#F1F5F3] placeholder:text-[#5A6B62]/75 dark:placeholder:text-[#92A59B]/70 focus:outline-none"
+          />
+          {surahQuery.trim().length > 0 && (
+            <button
+              type="button"
+              data-testid="home-surah-search-clear"
+              onClick={() => setSurahQuery('')}
+              aria-label={t.clear}
+              className="h-8 w-8 rounded-xl flex items-center justify-center text-[#5A6B62] dark:text-[#92A59B] hover:bg-[#EAF1EC] dark:hover:bg-[#192A22] hover:text-[#142019] dark:hover:text-[#F1F5F3] transition-colors shrink-0"
+            >
+              <X className="h-4 w-4" strokeWidth={2} />
+            </button>
+          )}
+          <button
+            type="button"
+            data-testid="home-ayah-search-btn"
+            onClick={onOpenSearch}
+            className="hidden xs:inline-flex sm:inline-flex items-center gap-1.5 rounded-xl bg-[#EAF1EC] dark:bg-[#182921] hover:bg-[#DCE8E0] dark:hover:bg-[#20362B] px-3 h-8 text-xs font-semibold text-[#1D5E3A] dark:text-[#7CD4A2] transition-colors shrink-0 whitespace-nowrap"
+          >
+            <span>{t.searchAyahsShortcut}</span>
+          </button>
+        </div>
+
+        {surahQuery.trim().length > 0 && (
+          <div
+            data-testid="home-surah-search-results"
+            className="rounded-2xl border border-[#DCE6E0] dark:border-[#243B30] bg-white dark:bg-[#111C17] shadow-xl overflow-hidden divide-y divide-[#EEF3F0] dark:divide-[#1A2922]"
+          >
+            {matchedSurahs.length === 0 ? (
+              <div className="px-4 py-5 text-center text-sm text-[#5A6B62] dark:text-[#92A59B]">
+                {t.noSurahMatch}
+              </div>
+            ) : (
+              matchedSurahs.map((surah) => (
+                <div
+                  key={surah.id}
+                  data-testid={`home-surah-result-${surah.id}`}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => {
+                    setSurahQuery('');
+                    onOpenSurah(surah.id, 1);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSurahQuery('');
+                      onOpenSurah(surah.id, 1);
+                    }
+                  }}
+                  className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-[#F4F7F5] dark:hover:bg-[#16261E] transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="h-8 w-8 rounded-lg bg-[#EAF1EC] dark:bg-[#182921] flex items-center justify-center text-xs font-bold text-[#27784C] dark:text-[#52B77F] tabular-nums shrink-0">
+                      {numFmt(surah.id)}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-semibold text-[#142019] dark:text-[#F1F5F3] truncate">
+                          {lang === 'ar' ? surah.nameAr : surah.nameEn}
+                        </span>
+                        <span className="text-xs text-[#5A6B62] dark:text-[#92A59B] truncate hidden sm:inline">
+                          {lang === 'ar' ? surah.nameEn : surah.meaningEn}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-[#5A6B62] dark:text-[#92A59B] tabular-nums">
+                        {numFmt(surah.totalAyahs)} {t.ayahsWord} · {t.pageShort} {numFmt(surah.startPage)}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <span
+                      dir="rtl"
+                      className="font-quran-scheherazade text-xl font-semibold text-[#142019] dark:text-[#F1F5F3] leading-none"
+                    >
+                      {surah.nameAr.replace('سُورَةُ ', '')}
+                    </span>
+                    {onPlaySurah && (
+                      <button
+                        type="button"
+                        data-testid={`home-surah-play-${surah.id}`}
+                        aria-label={`${t.playSurah} ${lang === 'ar' ? surah.nameAr : surah.nameEn}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSurahQuery('');
+                          onPlaySurah(surah.id);
+                        }}
+                        className="h-8 w-8 rounded-full border border-[#DCE6E0] dark:border-[#243B30] bg-[#F4F7F5] dark:bg-[#16261E] text-[#27784C] dark:text-[#52B77F] hover:bg-[#27784C] hover:text-white dark:hover:bg-[#52B77F] dark:hover:text-[#0A110E] flex items-center justify-center transition-colors shrink-0"
+                      >
+                        <Play className="h-3.5 w-3.5 ms-0.5" strokeWidth={1.8} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* 2. Signature Emerald Hero Prayer Timeline Card */}
       <section
         aria-label={t.prayerTimesTitle}
         data-testid="home-prayer-times"
-        className="relative overflow-hidden rounded-[22px] sm:rounded-3xl emerald-3d-hero led-backdrop p-5 sm:p-7 text-white"
+        className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] emerald-3d-hero led-backdrop p-6 sm:p-8 text-white"
       >
         <div className="pointer-events-none absolute inset-0 gloss-sheen" />
         <div className="pointer-events-none absolute -bottom-2 end-2 text-white/[0.11]">
           <HeroMosqueWatermarkSvg className="w-48 h-28 sm:w-64 sm:h-36" />
         </div>
 
-        <div className="relative z-10 space-y-5">
+        <div className="relative z-10 space-y-6">
           {/* Top Row: Live Countdown | Bismillah | Date & Authority */}
           <div className="flex flex-wrap items-start justify-between gap-3">
             <HeroPrayerStatus schedule={prayerSchedule} lang={lang} />
@@ -553,22 +660,16 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
         </div>
       </section>
 
-      {/* 3. Main Quick-Access 2x2 Bento Grid */}
+      {/* 3. Main Quick-Access 2x2 Grid + Quiet Tools Strip */}
       <section
         aria-label={t.featuresShowcaseTitle}
         data-testid="home-features-showcase"
-        className="space-y-3.5"
+        className="space-y-4 sm:space-y-5"
       >
         <div className="flex items-center justify-between px-0.5">
-          <div className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="w-[3px] h-4 rounded-full bg-[#27784C] dark:bg-[#52B77F]"
-            />
-            <h2 className="text-base sm:text-lg font-bold text-[#142019] dark:text-[#F1F5F3]">
-              {t.featuresShowcaseTitle}
-            </h2>
-          </div>
+          <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#142019] dark:text-[#F1F5F3]">
+            {t.featuresShowcaseTitle}
+          </h2>
           {onOpenNotifications && (
             <button
               type="button"
@@ -577,7 +678,7 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
                 triggerHaptic('light');
                 onOpenNotifications();
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl led-icon-tile px-3 py-1.5 text-xs font-semibold text-[#27784C] dark:text-[#52B77F] tactile-press"
+              className="inline-flex items-center gap-1.5 rounded-xl surface-3d px-3 py-1.5 text-xs font-semibold text-[#27784C] dark:text-[#52B77F] tactile-press"
             >
               <Bell className="h-3.5 w-3.5" strokeWidth={1.85} />
               <span>{lang === 'ar' ? 'الإشعارات' : lang === 'fr' ? 'Rappels' : 'Reminders'}</span>
@@ -588,42 +689,42 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 gap-3.5 sm:gap-5">
           <button
             type="button"
             onClick={() => {
               triggerHaptic('medium');
               onOpenPage(currentReadingPage);
             }}
-            className="relative overflow-hidden rounded-2xl emerald-3d-hero led-backdrop p-4 sm:p-5 text-white text-start flex flex-col justify-between gap-2 min-h-[128px] hover:-translate-y-0.5 tactile-press"
+            className="relative overflow-hidden rounded-2xl emerald-3d-hero p-5 sm:p-6 text-white text-start flex flex-col justify-between gap-3 min-h-[136px] hover:-translate-y-0.5 tactile-press"
           >
             <div className="pointer-events-none absolute inset-0 gloss-sheen" />
-            <div className="relative z-10 flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-              <Quran3DStandSvg className="h-11 w-11 sm:h-16 sm:w-16 shrink-0 drop-shadow-[0_6px_12px_rgba(0,0,0,0.28)]" />
-              <div className="min-w-0 space-y-1">
-                <div className="text-sm sm:text-base font-bold leading-tight">
+            <div className="relative z-10 flex items-start justify-between gap-2">
+              <Quran3DStandSvg className="h-10 w-10 sm:h-12 sm:w-12 shrink-0 drop-shadow-[0_4px_10px_rgba(0,0,0,0.22)]" />
+              <span className="text-xs font-semibold text-white/85 tabular-nums whitespace-nowrap">
+                {numFmt(currentReadingPage)}/{numFmt(604)}
+              </span>
+            </div>
+
+            <div className="relative z-10 flex items-end justify-between gap-2">
+              <div className="min-w-0">
+                <div className="text-sm sm:text-base font-bold leading-tight truncate">
                   {lang === 'ar'
                     ? 'قراءة القرآن'
                     : lang === 'fr'
                       ? 'Lire le Coran'
                       : 'Read Quran'}
                 </div>
-                <p className="text-xs text-white/90 leading-snug">
+                <p className="text-xs text-white/90 truncate mt-0.5 tabular-nums">
                   {lang === 'ar'
                     ? `صفحة ${numFmt(currentReadingPage)} من ${numFmt(604)}`
                     : lang === 'fr'
-                      ? `Page ${currentReadingPage} / 604`
+                      ? `Page ${currentReadingPage} sur 604`
                       : `Page ${currentReadingPage} of 604`}
                 </p>
               </div>
+              <ChevronRight className="h-4 w-4 text-white/85 rtl:rotate-180 shrink-0" strokeWidth={2.2} />
             </div>
-
-            <span
-              aria-hidden="true"
-              className="relative z-10 self-end h-7 w-7 rounded-full bg-white text-[#27784C] shadow-sm flex items-center justify-center shrink-0"
-            >
-              <ChevronRight className="h-4 w-4 rtl:rotate-180" strokeWidth={2.2} />
-            </span>
           </button>
 
           <button
@@ -634,13 +735,13 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
               if (lastRead) onOpenPage(lastRead.page);
               else onOpenPage(1);
             }}
-            className="rounded-2xl surface-3d surface-3d-interactive tactile-press p-4 sm:p-5 text-start flex flex-col justify-between gap-2 min-h-[128px]"
+            className="rounded-2xl surface-3d surface-3d-interactive tactile-press p-5 sm:p-6 text-start flex flex-col justify-between gap-3 min-h-[136px]"
           >
             <div className="flex items-start justify-between gap-2">
-              <span className="h-10 w-10 rounded-xl led-icon-tile text-[#27784C] dark:text-[#52B77F] flex items-center justify-center shrink-0">
-                <BookOpen className="h-5 w-5" strokeWidth={1.7} />
+              <span className="h-10 w-10 rounded-xl bg-[#EAF1EC] dark:bg-[#182921] text-[#27784C] dark:text-[#52B77F] flex items-center justify-center shrink-0">
+                <BookOpen className="h-5 w-5" strokeWidth={1.75} />
               </span>
-              <span className="text-xs font-medium text-[#5A6B62] dark:text-[#92A59B] tabular-nums">
+              <span className="text-xs font-semibold text-[#5A6B62] dark:text-[#92A59B] tabular-nums">
                 {t.pageShort} {numFmt(currentReadingPage)}
               </span>
             </div>
@@ -650,18 +751,13 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
                 <div className="text-sm sm:text-base font-bold text-[#142019] dark:text-[#F1F5F3] truncate">
                   {t.lastReadLabel}
                 </div>
-                <div className="text-xs text-[#5A6B62] dark:text-[#92A59B] truncate">
+                <div className="text-xs text-[#5A6B62] dark:text-[#92A59B] truncate mt-0.5">
                   {lang === 'ar'
                     ? lastReadSurah?.nameAr || 'سُورَةُ ٱلْفَاتِحَةِ'
                     : lastReadSurah?.nameEn || 'Al-Fatihah'}
                 </div>
               </div>
-              <span
-                aria-hidden="true"
-                className="h-7 w-7 rounded-full border border-[#27784C]/25 dark:border-[#52B77F]/30 text-[#27784C] dark:text-[#52B77F] flex items-center justify-center shrink-0"
-              >
-                <ChevronRight className="h-4 w-4 rtl:rotate-180" strokeWidth={2} />
-              </span>
+              <ChevronRight className="h-4 w-4 text-[#27784C] dark:text-[#52B77F] rtl:rotate-180 shrink-0" strokeWidth={2} />
             </div>
           </button>
 
@@ -672,10 +768,10 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
               triggerHaptic('light');
               onOpenAllSurahs();
             }}
-            className="rounded-2xl surface-3d surface-3d-interactive tactile-press p-4 sm:p-5 text-start flex flex-col justify-between gap-2 min-h-[124px]"
+            className="rounded-2xl surface-3d surface-3d-interactive tactile-press p-5 sm:p-6 text-start flex flex-col justify-between gap-3 min-h-[132px]"
           >
-            <span className="h-10 w-10 rounded-xl led-icon-tile text-[#27784C] dark:text-[#52B77F] flex items-center justify-center shrink-0">
-              <Headphones className="h-5 w-5" strokeWidth={1.7} />
+            <span className="h-10 w-10 rounded-xl bg-[#EAF1EC] dark:bg-[#182921] text-[#27784C] dark:text-[#52B77F] flex items-center justify-center shrink-0">
+              <Headphones className="h-5 w-5" strokeWidth={1.75} />
             </span>
 
             <div className="flex items-end justify-between gap-2">
@@ -687,7 +783,7 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
                       ? 'Sourates & Audio'
                       : 'Surahs & Audio'}
                 </div>
-                <div className="text-xs text-[#5A6B62] dark:text-[#92A59B] truncate">
+                <div className="text-xs text-[#5A6B62] dark:text-[#92A59B] truncate mt-0.5">
                   {lang === 'ar'
                     ? '١١٤ سورة · تلاوة واضحة'
                     : lang === 'fr'
@@ -695,12 +791,7 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
                       : '114 Surahs · Reciters'}
                 </div>
               </div>
-              <span
-                aria-hidden="true"
-                className="h-7 w-7 rounded-full border border-[#27784C]/25 dark:border-[#52B77F]/30 text-[#27784C] dark:text-[#52B77F] flex items-center justify-center shrink-0"
-              >
-                <ChevronRight className="h-4 w-4 rtl:rotate-180" strokeWidth={2} />
-              </span>
+              <ChevronRight className="h-4 w-4 text-[#27784C] dark:text-[#52B77F] rtl:rotate-180 shrink-0" strokeWidth={2} />
             </div>
           </button>
 
@@ -711,15 +802,14 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
               triggerHaptic('light');
               onOpenVault();
             }}
-            className="rounded-2xl surface-3d surface-3d-interactive tactile-press p-4 sm:p-5 text-start flex flex-col justify-between gap-2 min-h-[124px]"
+            className="rounded-2xl surface-3d surface-3d-interactive tactile-press p-5 sm:p-6 text-start flex flex-col justify-between gap-3 min-h-[132px]"
           >
             <div className="flex items-start justify-between gap-2">
-              <span className="h-10 w-10 rounded-xl led-icon-tile text-[#27784C] dark:text-[#52B77F] flex items-center justify-center shrink-0">
-                <Bookmark className="h-5 w-5" strokeWidth={1.7} />
+              <span className="h-10 w-10 rounded-xl bg-[#EAF1EC] dark:bg-[#182921] text-[#27784C] dark:text-[#52B77F] flex items-center justify-center shrink-0">
+                <Bookmark className="h-5 w-5" strokeWidth={1.75} />
               </span>
-              <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-[#27784C] dark:text-[#52B77F]">
-                <span>{lang === 'ar' ? 'فتح' : 'Open'}</span>
-                <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" strokeWidth={2} />
+              <span className="text-xs font-semibold text-[#27784C] dark:text-[#52B77F]">
+                {lang === 'ar' ? 'فتح' : 'Open'}
               </span>
             </div>
 
@@ -728,22 +818,17 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
                 <div className="text-sm sm:text-base font-bold text-[#142019] dark:text-[#F1F5F3] truncate">
                   {t.tabBookmarks}
                 </div>
-                <div className="text-xs text-[#5A6B62] dark:text-[#92A59B] truncate tabular-nums">
+                <div className="text-xs text-[#5A6B62] dark:text-[#92A59B] truncate tabular-nums mt-0.5">
                   {numFmt(bookmarks.length)} · {numFmt(offlineRecords.length)} {t.surahsCached}
                 </div>
               </div>
-              <span
-                aria-hidden="true"
-                className="h-7 w-7 rounded-full border border-[#27784C]/25 dark:border-[#52B77F]/30 text-[#27784C] dark:text-[#52B77F] flex items-center justify-center shrink-0"
-              >
-                <ChevronRight className="h-4 w-4 rtl:rotate-180" strokeWidth={2} />
-              </span>
+              <ChevronRight className="h-4 w-4 text-[#27784C] dark:text-[#52B77F] rtl:rotate-180 shrink-0" strokeWidth={2} />
             </div>
           </button>
         </div>
 
-        {/* Daily Worship Tools Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+        {/* Quiet Daily Worship Tools Strip */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-1">
           {(
             [
               {
@@ -784,10 +869,10 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
                 triggerHaptic('light');
                 onClick();
               }}
-              className="rounded-xl surface-3d surface-3d-interactive tactile-press p-3.5 text-start flex items-center gap-3 min-h-[60px]"
+              className="rounded-2xl bg-white/80 dark:bg-[#111C17]/80 border border-[#E2EAE5]/80 dark:border-[#1E2E26]/80 hover:bg-white dark:hover:bg-[#15241D] hover:border-[#27784C]/25 dark:hover:border-[#52B77F]/30 tactile-press px-4 py-3.5 text-start flex items-center gap-3 min-h-[64px] transition-colors"
             >
-              <span className="h-10 w-10 rounded-xl led-icon-tile text-[#27784C] dark:text-[#52B77F] flex items-center justify-center shrink-0">
-                <Icon className="h-5 w-5" strokeWidth={1.75} />
+              <span className="h-9 w-9 rounded-xl bg-[#EAF1EC] dark:bg-[#182921] text-[#27784C] dark:text-[#52B77F] flex items-center justify-center shrink-0">
+                <Icon className="h-4 w-4" strokeWidth={1.85} />
               </span>
               <div className="min-w-0">
                 <div className="text-xs sm:text-sm font-semibold text-[#142019] dark:text-[#F1F5F3] truncate">
@@ -803,21 +888,15 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
       </section>
 
       {/* 4. Frequent Readings Row */}
-      <section className="space-y-3.5">
+      <section className="space-y-4">
         <div className="flex items-center justify-between px-0.5">
-          <div className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="w-[3px] h-4 rounded-full bg-[#27784C] dark:bg-[#52B77F]"
-            />
-            <h2 className="text-sm sm:text-base font-bold text-[#142019] dark:text-[#F1F5F3]">
-              {lang === 'ar'
-                ? 'قراءات متكررة'
-                : lang === 'fr'
-                  ? 'Lectures fréquentes'
-                  : 'Frequent Readings'}
-            </h2>
-          </div>
+          <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#142019] dark:text-[#F1F5F3]">
+            {lang === 'ar'
+              ? 'قراءات متكررة'
+              : lang === 'fr'
+                ? 'Lectures fréquentes'
+                : 'Frequent Readings'}
+          </h2>
           <button
             type="button"
             onClick={onOpenAllSurahs}
@@ -827,13 +906,13 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-4">
           {FREQUENT_READINGS.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => onOpenSurah(item.id)}
-              className="rounded-2xl surface-3d surface-3d-interactive py-4 px-3 flex flex-col items-center justify-center gap-2.5 text-center"
+              className="rounded-2xl surface-3d surface-3d-interactive py-5 px-4 flex flex-col items-center justify-center gap-3 text-center"
             >
               <SurahRosetteSvg
                 arabicTitle={item.rosetteAr}
@@ -851,10 +930,10 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
         </div>
       </section>
 
-      {/* 5. Verse of the Day 3D Reflection Card */}
+      {/* 5. Calm Verse of the Day Card */}
       <section
         aria-label={lang === 'ar' ? 'آية اليوم' : 'Verse of the Day'}
-        className="rounded-2xl surface-3d p-5 sm:p-6 space-y-4"
+        className="rounded-2xl surface-3d p-6 sm:p-8 space-y-5"
       >
         <div className="flex items-center justify-between gap-3">
           <button
@@ -866,23 +945,13 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
             <Share2 className="h-4 w-4" strokeWidth={1.6} />
           </button>
 
-          <div className="flex items-center gap-2.5">
-            <span
-              aria-hidden="true"
-              className="hidden sm:block h-px w-8 bg-gradient-to-r from-transparent to-[#27784C]/50"
-            />
-            <span className="text-xs sm:text-sm font-bold text-[#27784C] dark:text-[#52B77F]">
-              {lang === 'ar'
-                ? 'آية اليوم'
-                : lang === 'fr'
-                  ? 'Verset du jour'
-                  : 'Verse of the Day'}
-            </span>
-            <span
-              aria-hidden="true"
-              className="hidden sm:block h-px w-8 bg-gradient-to-l from-transparent to-[#27784C]/50"
-            />
-          </div>
+          <span className="text-xs sm:text-sm font-bold text-[#27784C] dark:text-[#52B77F]">
+            {lang === 'ar'
+              ? 'آية اليوم'
+              : lang === 'fr'
+                ? 'Verset du jour'
+                : 'Verse of the Day'}
+          </span>
 
           <button
             type="button"
@@ -898,17 +967,17 @@ const HomeViewInner: React.FC<HomeViewProps> = ({
           </button>
         </div>
 
-        <div className="text-center space-y-2.5 px-1 sm:px-6">
+        <div className="text-center space-y-3 px-1 sm:px-8">
           <p
             dir="rtl"
-            className="font-quran-amiri text-2xl sm:text-[28px] leading-[2.2] text-[#142019] dark:text-[#F1F5F3]"
+            className="font-quran-amiri text-2xl sm:text-[28px] leading-[2.25] text-[#142019] dark:text-[#F1F5F3]"
           >
             {dailyVerse.ar}
           </p>
           <p className="text-xs sm:text-sm text-[#5A6B62] dark:text-[#92A59B] max-w-2xl mx-auto leading-relaxed">
             {lang === 'fr' ? dailyVerse.fr : dailyVerse.en}
           </p>
-          <div>
+          <div className="pt-1">
             <button
               type="button"
               onClick={() => onOpenSurah(dailyVerse.surah, dailyVerse.ayah)}

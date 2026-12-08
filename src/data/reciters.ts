@@ -111,8 +111,6 @@ export const RECITERS: Reciter[] = [
       'https://server8.mp3quran.net/lhdan',
       'https://cdn.islamic.network/quran/audio-surah/128/ar.muhammadalluhaidan/{surah}.mp3',
     ],
-    mp3quranReadId: 236,
-    quranComReciterId: 174,
     bitrateLabel: '128 kbps',
   },
   {

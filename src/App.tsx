@@ -1197,6 +1197,10 @@ export default function App() {
             hasActiveNotifications={khatma.hasActiveNotifications}
             onChangeRiwayat={(riwayat) => updateSettings({riwayat})}
             onOpenSurah={openSurah}
+            onPlaySurah={(surahId) => {
+              openSurah(surahId, 1);
+              void player.playVerse(surahId, 1);
+            }}
             onOpenPage={openPage}
             onOpenSearch={() => setShowSearch(true)}
             onOpenNotifications={() => setShowNotifications(true)}

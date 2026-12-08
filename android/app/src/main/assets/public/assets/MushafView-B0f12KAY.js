@@ -1,5 +1,5 @@
 import { a as __toESM, n as createLucideIcon, r as require_react, t as require_jsx_runtime } from "./jsx-runtime-C_MSr2-h.js";
-import { $ as formatHizbLabel, At as ChevronRight, Ct as LoaderCircle, H as VERSE_KEY_ATTR, It as AudioLines, Mt as Bookmark, Nt as BookOpen, Tt as Download, U as shouldAutoScrollToVerse, W as syncActiveVerseDomHighlight, Y as getVerseTextByRiwayat, a as evaluateSwipeDismiss, at as stripTashkeel, bt as Moon, ct as RECITERS, d as triggerHaptic, ft as SlidersHorizontal, i as evaluatePageSwipeTurn, it as stripLeadingBismillah, jt as Check, lt as X, n as computePageSwipeDrag, o as getReciterMonogram, ot as toArabicDigits, pt as Share2, r as computeSheetDragOffset, s as localizeReciterSubtitle, st as tokenizeVerseWords, t as ReciterPickerList, u as SurahCartoucheBanner, ut as Sun, vt as Play } from "./index-vqvfy9Vq.js";
+import { Ct as Moon, Et as LoaderCircle, Ft as Bookmark, G as isRectComfortablyInView, It as BookOpen, K as shouldAutoScrollToVerse, Nt as ChevronRight, Ot as Download, Pt as Check, Q as getVerseTextByRiwayat, U as VERSE_KEY_ATTR, _t as Search, a as evaluateSwipeDismiss, ct as stripLeadingBismillah, d as triggerHaptic, dt as RECITERS, ft as X, gt as Share2, ht as SlidersHorizontal, i as evaluatePageSwipeTurn, lt as toArabicDigits, n as computePageSwipeDrag, o as getReciterMonogram, pt as Sun, q as syncActiveVerseDomHighlight, r as computeSheetDragOffset, rt as formatHizbLabel, s as localizeReciterSubtitle, t as ReciterPickerList, tt as filterSurahsByQuery, u as SurahCartoucheBanner, ut as tokenizeVerseWords, xt as Play, zt as AudioLines } from "./index-k2QaAAUK.js";
 import { t as ChevronLeft } from "./chevron-left-fK3TiImw.js";
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -519,6 +519,7 @@ var MushafViewInner = ({ lang, t, surahs, verses, warshTexts, translations, curr
 	});
 	const containerRef = (0, import_react.useRef)(null);
 	const pageFrameRef = (0, import_react.useRef)(null);
+	const surahSearchInputRef = (0, import_react.useRef)(null);
 	(0, import_react.useEffect)(() => {
 		setPageJumpInput(String(currentPage));
 		setSwipeDragX(0);
@@ -565,14 +566,18 @@ var MushafViewInner = ({ lang, t, surahs, verses, warshTexts, translations, curr
 		}
 		return groups;
 	}, [displayVerses, surahMap]);
-	const filteredSurahs = (0, import_react.useMemo)(() => {
-		const q = surahQuery.trim().toLowerCase();
-		const qAr = stripTashkeel(surahQuery.trim());
-		if (!q) return surahs;
-		return surahs.filter((s) => String(s.id) === q || s.nameEn.toLowerCase().includes(q) || s.meaningEn.toLowerCase().includes(q) || stripTashkeel(s.nameAr).includes(qAr));
-	}, [surahs, surahQuery]);
+	const filteredSurahs = (0, import_react.useMemo)(() => filterSurahsByQuery(surahs, surahQuery), [surahs, surahQuery]);
+	(0, import_react.useEffect)(() => {
+		if (browseTab === "surah") {
+			const raf = requestAnimationFrame(() => {
+				surahSearchInputRef.current?.focus();
+			});
+			return () => cancelAnimationFrame(raf);
+		}
+	}, [browseTab]);
 	const fontClass = settings.font === "amiri" ? "font-quran-amiri" : "font-quran-scheherazade";
 	const lastScrolledPlayingRef = (0, import_react.useRef)(null);
+	const lastWordScrollMsRef = (0, import_react.useRef)(0);
 	const lastUserScrollMsRef = (0, import_react.useRef)(0);
 	(0, import_react.useEffect)(() => {
 		const markUserScroll = () => {
@@ -597,7 +602,7 @@ var MushafViewInner = ({ lang, t, surahs, verses, warshTexts, translations, curr
 		const el = containerRef.current.querySelector(`[${VERSE_KEY_ATTR}="${playingSurah}:${playingAyah}"]`);
 		if (el) {
 			lastScrolledPlayingRef.current = key;
-			if (shouldAutoScrollToVerse(lastUserScrollMsRef.current, Date.now(), 4e3)) el.scrollIntoView({
+			if (shouldAutoScrollToVerse(lastUserScrollMsRef.current, Date.now(), 3200)) el.scrollIntoView({
 				behavior: "smooth",
 				block: "center"
 			});
@@ -609,6 +614,35 @@ var MushafViewInner = ({ lang, t, surahs, verses, warshTexts, translations, curr
 		currentPage,
 		displayVerses
 	]);
+	(0, import_react.useEffect)(() => {
+		if (!isPlaying || browseTab !== "quran") return;
+		const onActiveWordChanged = () => {
+			if (!containerRef.current || typeof window === "undefined") return;
+			const now = Date.now();
+			if (now - lastWordScrollMsRef.current < 550) return;
+			if (!shouldAutoScrollToVerse(lastUserScrollMsRef.current, now, 3200)) return;
+			const activeWordEl = containerRef.current.querySelector(`[data-active-word="true"]`) ?? containerRef.current.querySelector(`[data-active-verse="true"]`);
+			if (!activeWordEl) return;
+			const rect = activeWordEl.getBoundingClientRect();
+			if (!isRectComfortablyInView({
+				top: rect.top,
+				bottom: rect.bottom,
+				viewportHeight: window.innerHeight,
+				topMarginPx: 88,
+				bottomReservedPx: 185
+			})) {
+				lastWordScrollMsRef.current = now;
+				activeWordEl.scrollIntoView({
+					behavior: "smooth",
+					block: "center"
+				});
+			}
+		};
+		window.addEventListener("mihrab:active-word-changed", onActiveWordChanged);
+		return () => {
+			window.removeEventListener("mihrab:active-word-changed", onActiveWordChanged);
+		};
+	}, [isPlaying, browseTab]);
 	(0, import_react.useEffect)(() => {
 		if (!selectedAyahKey || !containerRef.current) return;
 		if (displayVerses.findIndex((v) => `${v.surah}:${v.ayah}` === selectedAyahKey) > 0 && shouldAutoScrollToVerse(lastUserScrollMsRef.current, Date.now(), 2500)) {
@@ -745,42 +779,63 @@ var MushafViewInner = ({ lang, t, surahs, verses, warshTexts, translations, curr
 							children: tab.label
 						}, tab.id))
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-2.5",
-						children: [headerSurahMeta && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => {
-								triggerHaptic("light");
-								onDownloadSurah(headerSurahMeta);
-							},
-							disabled: isDownloadingThisSurah,
-							title: isSurahDownloaded ? t.offlineReady : t.downloadSurahOffline,
-							"aria-label": isSurahDownloaded ? t.offlineReady : t.downloadSurahOffline,
-							className: `h-11 w-11 flex items-center justify-center rounded-2xl tactile-press transition-all ${isSurahDownloaded ? "btn-3d-emerald led-backdrop text-white" : "led-icon-tile text-[#27784C] dark:text-[#52B77F]"}`,
-							children: isDownloadingThisSurah ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
-								className: "h-[18px] w-[18px] animate-spin",
-								strokeWidth: 1.85
-							}) : isSurahDownloaded ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
-								className: "h-[18px] w-[18px]",
-								strokeWidth: 2
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, {
-								className: "h-[18px] w-[18px]",
-								strokeWidth: 1.85
+						className: "flex items-center gap-2",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								"data-testid": "mushaf-surah-search-btn",
+								onClick: () => {
+									triggerHaptic("light");
+									setBrowseTab((prev) => prev === "surah" ? "quran" : "surah");
+								},
+								"aria-label": t.filterSurahPlaceholder,
+								title: t.filterSurahPlaceholder,
+								className: `h-11 px-3 sm:px-3.5 inline-flex items-center gap-1.5 rounded-2xl tactile-press text-xs font-semibold transition-all ${browseTab === "surah" ? "btn-3d-emerald text-white" : "led-icon-tile text-[#27784C] dark:text-[#52B77F]"}`,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, {
+									className: "h-[17px] w-[17px]",
+									strokeWidth: 1.9
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "hidden sm:inline",
+									children: t.modeSurah
+								})]
+							}),
+							headerSurahMeta && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => {
+									triggerHaptic("light");
+									onDownloadSurah(headerSurahMeta);
+								},
+								disabled: isDownloadingThisSurah,
+								title: isSurahDownloaded ? t.offlineReady : t.downloadSurahOffline,
+								"aria-label": isSurahDownloaded ? t.offlineReady : t.downloadSurahOffline,
+								className: `h-11 w-11 flex items-center justify-center rounded-2xl tactile-press transition-all ${isSurahDownloaded ? "btn-3d-emerald led-backdrop text-white" : "led-icon-tile text-[#27784C] dark:text-[#52B77F]"}`,
+								children: isDownloadingThisSurah ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
+									className: "h-[18px] w-[18px] animate-spin",
+									strokeWidth: 1.85
+								}) : isSurahDownloaded ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
+									className: "h-[18px] w-[18px]",
+									strokeWidth: 2
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, {
+									className: "h-[18px] w-[18px]",
+									strokeWidth: 1.85
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								"data-testid": "mushaf-settings-trigger",
+								onClick: () => {
+									triggerHaptic("medium");
+									setSettingsSheetOpen(true);
+								},
+								"aria-label": t.settingsBtn,
+								title: t.settingsBtn,
+								className: "relative h-11 w-11 flex items-center justify-center rounded-2xl led-icon-tile text-[#27784C] dark:text-[#52B77F] tactile-press",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersHorizontal, {
+									className: "h-[19px] w-[19px]",
+									strokeWidth: 1.9
+								})
 							})
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							"data-testid": "mushaf-settings-trigger",
-							onClick: () => {
-								triggerHaptic("medium");
-								setSettingsSheetOpen(true);
-							},
-							"aria-label": t.settingsBtn,
-							title: t.settingsBtn,
-							className: "relative h-11 w-11 flex items-center justify-center rounded-2xl led-icon-tile text-[#27784C] dark:text-[#52B77F] tactile-press",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersHorizontal, {
-								className: "h-[19px] w-[19px]",
-								strokeWidth: 1.9
-							})
-						})]
+						]
 					})]
 				}), hifzMode && browseTab === "quran" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#27784C]/25 dark:border-[#52B77F]/30 bg-white dark:bg-[#111C17] px-3.5 py-2 text-xs",
@@ -806,51 +861,98 @@ var MushafViewInner = ({ lang, t, surahs, verses, warshTexts, translations, curr
 			browseTab === "surah" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "mx-auto max-w-3xl px-4 sm:px-8 space-y-3",
 				"data-testid": "mushaf-surah-panel",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-					type: "text",
-					value: surahQuery,
-					onChange: (e) => setSurahQuery(e.target.value),
-					placeholder: t.filterSurahPlaceholder,
-					"aria-label": t.filterSurahPlaceholder,
-					className: "w-full rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] px-4 py-2.5 text-sm text-[#142019] dark:text-[#F1F5F3] focus:outline-none focus:ring-1 focus:ring-[#27784C] dark:focus:ring-[#52B77F]"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "relative",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, {
+							strokeWidth: 1.75,
+							className: "pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#27784C] dark:text-[#52B77F]"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							ref: surahSearchInputRef,
+							type: "text",
+							"data-testid": "mushaf-surah-search-input",
+							value: surahQuery,
+							onChange: (e) => setSurahQuery(e.target.value),
+							onKeyDown: (e) => {
+								if (e.key === "Enter" && filteredSurahs.length > 0) {
+									e.preventDefault();
+									onChangeSurah(filteredSurahs[0].id);
+									setBrowseTab("quran");
+								}
+							},
+							placeholder: t.filterSurahPlaceholder,
+							"aria-label": t.filterSurahPlaceholder,
+							className: "w-full rounded-xl border border-[#27784C]/35 dark:border-[#52B77F]/35 bg-white dark:bg-[#111C17] ps-10 pe-10 py-3 text-sm font-medium text-[#142019] dark:text-[#F1F5F3] focus:outline-none focus:ring-2 focus:ring-[#27784C]/35 dark:focus:ring-[#52B77F]/35"
+						}),
+						surahQuery && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setSurahQuery(""),
+							"aria-label": t.clear,
+							className: "absolute end-2.5 top-1/2 -translate-y-1/2 h-7 w-7 rounded-lg flex items-center justify-center text-[#5A6B62] hover:text-[#142019] dark:hover:text-[#F1F5F3]",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {
+								className: "h-4 w-4",
+								strokeWidth: 1.75
+							})
+						})
+					]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "rounded-2xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] divide-y divide-[#E2EAE5] dark:divide-[#1E2E26] overflow-hidden",
-					children: filteredSurahs.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: () => {
-							onChangeSurah(s.id);
-							setBrowseTab("quran");
-						},
-						className: "w-full px-4 py-3 text-start hover:bg-[#F4F7F5] dark:hover:bg-[#15241D] transition-colors flex items-center justify-between gap-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-3 min-w-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "h-8 w-8 rounded-lg border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] text-xs font-semibold text-[#27784C] dark:text-[#52B77F] flex items-center justify-center tabular-nums shrink-0",
-								children: String(s.id).padStart(2, "0")
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "min-w-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-sm font-semibold text-[#142019] dark:text-[#F1F5F3] truncate",
-									children: lang === "ar" ? s.nameAr : s.nameEn
+					children: [filteredSurahs.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "w-full px-4 py-3 hover:bg-[#F4F7F5] dark:hover:bg-[#15241D] transition-colors flex items-center justify-between gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => {
+								onChangeSurah(s.id);
+								setBrowseTab("quran");
+							},
+							className: "flex-1 text-start flex items-center justify-between gap-3 min-w-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-3 min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "h-8 w-8 rounded-lg border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] text-xs font-semibold text-[#27784C] dark:text-[#52B77F] flex items-center justify-center tabular-nums shrink-0",
+									children: String(s.id).padStart(2, "0")
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "text-xs text-[#5A6B62] dark:text-[#92A59B] tabular-nums",
-									children: [
-										numFmt(s.totalAyahs),
-										" ",
-										t.ayahsWord,
-										" · ",
-										t.pageShort,
-										" ",
-										numFmt(s.startPage)
-									]
+									className: "min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-sm font-semibold text-[#142019] dark:text-[#F1F5F3] truncate",
+										children: lang === "ar" ? s.nameAr : s.nameEn
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "text-xs text-[#5A6B62] dark:text-[#92A59B] tabular-nums",
+										children: [
+											numFmt(s.totalAyahs),
+											" ",
+											t.ayahsWord,
+											" · ",
+											t.pageShort,
+											" ",
+											numFmt(s.startPage)
+										]
+									})]
 								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								dir: "rtl",
+								className: "font-quran-scheherazade text-lg text-[#142019] dark:text-[#F1F5F3] shrink-0",
+								children: s.nameAr.replace("سُورَةُ ", "")
 							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							dir: "rtl",
-							className: "font-quran-scheherazade text-lg text-[#142019] dark:text-[#F1F5F3] shrink-0",
-							children: s.nameAr.replace("سُورَةُ ", "")
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => {
+								onChangeSurah(s.id);
+								onPlayAyah(s.id, 1);
+								setBrowseTab("quran");
+							},
+							"aria-label": `${t.playSurah} ${lang === "ar" ? s.nameAr : s.nameEn}`,
+							className: "h-8 w-8 rounded-full border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] text-[#27784C] dark:text-[#52B77F] hover:bg-[#27784C] hover:text-white dark:hover:bg-[#52B77F] dark:hover:text-[#0A110E] flex items-center justify-center transition-colors shrink-0",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, {
+								className: "h-3.5 w-3.5 ms-0.5",
+								strokeWidth: 1.75
+							})
 						})]
-					}, s.id))
+					}, s.id)), filteredSurahs.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "py-10 text-center text-sm text-[#5A6B62] dark:text-[#92A59B]",
+						children: t.noSurahMatch
+					})]
 				})]
 			}),
 			browseTab === "juz" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -1039,14 +1141,14 @@ var MushafViewInner = ({ lang, t, surahs, verses, warshTexts, translations, curr
 							transform: `translate3d(${swipeDragX}px, 0, 0) rotate(${(swipeDragX * .014).toFixed(2)}deg)`,
 							transition: swipeDragX === 0 ? "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)" : "none"
 						},
-						className: "touch-pan-y relative mx-2.5 my-1 sm:mx-auto max-w-3xl rounded-2xl surface-3d led-backdrop p-4 sm:p-8 overflow-hidden will-change-transform",
+						className: "touch-pan-y relative mx-2.5 my-1 sm:mx-auto max-w-3xl rounded-3xl surface-3d p-5 sm:p-10 overflow-hidden will-change-transform",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "relative z-10 px-0.5 sm:px-2 py-0.5 sm:py-1",
+							className: "relative z-10 px-1 sm:px-3 py-1",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									dir: "rtl",
 									"data-testid": "mushaf-top-header",
-									className: "flex items-center justify-between gap-2 text-xs font-medium text-[#5A6B62] dark:text-[#92A59B] px-2 sm:px-4 pt-0.5 pb-2.5 mb-3.5 sm:mb-5 border-b border-[#E2EAE5] dark:border-[#1E2E26] tabular-nums",
+									className: "flex items-center justify-between gap-2 text-xs font-medium text-[#5A6B62] dark:text-[#92A59B] px-2 sm:px-4 pt-0.5 pb-3 mb-4 sm:mb-6 border-b border-[#E2EAE5]/80 dark:border-[#1E2E26]/80 tabular-nums",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: "font-quran-scheherazade text-sm sm:text-base whitespace-nowrap truncate text-[#142019] dark:text-[#F1F5F3]",
 										children: lang === "ar" ? headerSurahMeta?.nameAr.replace("سُورَةُ ", "") : `${headerSurahMeta?.nameAr.replace("سُورَةُ ", "") || ""} · ${headerSurahMeta?.transliteration || headerSurahMeta?.nameEn || ""}`
@@ -1093,9 +1195,9 @@ var MushafViewInner = ({ lang, t, surahs, verses, warshTexts, translations, curr
 															className: `py-4 px-2.5 sm:px-4 rounded-xl transition-colors ${isSelected ? "bg-[#27784C]/8 dark:bg-[#52B77F]/14" : "hover:bg-[#F4F7F5] dark:hover:bg-[#15241D]"}`,
 															children: [
 																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	className: "flex items-center justify-between gap-2 mb-2",
+																	className: "flex items-center justify-between gap-2 mb-2.5",
 																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																		className: "rounded-lg border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] px-2.5 py-0.5 text-xs font-semibold text-[#27784C] dark:text-[#52B77F] tabular-nums",
+																		className: "text-xs font-semibold text-[#27784C] dark:text-[#52B77F] tabular-nums",
 																		children: [
 																			verse.surah,
 																			":",
@@ -1134,7 +1236,8 @@ var MushafViewInner = ({ lang, t, surahs, verses, warshTexts, translations, curr
 																		const isWordMissed = missedWordKeys.has(wKey) || mistakePulseKey === wKey;
 																		const isWordVisible = isRevealed || isWordMatched || hifzFirstWordHint && wIdx === 0;
 																		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_react.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			className: `inline tracking-normal transition-all duration-300 rounded-sm ${!isWordVisible ? "blur-[7px] opacity-25 select-none" : isWordMissed ? "bg-rose-500/20 text-rose-600 dark:text-rose-300 underline decoration-rose-400 underline-offset-8 animate-pulse" : isWordMatched ? "text-[#27784C] dark:text-[#52B77F]" : ""}`,
+																			["data-word-key"]: wKey,
+																			className: `inline tracking-normal transition-colors duration-150 rounded-sm ${!isWordVisible ? "blur-[7px] opacity-25 select-none" : isWordMissed ? "bg-rose-500/20 text-rose-600 dark:text-rose-300 underline decoration-rose-400 underline-offset-8 animate-pulse" : isWordMatched ? "text-[#27784C] dark:text-[#52B77F]" : ""}`,
 																			children: word
 																		}), " "] }, wKey);
 																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
@@ -1152,39 +1255,39 @@ var MushafViewInner = ({ lang, t, surahs, verses, warshTexts, translations, curr
 																	children: translations[verse.index]
 																}),
 																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	className: "mt-3 flex items-center gap-2",
+																	className: "mt-3.5 flex items-center gap-1.5",
 																	children: [
 																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 																			type: "button",
 																			onClick: () => onPlayAyah(verse.surah, verse.ayah),
 																			"aria-label": `Play Ayah ${verse.surah}:${verse.ayah}`,
-																			className: "h-8 w-8 flex items-center justify-center rounded-full border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] text-[#142019] dark:text-[#F1F5F3] hover:border-[#27784C] dark:hover:border-[#52B77F] transition-colors",
+																			className: "h-9 w-9 flex items-center justify-center rounded-xl text-[#5A6B62] dark:text-[#92A59B] hover:bg-[#EAF1EC] dark:hover:bg-[#192A22] hover:text-[#27784C] dark:hover:text-[#52B77F] transition-colors",
 																			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, {
-																				className: "h-3.5 w-3.5 ms-0.5",
-																				strokeWidth: 1.5
+																				className: "h-4 w-4 ms-0.5",
+																				strokeWidth: 1.6
 																			})
 																		}),
 																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 																			type: "button",
 																			onClick: () => onToggleBookmark(verse),
 																			"aria-label": `Bookmark Ayah ${verse.surah}:${verse.ayah}`,
-																			className: `h-8 w-8 flex items-center justify-center rounded-full border transition-colors ${isBookmarked ? "border-[#27784C] dark:border-[#52B77F] bg-[#27784C] dark:bg-[#52B77F] text-white dark:text-[#0A110E]" : "border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] text-[#142019] dark:text-[#F1F5F3] hover:border-[#27784C]"}`,
+																			className: `h-9 w-9 flex items-center justify-center rounded-xl transition-colors ${isBookmarked ? "bg-[#27784C] dark:bg-[#52B77F] text-white dark:text-[#0A110E]" : "text-[#5A6B62] dark:text-[#92A59B] hover:bg-[#EAF1EC] dark:hover:bg-[#192A22] hover:text-[#27784C] dark:hover:text-[#52B77F]"}`,
 																			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bookmark, {
-																				className: "h-3.5 w-3.5",
-																				strokeWidth: 1.5
+																				className: "h-4 w-4",
+																				strokeWidth: 1.6
 																			})
 																		}),
 																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 																			type: "button",
 																			onClick: () => void handleShareVerse(verse),
 																			"aria-label": `Share Ayah ${verse.surah}:${verse.ayah}`,
-																			className: "h-8 w-8 flex items-center justify-center rounded-full border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] text-[#142019] dark:text-[#F1F5F3] hover:border-[#27784C] transition-colors",
+																			className: "h-9 w-9 flex items-center justify-center rounded-xl text-[#5A6B62] dark:text-[#92A59B] hover:bg-[#EAF1EC] dark:hover:bg-[#192A22] hover:text-[#27784C] dark:hover:text-[#52B77F] transition-colors",
 																			children: sharedKey === ayahKey ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
-																				className: "h-3.5 w-3.5 text-[#27784C] dark:text-[#52B77F]",
-																				strokeWidth: 1.5
+																				className: "h-4 w-4 text-[#27784C] dark:text-[#52B77F]",
+																				strokeWidth: 1.75
 																			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Share2, {
-																				className: "h-3.5 w-3.5",
-																				strokeWidth: 1.5
+																				className: "h-4 w-4",
+																				strokeWidth: 1.6
 																			})
 																		})
 																	]
@@ -1195,7 +1298,7 @@ var MushafViewInner = ({ lang, t, surahs, verses, warshTexts, translations, curr
 												}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													dir: "rtl",
 													"data-testid": `mushaf-justified-block-${surah.id}`,
-													className: `${fontClass} mushaf-script-flow mushaf-justified px-1 sm:px-3 text-[#142019] dark:text-[#F1F5F3]`,
+													className: `${fontClass} mushaf-script-flow mushaf-justified px-3 sm:px-6 text-[#142019] dark:text-[#F1F5F3]`,
 													style: {
 														"--q-size": `${settings.fontSize}px`,
 														"--q-lh": String(settings.lineHeight)
@@ -1231,7 +1334,8 @@ var MushafViewInner = ({ lang, t, surahs, verses, warshTexts, translations, curr
 																	const isWordMissed = missedWordKeys.has(wKey) || mistakePulseKey === wKey;
 																	const isWordVisible = isRevealed || isWordMatched || hifzFirstWordHint && wIdx === 0;
 																	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_react.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																		className: `inline tracking-normal transition-all duration-300 rounded-sm ${!isWordVisible ? "blur-[7px] opacity-25 select-none" : isWordMissed ? "bg-rose-500/20 text-rose-600 dark:text-rose-300 underline decoration-rose-400 underline-offset-8 animate-pulse" : isWordMatched ? "text-[#27784C] dark:text-[#52B77F]" : ""}`,
+																		["data-word-key"]: wKey,
+																		className: `inline tracking-normal transition-colors duration-150 rounded-sm ${!isWordVisible ? "blur-[7px] opacity-25 select-none" : isWordMissed ? "bg-rose-500/20 text-rose-600 dark:text-rose-300 underline decoration-rose-400 underline-offset-8 animate-pulse" : isWordMatched ? "text-[#27784C] dark:text-[#52B77F]" : ""}`,
 																		children: word
 																	}), wIdx < words.length - 1 ? " " : "\xA0"] }, wKey);
 																}),

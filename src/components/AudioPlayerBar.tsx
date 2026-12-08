@@ -432,7 +432,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
           <div
             ref={drawerRef}
             data-testid="audio-player-drawer"
-            className="w-full max-w-2xl pointer-events-auto rounded-3xl surface-3d led-backdrop shadow-2xl px-4 sm:px-5 pb-4 pt-2.5 space-y-4 max-h-[68vh] overflow-y-auto will-change-transform"
+            className="w-full max-w-2xl pointer-events-auto rounded-3xl surface-3d shadow-2xl px-5 sm:px-6 pb-5 pt-3 space-y-5 max-h-[68vh] overflow-y-auto will-change-transform"
           >
             {/* Swipe-Down Drag Handle Zone + Header Info */}
             <div
@@ -613,17 +613,17 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                   </span>
                 </button>
 
-                {/* Big Interactive 3D Square Audio Settings Grid (miraba3at okbar) */}
+                {/* Spacious Interactive Audio Settings Grid */}
                 <div
                   data-testid="audio-settings-squares-grid"
-                  className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3"
+                  className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-3.5"
                 >
                   {/* Square 1: Playback Speed */}
                   <button
                     type="button"
                     data-testid="tile-audio-speed"
                     onClick={() => onChangeSpeed(cyclePlaybackSpeed(playbackSpeed))}
-                    className={`min-h-[118px] rounded-2xl p-3.5 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
+                    className={`min-h-[118px] rounded-2xl p-4 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
                       playbackSpeed !== 1
                         ? 'emerald-3d-hero text-white'
                         : 'surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3]'
@@ -631,7 +631,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span
-                        className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 transition-transform ${
+                        className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 transition-transform ${
                           playbackSpeed !== 1
                             ? 'bg-white/20 text-white'
                             : 'btn-3d-emerald text-white'
@@ -640,10 +640,10 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                         <Gauge className="h-5 w-5" strokeWidth={1.85} />
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0 ${
+                        className={`text-xs font-bold tabular-nums whitespace-nowrap shrink-0 ${
                           playbackSpeed !== 1
-                            ? 'bg-white text-[#27784C]'
-                            : 'bg-[#EAF1EC] dark:bg-[#192A22] text-[#27784C] dark:text-[#52B77F]'
+                            ? 'text-white'
+                            : 'text-[#27784C] dark:text-[#52B77F]'
                         }`}
                       >
                         {playbackSpeed}x
@@ -674,7 +674,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                     type="button"
                     data-testid="tile-audio-repeat"
                     onClick={onCycleLoopMode}
-                    className={`min-h-[118px] rounded-2xl p-3.5 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
+                    className={`min-h-[118px] rounded-2xl p-4 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
                       loopMode !== 'none'
                         ? 'emerald-3d-hero text-white'
                         : 'surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3]'
@@ -682,7 +682,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span
-                        className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${
+                        className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
                           loopMode !== 'none'
                             ? 'bg-white/20 text-white'
                             : 'bg-[#27784C]/[0.09] dark:bg-[#52B77F]/[0.14] text-[#27784C] dark:text-[#52B77F]'
@@ -695,10 +695,10 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                         )}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap shrink-0 ${
+                        className={`text-[11px] font-bold whitespace-nowrap shrink-0 ${
                           loopMode !== 'none'
-                            ? 'bg-white text-[#27784C]'
-                            : 'bg-[#EAF1EC] dark:bg-[#192A22] text-[#5A6B62] dark:text-[#92A59B]'
+                            ? 'text-white'
+                            : 'text-[#5A6B62] dark:text-[#92A59B]'
                         }`}
                       >
                         {loopMode === 'none'
@@ -734,7 +734,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                     data-testid="tile-audio-voice"
                     onClick={onToggleVoiceRecite}
                     aria-pressed={isListening}
-                    className={`min-h-[118px] rounded-2xl p-3.5 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
+                    className={`min-h-[118px] rounded-2xl p-4 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
                       isListening
                         ? 'emerald-3d-hero text-white ring-2 ring-emerald-400/50'
                         : 'surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3]'
@@ -742,7 +742,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span
-                        className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${
+                        className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
                           isListening
                             ? 'bg-rose-500 text-white shadow-sm'
                             : 'bg-[#27784C]/[0.09] dark:bg-[#52B77F]/[0.14] text-[#27784C] dark:text-[#52B77F]'
@@ -755,10 +755,10 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                         )}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap shrink-0 ${
+                        className={`text-[11px] font-bold whitespace-nowrap shrink-0 ${
                           isListening
-                            ? 'bg-rose-500 text-white'
-                            : 'bg-[#EAF1EC] dark:bg-[#192A22] text-[#5A6B62] dark:text-[#92A59B]'
+                            ? 'text-rose-200'
+                            : 'text-[#5A6B62] dark:text-[#92A59B]'
                         }`}
                       >
                         {isListening
@@ -796,7 +796,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                     data-testid="tile-audio-hifz"
                     onClick={onToggleHifzMode}
                     aria-pressed={hifzMode}
-                    className={`min-h-[118px] rounded-2xl p-3.5 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
+                    className={`min-h-[118px] rounded-2xl p-4 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
                       hifzMode
                         ? 'emerald-3d-hero text-white'
                         : 'surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3]'
@@ -804,7 +804,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span
-                        className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${
+                        className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
                           hifzMode
                             ? 'bg-white/20 text-white'
                             : 'bg-[#27784C]/[0.09] dark:bg-[#52B77F]/[0.14] text-[#27784C] dark:text-[#52B77F]'
@@ -817,10 +817,10 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                         )}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap shrink-0 ${
+                        className={`text-[11px] font-bold whitespace-nowrap shrink-0 ${
                           hifzMode
-                            ? 'bg-white text-[#27784C]'
-                            : 'bg-[#EAF1EC] dark:bg-[#192A22] text-[#5A6B62] dark:text-[#92A59B]'
+                            ? 'text-white'
+                            : 'text-[#5A6B62] dark:text-[#92A59B]'
                         }`}
                       >
                         {hifzMode ? (lang === 'ar' ? 'مفعّل' : 'ON') : lang === 'ar' ? 'إيقاف' : 'OFF'}
@@ -849,7 +849,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                     type="button"
                     data-testid="tile-audio-translation"
                     onClick={() => onUpdateSettings({showTranslation: !settings.showTranslation})}
-                    className={`min-h-[118px] rounded-2xl p-3.5 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
+                    className={`min-h-[118px] rounded-2xl p-4 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
                       settings.showTranslation
                         ? 'emerald-3d-hero text-white'
                         : 'surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3]'
@@ -857,7 +857,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span
-                        className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${
+                        className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
                           settings.showTranslation
                             ? 'bg-white/20 text-white'
                             : 'bg-[#27784C]/[0.09] dark:bg-[#52B77F]/[0.14] text-[#27784C] dark:text-[#52B77F]'
@@ -866,10 +866,10 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                         <BookOpenText className="h-5 w-5" strokeWidth={1.85} />
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap shrink-0 ${
+                        className={`text-[11px] font-bold whitespace-nowrap shrink-0 ${
                           settings.showTranslation
-                            ? 'bg-white text-[#27784C]'
-                            : 'bg-[#EAF1EC] dark:bg-[#192A22] text-[#5A6B62] dark:text-[#92A59B]'
+                            ? 'text-white'
+                            : 'text-[#5A6B62] dark:text-[#92A59B]'
                         }`}
                       >
                         {settings.showTranslation
@@ -906,7 +906,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                     type="button"
                     data-testid="tile-audio-sleep"
                     onClick={() => onChangeSleepTimer(cycleSleepTimer(sleepTimer))}
-                    className={`min-h-[118px] rounded-2xl p-3.5 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
+                    className={`min-h-[118px] rounded-2xl p-4 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
                       sleepTimer !== 0
                         ? 'emerald-3d-hero text-white'
                         : 'surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3]'
@@ -914,7 +914,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span
-                        className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${
+                        className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
                           sleepTimer !== 0
                             ? 'bg-white/20 text-white'
                             : 'bg-[#27784C]/[0.09] dark:bg-[#52B77F]/[0.14] text-[#27784C] dark:text-[#52B77F]'
@@ -923,10 +923,10 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                         <Clock className="h-5 w-5" strokeWidth={1.85} />
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums whitespace-nowrap shrink-0 ${
+                        className={`text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0 ${
                           sleepTimer !== 0
-                            ? 'bg-white text-[#27784C]'
-                            : 'bg-[#EAF1EC] dark:bg-[#192A22] text-[#5A6B62] dark:text-[#92A59B]'
+                            ? 'text-white'
+                            : 'text-[#5A6B62] dark:text-[#92A59B]'
                         }`}
                       >
                         {sleepSecondsLeft > 0
@@ -965,7 +965,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                       data-testid="tile-audio-offline"
                       onClick={() => onDownloadSurah(surahMeta)}
                       disabled={isDownloadingCurrent}
-                      className={`min-h-[118px] rounded-2xl p-3.5 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
+                      className={`min-h-[118px] rounded-2xl p-4 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
                         isCurrentSurahOffline
                           ? 'emerald-3d-hero text-white'
                           : 'surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3]'
@@ -973,7 +973,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                     >
                       <div className="flex items-start justify-between gap-2">
                         <span
-                          className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${
+                          className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
                             isCurrentSurahOffline
                               ? 'bg-white/20 text-white'
                               : 'bg-[#27784C]/[0.09] dark:bg-[#52B77F]/[0.14] text-[#27784C] dark:text-[#52B77F]'
@@ -988,10 +988,10 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                           )}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums whitespace-nowrap shrink-0 ${
+                          className={`text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0 ${
                             isCurrentSurahOffline
-                              ? 'bg-white text-[#27784C]'
-                              : 'bg-[#EAF1EC] dark:bg-[#192A22] text-[#27784C] dark:text-[#52B77F]'
+                              ? 'text-white'
+                              : 'text-[#27784C] dark:text-[#52B77F]'
                           }`}
                         >
                           {isDownloadingCurrent
@@ -1037,7 +1037,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                       data-testid="wake-lock-toggle"
                       onClick={onToggleWakeLock}
                       aria-pressed={wakeLockEnabled}
-                      className={`min-h-[118px] rounded-2xl p-3.5 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
+                      className={`min-h-[118px] rounded-2xl p-4 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
                         wakeLockEnabled
                           ? 'emerald-3d-hero text-white'
                           : 'surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3]'
@@ -1045,7 +1045,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                     >
                       <div className="flex items-start justify-between gap-2">
                         <span
-                          className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${
+                          className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
                             wakeLockEnabled
                               ? 'bg-white/20 text-white'
                               : 'bg-[#27784C]/[0.09] dark:bg-[#52B77F]/[0.14] text-[#27784C] dark:text-[#52B77F]'
@@ -1054,10 +1054,10 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                           <Sun className="h-5 w-5" strokeWidth={1.85} />
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap shrink-0 ${
+                          className={`text-[11px] font-bold whitespace-nowrap shrink-0 ${
                             wakeLockEnabled
-                              ? 'bg-white text-[#27784C]'
-                              : 'bg-[#EAF1EC] dark:bg-[#192A22] text-[#5A6B62] dark:text-[#92A59B]'
+                              ? 'text-white'
+                              : 'text-[#5A6B62] dark:text-[#92A59B]'
                           }`}
                         >
                           {wakeLockEnabled ? (lang === 'ar' ? 'مضيئة' : 'ON') : 'OFF'}

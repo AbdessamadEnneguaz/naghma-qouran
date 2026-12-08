@@ -1,6 +1,7 @@
 import type {QuranVerse, Reciter} from '../types/quran';
 import {getAyahAudioCandidates, getSurahAyahCount} from '../utils/quranLogic';
 import {
+  buildSpeechEnvelopeForSlice,
   buildSpeechEnvelopeFromPcm,
   type SpeechEnvelopeProfile,
   type WordTimingSegment,
@@ -17,9 +18,10 @@ import {
 import {getCachedAudioBlob, getCachedQuranAsset, setCachedQuranAsset} from './indexedDbVault';
 import {loadSurahVerses} from './quranLoader';
 
-const LS_TIMING_PREFIX = 'naghma_timing_v4:';
-const MAX_ACOUSTIC_DECODE_BYTES = 14 * 1024 * 1024;
+const LS_TIMING_PREFIX = 'naghma_timing_v5:';
+const MAX_ACOUSTIC_DECODE_BYTES = 36 * 1024 * 1024;
 const API_TIMEOUT_MS = 5500;
+const ACOUSTIC_FETCH_TIMEOUT_MS = 30000;
 const memoryCache = new Map<string, AyahTimingSegment[] | null>();
 const inFlightRequests = new Map<string, Promise<AyahTimingSegment[] | null>>();
 const resolvedEmptySet = new Set<string>();
@@ -29,8 +31,16 @@ const quranComWordInFlight = new Map<string, Promise<Map<number, WordTimingSegme
 
 const ayahEnvelopeCache = new Map<string, SpeechEnvelopeProfile>();
 
+function storeAyahEnvelopeInCache(key: string, profile: SpeechEnvelopeProfile): void {
+  if (ayahEnvelopeCache.size > 180) {
+    const oldest = ayahEnvelopeCache.keys().next().value;
+    if (oldest) ayahEnvelopeCache.delete(oldest);
+  }
+  ayahEnvelopeCache.set(key, profile);
+}
+
 function getCacheKey(reciterId: string, surah: number): string {
-  return `timing_v4:${reciterId}:${surah}`;
+  return `timing_v5:${reciterId}:${surah}`;
 }
 
 function createTimeoutSignal(ms: number): AbortSignal | undefined {
@@ -45,12 +55,16 @@ function createTimeoutSignal(ms: number): AbortSignal | undefined {
   return undefined;
 }
 
-function readFromLocalStorage(key: string, expectedAyahs: number): AyahTimingSegment[] | null {
+function readFromLocalStorage(
+  key: string,
+  expectedAyahs: number,
+  riwayat?: 'hafs' | 'warsh'
+): AyahTimingSegment[] | null {
   try {
     const raw = localStorage.getItem(`${LS_TIMING_PREFIX}${key}`);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as AyahTimingSegment[];
-    return validateSurahTimingSegments(parsed, expectedAyahs) ? parsed : null;
+    return validateSurahTimingSegments(parsed, expectedAyahs, {riwayat}) ? parsed : null;
   } catch {
     return null;
   }
@@ -66,14 +80,15 @@ function writeToLocalStorage(key: string, segments: AyahTimingSegment[]): void {
 
 export function getCachedSurahTimingSync(
   reciterId: string,
-  surah: number
+  surah: number,
+  riwayat?: 'hafs' | 'warsh'
 ): AyahTimingSegment[] | null {
   const key = getCacheKey(reciterId, surah);
   if (memoryCache.has(key)) {
     return memoryCache.get(key) ?? null;
   }
   const expectedAyahs = getSurahAyahCount(surah);
-  const lsCached = readFromLocalStorage(key, expectedAyahs);
+  const lsCached = readFromLocalStorage(key, expectedAyahs, riwayat);
   if (lsCached) {
     memoryCache.set(key, lsCached);
     return lsCached;
@@ -84,9 +99,10 @@ export function getCachedSurahTimingSync(
 export function updateCachedSurahTimingDuration(
   reciterId: string,
   surah: number,
-  actualDurationMs: number
+  actualDurationMs: number,
+  riwayat?: 'hafs' | 'warsh'
 ): {segments: AyahTimingSegment[] | null; mismatchTooLarge: boolean} {
-  const current = getCachedSurahTimingSync(reciterId, surah);
+  const current = getCachedSurahTimingSync(reciterId, surah, riwayat);
   if (!current || current.length === 0) {
     return {segments: null, mismatchTooLarge: false};
   }
@@ -127,7 +143,8 @@ async function fetchQuranComTimings(
 async function fetchMp3QuranTimings(
   mp3quranReadId: number,
   surah: number,
-  expectedAyahs: number
+  expectedAyahs: number,
+  riwayat?: 'hafs' | 'warsh'
 ): Promise<AyahTimingSegment[] | null> {
   try {
     const url = `https://www.mp3quran.net/api/v3/ayat_timing?surah=${surah}&read=${mp3quranReadId}`;
@@ -135,7 +152,7 @@ async function fetchMp3QuranTimings(
     if (!res.ok) return null;
     const data: unknown = await res.json();
     const segments = parseMp3QuranAyatTiming(data);
-    return validateSurahTimingSegments(segments, expectedAyahs) ? segments : null;
+    return validateSurahTimingSegments(segments, expectedAyahs, {riwayat}) ? segments : null;
   } catch {
     return null;
   }
@@ -169,7 +186,7 @@ export async function prefetchSurahWordSegments(
 
   const req = (async () => {
     try {
-      const storageKey = `word_segs_v1:${key}`;
+      const storageKey = `word_segs_v2:${key}`;
       const idbStored = await getCachedQuranAsset<Array<[number, WordTimingSegment[]]>>(storageKey);
       if (Array.isArray(idbStored) && idbStored.length > 0) {
         const restored = new Map<number, WordTimingSegment[]>(idbStored);
@@ -254,12 +271,7 @@ export async function analyzeAyahSpeechEnvelope(
     const pcm = decoded.getChannelData(0);
     const profile = buildSpeechEnvelopeFromPcm(pcm, decoded.sampleRate, 30);
     if (profile) {
-      // Bound RAM cache size safely
-      if (ayahEnvelopeCache.size > 48) {
-        const oldest = ayahEnvelopeCache.keys().next().value;
-        if (oldest) ayahEnvelopeCache.delete(oldest);
-      }
-      ayahEnvelopeCache.set(key, profile);
+      storeAyahEnvelopeInCache(key, profile);
     }
     return profile;
   } catch {
@@ -299,7 +311,7 @@ async function analyzeSurahAcousticTimings(
       try {
         const res = await fetch(url, {
           mode: 'cors',
-          signal: createTimeoutSignal(API_TIMEOUT_MS * 2),
+          signal: createTimeoutSignal(ACOUSTIC_FETCH_TIMEOUT_MS),
         });
         if (!res.ok) continue;
         const contentLen = Number(res.headers.get('content-length') || '0');
@@ -324,9 +336,28 @@ async function analyzeSurahAcousticTimings(
     const decoded = await ctx.decodeAudioData(arrayBuffer.slice(0));
     const pcm = decoded.getChannelData(0);
     const durationMs = Math.round(decoded.duration * 1000);
+    const chapterEnv = buildSpeechEnvelopeFromPcm(pcm, decoded.sampleRate, 40);
     const valleys = extractAcousticPauseValleys(pcm, decoded.sampleRate);
-    const segments = alignVersesToAcousticValleys(surahVerses, durationMs, surah, valleys);
-    return validateSurahTimingSegments(segments, expectedAyahs) ? segments : null;
+    const segments = alignVersesToAcousticValleys(
+      surahVerses,
+      durationMs,
+      surah,
+      valleys,
+      chapterEnv
+        ? {speechStartMs: chapterEnv.speechStartMs, speechEndMs: chapterEnv.speechEndMs}
+        : undefined
+    );
+    if (!validateSurahTimingSegments(segments, expectedAyahs)) return null;
+
+    // Populate per-ayah PCM vocal envelopes immediately so Surah-mode reciters get
+    // real speech-energy word tracking with anti-Madd plateau resistance
+    for (const seg of segments) {
+      const env = buildSpeechEnvelopeForSlice(pcm, decoded.sampleRate, seg.startMs, seg.endMs, 30);
+      if (env) {
+        storeAyahEnvelopeInCache(`${reciter.id}:${surah}:${seg.ayah}`, env);
+      }
+    }
+    return segments;
   } catch {
     return null;
   } finally {
@@ -338,7 +369,7 @@ async function analyzeSurahAcousticTimings(
  * Resolves exact verse timestamps for a full-Surah reciter with strict source-matching:
  * 1. Permanent cache lookup (Memory -> localStorage -> IndexedDB), strictly validated against total Ayahs
  * 2. Source-matched lookup: MP3Quran API first for MP3Quran audio; Quran.com v4 only if missing/primary
- * 3. Full-Surah acoustic DP pause-valley alignment up to 14 MB (loads complete Surah verses automatically)
+ * 3. Full-Surah acoustic DP pause-valley alignment up to 36 MB + per-ayah PCM vocal envelopes
  */
 export async function getSurahAyatTiming(
   reciter: Reciter,
@@ -358,7 +389,7 @@ export async function getSurahAyatTiming(
     return null;
   }
 
-  const lsCached = readFromLocalStorage(key, expectedAyahs);
+  const lsCached = readFromLocalStorage(key, expectedAyahs, reciter.riwayat);
   if (lsCached) {
     memoryCache.set(key, lsCached);
     return lsCached;
@@ -370,7 +401,10 @@ export async function getSurahAyatTiming(
   const reqPromise = (async (): Promise<AyahTimingSegment[] | null> => {
     try {
       const idbCached = await getCachedQuranAsset<AyahTimingSegment[]>(key);
-      if (Array.isArray(idbCached) && validateSurahTimingSegments(idbCached, expectedAyahs)) {
+      if (
+        Array.isArray(idbCached) &&
+        validateSurahTimingSegments(idbCached, expectedAyahs, {riwayat: reciter.riwayat})
+      ) {
         memoryCache.set(key, idbCached);
         writeToLocalStorage(key, idbCached);
         return idbCached;
@@ -382,7 +416,12 @@ export async function getSurahAyatTiming(
       if (isMp3QuranPrimary && reciter.mp3quranReadId) {
         // Strictly check MP3Quran timing first so we never pair a Quran.com recording's timestamps
         // onto an incompatible MP3Quran recording!
-        segments = await fetchMp3QuranTimings(reciter.mp3quranReadId, surah, expectedAyahs);
+        segments = await fetchMp3QuranTimings(
+          reciter.mp3quranReadId,
+          surah,
+          expectedAyahs,
+          reciter.riwayat
+        );
         if (!segments && reciter.quranComReciterId) {
           segments = await fetchQuranComTimings(reciter.quranComReciterId, surah, expectedAyahs);
         }
@@ -391,7 +430,12 @@ export async function getSurahAyatTiming(
           segments = await fetchQuranComTimings(reciter.quranComReciterId, surah, expectedAyahs);
         }
         if (!segments && reciter.mp3quranReadId) {
-          segments = await fetchMp3QuranTimings(reciter.mp3quranReadId, surah, expectedAyahs);
+          segments = await fetchMp3QuranTimings(
+            reciter.mp3quranReadId,
+            surah,
+            expectedAyahs,
+            reciter.riwayat
+          );
         }
       }
 
@@ -399,7 +443,10 @@ export async function getSurahAyatTiming(
         segments = await analyzeSurahAcousticTimings(reciter, surah, surahVerses);
       }
 
-      if (!segments || !validateSurahTimingSegments(segments, expectedAyahs)) {
+      if (
+        !segments ||
+        !validateSurahTimingSegments(segments, expectedAyahs, {riwayat: reciter.riwayat})
+      ) {
         resolvedEmptySet.add(key);
         memoryCache.set(key, null);
         return null;

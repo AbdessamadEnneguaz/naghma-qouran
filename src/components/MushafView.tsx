@@ -8,8 +8,10 @@ import {
   Loader2,
   Maximize2,
   Play,
+  Search,
   Share2,
   SlidersHorizontal,
+  X,
 } from 'lucide-react';
 import type {
   BookmarkEntry,
@@ -20,16 +22,19 @@ import type {
   SurahMeta,
 } from '../types/quran';
 import {
+  filterSurahsByQuery,
   formatHizbLabel,
   stripLeadingBismillah,
-  stripTashkeel,
   toArabicDigits,
   tokenizeVerseWords,
 } from '../utils/quranLogic';
 import {getVerseTextByRiwayat} from '../services/quranLoader';
 import {
   ACTIVE_VERSE_ATTR,
+  ACTIVE_WORD_ATTR,
   VERSE_KEY_ATTR,
+  WORD_KEY_ATTR,
+  isRectComfortablyInView,
   shouldAutoScrollToVerse,
   syncActiveVerseDomHighlight,
 } from '../utils/verseHighlightDom';
@@ -230,6 +235,7 @@ const MushafViewInner: React.FC<MushafViewProps> = ({
   });
   const containerRef = useRef<HTMLDivElement | null>(null);
   const pageFrameRef = useRef<HTMLElement | null>(null);
+  const surahSearchInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     setPageJumpInput(String(currentPage));
@@ -298,23 +304,25 @@ const MushafViewInner: React.FC<MushafViewProps> = ({
     return groups;
   }, [displayVerses, surahMap]);
 
-  const filteredSurahs = useMemo(() => {
-    const q = surahQuery.trim().toLowerCase();
-    const qAr = stripTashkeel(surahQuery.trim());
-    if (!q) return surahs;
-    return surahs.filter(
-      (s) =>
-        String(s.id) === q ||
-        s.nameEn.toLowerCase().includes(q) ||
-        s.meaningEn.toLowerCase().includes(q) ||
-        stripTashkeel(s.nameAr).includes(qAr)
-    );
-  }, [surahs, surahQuery]);
+  const filteredSurahs = useMemo(
+    () => filterSurahsByQuery(surahs, surahQuery),
+    [surahs, surahQuery]
+  );
+
+  useEffect(() => {
+    if (browseTab === 'surah') {
+      const raf = requestAnimationFrame(() => {
+        surahSearchInputRef.current?.focus();
+      });
+      return () => cancelAnimationFrame(raf);
+    }
+  }, [browseTab]);
 
   const fontClass =
     settings.font === 'amiri' ? 'font-quran-amiri' : 'font-quran-scheherazade';
 
   const lastScrolledPlayingRef = useRef<string | null>(null);
+  const lastWordScrollMsRef = useRef<number>(0);
   const lastUserScrollMsRef = useRef<number>(0);
 
   useEffect(() => {
@@ -344,11 +352,46 @@ const MushafViewInner: React.FC<MushafViewProps> = ({
     );
     if (el) {
       lastScrolledPlayingRef.current = key;
-      if (shouldAutoScrollToVerse(lastUserScrollMsRef.current, Date.now(), 4000)) {
+      if (shouldAutoScrollToVerse(lastUserScrollMsRef.current, Date.now(), 3200)) {
         el.scrollIntoView({behavior: 'smooth', block: 'center'});
       }
     }
   }, [isPlaying, playingSurah, playingAyah, currentPage, displayVerses]);
+
+  // Smoothly auto-scroll active word/line as reciter progresses ("ytla3 lktaba m3ah m3ah")
+  useEffect(() => {
+    if (!isPlaying || browseTab !== 'quran') return;
+    const onActiveWordChanged = () => {
+      if (!containerRef.current || typeof window === 'undefined') return;
+      const now = Date.now();
+      if (now - lastWordScrollMsRef.current < 550) return;
+      if (!shouldAutoScrollToVerse(lastUserScrollMsRef.current, now, 3200)) return;
+
+      const activeWordEl =
+        containerRef.current.querySelector<HTMLElement>(`[${ACTIVE_WORD_ATTR}="true"]`) ??
+        containerRef.current.querySelector<HTMLElement>(`[${ACTIVE_VERSE_ATTR}="true"]`);
+      if (!activeWordEl) return;
+
+      const rect = activeWordEl.getBoundingClientRect();
+      if (
+        !isRectComfortablyInView({
+          top: rect.top,
+          bottom: rect.bottom,
+          viewportHeight: window.innerHeight,
+          topMarginPx: 88,
+          bottomReservedPx: 185,
+        })
+      ) {
+        lastWordScrollMsRef.current = now;
+        activeWordEl.scrollIntoView({behavior: 'smooth', block: 'center'});
+      }
+    };
+
+    window.addEventListener('mihrab:active-word-changed', onActiveWordChanged);
+    return () => {
+      window.removeEventListener('mihrab:active-word-changed', onActiveWordChanged);
+    };
+  }, [isPlaying, browseTab]);
 
   useEffect(() => {
     if (!selectedAyahKey || !containerRef.current) return;
@@ -522,8 +565,27 @@ const MushafViewInner: React.FC<MushafViewProps> = ({
             ))}
           </div>
 
-          {/* Right Decluttered Controls: Ambient LED Icon-Only Offline & Settings Buttons */}
-          <div className="flex items-center gap-2.5">
+          {/* Right Decluttered Controls: Quick Surah Search, Offline & Settings Buttons */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              data-testid="mushaf-surah-search-btn"
+              onClick={() => {
+                triggerHaptic('light');
+                setBrowseTab((prev) => (prev === 'surah' ? 'quran' : 'surah'));
+              }}
+              aria-label={t.filterSurahPlaceholder}
+              title={t.filterSurahPlaceholder}
+              className={`h-11 px-3 sm:px-3.5 inline-flex items-center gap-1.5 rounded-2xl tactile-press text-xs font-semibold transition-all ${
+                browseTab === 'surah'
+                  ? 'btn-3d-emerald text-white'
+                  : 'led-icon-tile text-[#27784C] dark:text-[#52B77F]'
+              }`}
+            >
+              <Search className="h-[17px] w-[17px]" strokeWidth={1.9} />
+              <span className="hidden sm:inline">{t.modeSurah}</span>
+            </button>
+
             {headerSurahMeta && (
               <button
                 type="button"
@@ -603,46 +665,92 @@ const MushafViewInner: React.FC<MushafViewProps> = ({
       {/* Inline Tab: SURAH LIST */}
       {browseTab === 'surah' && (
         <div className="mx-auto max-w-3xl px-4 sm:px-8 space-y-3" data-testid="mushaf-surah-panel">
-          <input
-            type="text"
-            value={surahQuery}
-            onChange={(e) => setSurahQuery(e.target.value)}
-            placeholder={t.filterSurahPlaceholder}
-            aria-label={t.filterSurahPlaceholder}
-            className="w-full rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] px-4 py-2.5 text-sm text-[#142019] dark:text-[#F1F5F3] focus:outline-none focus:ring-1 focus:ring-[#27784C] dark:focus:ring-[#52B77F]"
-          />
+          <div className="relative">
+            <Search
+              strokeWidth={1.75}
+              className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#27784C] dark:text-[#52B77F]"
+            />
+            <input
+              ref={surahSearchInputRef}
+              type="text"
+              data-testid="mushaf-surah-search-input"
+              value={surahQuery}
+              onChange={(e) => setSurahQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && filteredSurahs.length > 0) {
+                  e.preventDefault();
+                  onChangeSurah(filteredSurahs[0].id);
+                  setBrowseTab('quran');
+                }
+              }}
+              placeholder={t.filterSurahPlaceholder}
+              aria-label={t.filterSurahPlaceholder}
+              className="w-full rounded-xl border border-[#27784C]/35 dark:border-[#52B77F]/35 bg-white dark:bg-[#111C17] ps-10 pe-10 py-3 text-sm font-medium text-[#142019] dark:text-[#F1F5F3] focus:outline-none focus:ring-2 focus:ring-[#27784C]/35 dark:focus:ring-[#52B77F]/35"
+            />
+            {surahQuery && (
+              <button
+                type="button"
+                onClick={() => setSurahQuery('')}
+                aria-label={t.clear}
+                className="absolute end-2.5 top-1/2 -translate-y-1/2 h-7 w-7 rounded-lg flex items-center justify-center text-[#5A6B62] hover:text-[#142019] dark:hover:text-[#F1F5F3]"
+              >
+                <X className="h-4 w-4" strokeWidth={1.75} />
+              </button>
+            )}
+          </div>
           <div className="rounded-2xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] divide-y divide-[#E2EAE5] dark:divide-[#1E2E26] overflow-hidden">
             {filteredSurahs.map((s) => (
-              <button
+              <div
                 key={s.id}
-                type="button"
-                onClick={() => {
-                  onChangeSurah(s.id);
-                  setBrowseTab('quran');
-                }}
-                className="w-full px-4 py-3 text-start hover:bg-[#F4F7F5] dark:hover:bg-[#15241D] transition-colors flex items-center justify-between gap-3"
+                className="w-full px-4 py-3 hover:bg-[#F4F7F5] dark:hover:bg-[#15241D] transition-colors flex items-center justify-between gap-3"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="h-8 w-8 rounded-lg border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] text-xs font-semibold text-[#27784C] dark:text-[#52B77F] flex items-center justify-center tabular-nums shrink-0">
-                    {String(s.id).padStart(2, '0')}
-                  </span>
-                  <div className="min-w-0">
-                    <div className="text-sm font-semibold text-[#142019] dark:text-[#F1F5F3] truncate">
-                      {lang === 'ar' ? s.nameAr : s.nameEn}
-                    </div>
-                    <div className="text-xs text-[#5A6B62] dark:text-[#92A59B] tabular-nums">
-                      {numFmt(s.totalAyahs)} {t.ayahsWord} · {t.pageShort} {numFmt(s.startPage)}
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChangeSurah(s.id);
+                    setBrowseTab('quran');
+                  }}
+                  className="flex-1 text-start flex items-center justify-between gap-3 min-w-0"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="h-8 w-8 rounded-lg border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] text-xs font-semibold text-[#27784C] dark:text-[#52B77F] flex items-center justify-center tabular-nums shrink-0">
+                      {String(s.id).padStart(2, '0')}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-[#142019] dark:text-[#F1F5F3] truncate">
+                        {lang === 'ar' ? s.nameAr : s.nameEn}
+                      </div>
+                      <div className="text-xs text-[#5A6B62] dark:text-[#92A59B] tabular-nums">
+                        {numFmt(s.totalAyahs)} {t.ayahsWord} · {t.pageShort} {numFmt(s.startPage)}
+                      </div>
                     </div>
                   </div>
-                </div>
-                <span
-                  dir="rtl"
-                  className="font-quran-scheherazade text-lg text-[#142019] dark:text-[#F1F5F3] shrink-0"
+                  <span
+                    dir="rtl"
+                    className="font-quran-scheherazade text-lg text-[#142019] dark:text-[#F1F5F3] shrink-0"
+                  >
+                    {s.nameAr.replace('سُورَةُ ', '')}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChangeSurah(s.id);
+                    onPlayAyah(s.id, 1);
+                    setBrowseTab('quran');
+                  }}
+                  aria-label={`${t.playSurah} ${lang === 'ar' ? s.nameAr : s.nameEn}`}
+                  className="h-8 w-8 rounded-full border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] text-[#27784C] dark:text-[#52B77F] hover:bg-[#27784C] hover:text-white dark:hover:bg-[#52B77F] dark:hover:text-[#0A110E] flex items-center justify-center transition-colors shrink-0"
                 >
-                  {s.nameAr.replace('سُورَةُ ', '')}
-                </span>
-              </button>
+                  <Play className="h-3.5 w-3.5 ms-0.5" strokeWidth={1.75} />
+                </button>
+              </div>
             ))}
+            {filteredSurahs.length === 0 && (
+              <div className="py-10 text-center text-sm text-[#5A6B62] dark:text-[#92A59B]">
+                {t.noSurahMatch}
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -825,14 +933,14 @@ const MushafViewInner: React.FC<MushafViewProps> = ({
                   ? 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)'
                   : 'none',
             }}
-            className="touch-pan-y relative mx-2.5 my-1 sm:mx-auto max-w-3xl rounded-2xl surface-3d led-backdrop p-4 sm:p-8 overflow-hidden will-change-transform"
+            className="touch-pan-y relative mx-2.5 my-1 sm:mx-auto max-w-3xl rounded-3xl surface-3d p-5 sm:p-10 overflow-hidden will-change-transform"
           >
-            <div className="relative z-10 px-0.5 sm:px-2 py-0.5 sm:py-1">
+            <div className="relative z-10 px-1 sm:px-3 py-1">
               {/* Quiet Madani Mushaf Page Header */}
               <div
                 dir="rtl"
                 data-testid="mushaf-top-header"
-                className="flex items-center justify-between gap-2 text-xs font-medium text-[#5A6B62] dark:text-[#92A59B] px-2 sm:px-4 pt-0.5 pb-2.5 mb-3.5 sm:mb-5 border-b border-[#E2EAE5] dark:border-[#1E2E26] tabular-nums"
+                className="flex items-center justify-between gap-2 text-xs font-medium text-[#5A6B62] dark:text-[#92A59B] px-2 sm:px-4 pt-0.5 pb-3 mb-4 sm:mb-6 border-b border-[#E2EAE5]/80 dark:border-[#1E2E26]/80 tabular-nums"
               >
                 <span className="font-quran-scheherazade text-sm sm:text-base whitespace-nowrap truncate text-[#142019] dark:text-[#F1F5F3]">
                   {lang === 'ar'
@@ -912,8 +1020,8 @@ const MushafViewInner: React.FC<MushafViewProps> = ({
                                     : 'hover:bg-[#F4F7F5] dark:hover:bg-[#15241D]'
                                 }`}
                               >
-                                <div className="flex items-center justify-between gap-2 mb-2">
-                                  <span className="rounded-lg border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] px-2.5 py-0.5 text-xs font-semibold text-[#27784C] dark:text-[#52B77F] tabular-nums">
+                                <div className="flex items-center justify-between gap-2 mb-2.5">
+                                  <span className="text-xs font-semibold text-[#27784C] dark:text-[#52B77F] tabular-nums">
                                     {verse.surah}:{verse.ayah}
                                     {verse.sajda && (
                                       <span className="ms-1.5">· Sajdah ۩</span>
@@ -961,7 +1069,8 @@ const MushafViewInner: React.FC<MushafViewProps> = ({
                                     return (
                                       <React.Fragment key={wKey}>
                                         <span
-                                          className={`inline tracking-normal transition-all duration-300 rounded-sm ${
+                                          {...{[WORD_KEY_ATTR]: wKey}}
+                                          className={`inline tracking-normal transition-colors duration-150 rounded-sm ${
                                             !isWordVisible
                                               ? 'blur-[7px] opacity-25 select-none'
                                               : isWordMissed
@@ -992,40 +1101,40 @@ const MushafViewInner: React.FC<MushafViewProps> = ({
                                   </p>
                                 )}
 
-                                {/* Subtle Monochrome Action Icons */}
-                                <div className="mt-3 flex items-center gap-2">
+                                {/* Clean Unboxed Action Icons */}
+                                <div className="mt-3.5 flex items-center gap-1.5">
                                   <button
                                     type="button"
                                     onClick={() => onPlayAyah(verse.surah, verse.ayah)}
                                     aria-label={`Play Ayah ${verse.surah}:${verse.ayah}`}
-                                    className="h-8 w-8 flex items-center justify-center rounded-full border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] text-[#142019] dark:text-[#F1F5F3] hover:border-[#27784C] dark:hover:border-[#52B77F] transition-colors"
+                                    className="h-9 w-9 flex items-center justify-center rounded-xl text-[#5A6B62] dark:text-[#92A59B] hover:bg-[#EAF1EC] dark:hover:bg-[#192A22] hover:text-[#27784C] dark:hover:text-[#52B77F] transition-colors"
                                   >
-                                    <Play className="h-3.5 w-3.5 ms-0.5" strokeWidth={1.5} />
+                                    <Play className="h-4 w-4 ms-0.5" strokeWidth={1.6} />
                                   </button>
 
                                   <button
                                     type="button"
                                     onClick={() => onToggleBookmark(verse)}
                                     aria-label={`Bookmark Ayah ${verse.surah}:${verse.ayah}`}
-                                    className={`h-8 w-8 flex items-center justify-center rounded-full border transition-colors ${
+                                    className={`h-9 w-9 flex items-center justify-center rounded-xl transition-colors ${
                                       isBookmarked
-                                        ? 'border-[#27784C] dark:border-[#52B77F] bg-[#27784C] dark:bg-[#52B77F] text-white dark:text-[#0A110E]'
-                                        : 'border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] text-[#142019] dark:text-[#F1F5F3] hover:border-[#27784C]'
+                                        ? 'bg-[#27784C] dark:bg-[#52B77F] text-white dark:text-[#0A110E]'
+                                        : 'text-[#5A6B62] dark:text-[#92A59B] hover:bg-[#EAF1EC] dark:hover:bg-[#192A22] hover:text-[#27784C] dark:hover:text-[#52B77F]'
                                     }`}
                                   >
-                                    <Bookmark className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                    <Bookmark className="h-4 w-4" strokeWidth={1.6} />
                                   </button>
 
                                   <button
                                     type="button"
                                     onClick={() => void handleShareVerse(verse)}
                                     aria-label={`Share Ayah ${verse.surah}:${verse.ayah}`}
-                                    className="h-8 w-8 flex items-center justify-center rounded-full border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] text-[#142019] dark:text-[#F1F5F3] hover:border-[#27784C] transition-colors"
+                                    className="h-9 w-9 flex items-center justify-center rounded-xl text-[#5A6B62] dark:text-[#92A59B] hover:bg-[#EAF1EC] dark:hover:bg-[#192A22] hover:text-[#27784C] dark:hover:text-[#52B77F] transition-colors"
                                   >
                                     {sharedKey === ayahKey ? (
-                                      <Check className="h-3.5 w-3.5 text-[#27784C] dark:text-[#52B77F]" strokeWidth={1.5} />
+                                      <Check className="h-4 w-4 text-[#27784C] dark:text-[#52B77F]" strokeWidth={1.75} />
                                     ) : (
-                                      <Share2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                      <Share2 className="h-4 w-4" strokeWidth={1.6} />
                                     )}
                                   </button>
                                 </div>
@@ -1038,7 +1147,7 @@ const MushafViewInner: React.FC<MushafViewProps> = ({
                         <div
                           dir="rtl"
                           data-testid={`mushaf-justified-block-${surah.id}`}
-                          className={`${fontClass} mushaf-script-flow mushaf-justified px-1 sm:px-3 text-[#142019] dark:text-[#F1F5F3]`}
+                          className={`${fontClass} mushaf-script-flow mushaf-justified px-3 sm:px-6 text-[#142019] dark:text-[#F1F5F3]`}
                           style={
                             {
                               '--q-size': `${settings.fontSize}px`,
@@ -1101,7 +1210,8 @@ const MushafViewInner: React.FC<MushafViewProps> = ({
                                   return (
                                     <React.Fragment key={wKey}>
                                       <span
-                                        className={`inline tracking-normal transition-all duration-300 rounded-sm ${
+                                        {...{[WORD_KEY_ATTR]: wKey}}
+                                        className={`inline tracking-normal transition-colors duration-150 rounded-sm ${
                                           !isWordVisible
                                             ? 'blur-[7px] opacity-25 select-none'
                                             : isWordMissed

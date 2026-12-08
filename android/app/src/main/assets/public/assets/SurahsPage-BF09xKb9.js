@@ -1,5 +1,5 @@
 import { a as __toESM, r as require_react, t as require_jsx_runtime } from "./jsx-runtime-C_MSr2-h.js";
-import { at as stripTashkeel, et as getBookmarkCategory, mt as Search, ot as toArabicDigits, vt as Play } from "./index-vqvfy9Vq.js";
+import { _t as Search, ft as X, it as getBookmarkCategory, lt as toArabicDigits, tt as filterSurahsByQuery, xt as Play } from "./index-k2QaAAUK.js";
 import { t as Trash2 } from "./trash-2-ZTSwKDgM.js";
 // src/components/SurahsPage.tsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
@@ -67,13 +67,10 @@ var SurahsPage = ({ lang, t, surahs, bookmarks, offlineRecords, onOpenSurah, onP
 	const getCategoryLabel = (cat) => cat === "wird" ? t.catWird : cat === "memorization" ? t.catMemorization : t.catFavorites;
 	const offlineSurahIds = (0, import_react.useMemo)(() => new Set(offlineRecords.map((r) => r.surah)), [offlineRecords]);
 	const filteredSurahs = (0, import_react.useMemo)(() => {
-		const q = filterText.trim().toLowerCase();
-		const qAr = stripTashkeel(filterText.trim());
-		return surahs.filter((s) => {
+		return filterSurahsByQuery(surahs, filterText).filter((s) => {
 			if (revelationFilter !== "all" && s.revelationType !== revelationFilter) return false;
 			if (juzFilter > 0 && getSurahApproxJuz(s.startPage) !== juzFilter) return false;
-			if (!q) return true;
-			return String(s.id) === q || s.nameEn.toLowerCase().includes(q) || s.meaningEn.toLowerCase().includes(q) || s.meaningFr.toLowerCase().includes(q) || s.transliteration.toLowerCase().includes(q) || stripTashkeel(s.nameAr).includes(qAr);
+			return true;
 		});
 	}, [
 		surahs,
@@ -128,22 +125,55 @@ var SurahsPage = ({ lang, t, surahs, bookmarks, offlineRecords, onOpenSurah, onP
 				})]
 			}),
 			directoryView === "surahs" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-wrap items-center justify-between gap-3",
+				className: "space-y-3",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "relative flex-1 min-w-[220px] max-w-md",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, {
-						strokeWidth: 1.5,
-						className: "pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5A6B62] dark:text-[#92A59B]"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						type: "text",
-						value: filterText,
-						onChange: (e) => setFilterText(e.target.value),
-						placeholder: t.filterSurahPlaceholder,
-						"aria-label": t.filterSurahPlaceholder,
-						className: "w-full rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] ps-10 pe-4 py-2.5 text-sm text-[#142019] dark:text-[#F1F5F3] placeholder:text-[#5A6B62]/65 focus:outline-none focus:ring-1 focus:ring-[#27784C] dark:focus:ring-[#52B77F]"
-					})]
+					className: "flex items-center gap-2 rounded-2xl border border-[#D4E2DA] dark:border-[#243B30] bg-white dark:bg-[#111C17] px-3.5 sm:px-4 h-12 shadow-sm focus-within:ring-2 focus-within:ring-[#27784C]/40 dark:focus-within:ring-[#52B77F]/45 focus-within:border-[#27784C] dark:focus-within:border-[#52B77F] transition-all",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, {
+							strokeWidth: 2,
+							className: "h-4 w-4 sm:h-5 sm:w-5 text-[#27784C] dark:text-[#52B77F] shrink-0"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "search",
+							enterKeyHint: "search",
+							"data-testid": "surahs-search-input",
+							value: filterText,
+							onChange: (e) => setFilterText(e.target.value),
+							onKeyDown: (e) => {
+								if (e.key === "Enter" && filteredSurahs.length > 0) {
+									e.preventDefault();
+									onOpenSurah(filteredSurahs[0].id);
+								} else if (e.key === "Escape" && filterText) {
+									e.preventDefault();
+									setFilterText("");
+								}
+							},
+							placeholder: t.filterSurahPlaceholder,
+							"aria-label": t.filterSurahPlaceholder,
+							className: "flex-1 min-w-0 bg-transparent text-sm sm:text-base font-medium text-[#142019] dark:text-[#F1F5F3] placeholder:text-[#5A6B62]/70 dark:placeholder:text-[#92A59B]/70 focus:outline-none"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "text-xs font-semibold text-[#5A6B62] dark:text-[#92A59B] tabular-nums shrink-0",
+							children: [
+								numFmt(filteredSurahs.length),
+								" / ",
+								numFmt(surahs.length)
+							]
+						}),
+						filterText.trim().length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							"data-testid": "surahs-search-clear",
+							onClick: () => setFilterText(""),
+							"aria-label": t.clear,
+							className: "h-8 w-8 rounded-xl flex items-center justify-center text-[#5A6B62] dark:text-[#92A59B] hover:bg-[#EAF1EC] dark:hover:bg-[#192A22] hover:text-[#142019] dark:hover:text-[#F1F5F3] transition-colors shrink-0",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {
+								className: "h-4 w-4",
+								strokeWidth: 2
+							})
+						})
+					]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-wrap items-center gap-2.5",
+					className: "flex flex-wrap items-center justify-between gap-2.5",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
 						"aria-label": t.juzWord,
 						value: juzFilter,

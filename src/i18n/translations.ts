@@ -46,6 +46,9 @@ export interface Translations {
   tabJuz: string;
   tabBookmarks: string;
   filterSurahPlaceholder: string;
+  homeSurahSearchPlaceholder: string;
+  homeSurahSearchLabel: string;
+  searchAyahsShortcut: string;
   filterAll: string;
   filterMeccan: string;
   filterMedinan: string;
@@ -354,7 +357,10 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
     tabSurahs: '114 Surahs',
     tabJuz: "30 Juz'",
     tabBookmarks: 'Bookmarks',
-    filterSurahPlaceholder: 'Filter Surah name or #...',
+    filterSurahPlaceholder: 'Search Surah by name, meaning, or # (e.g. Kahf, 18)...',
+    homeSurahSearchPlaceholder: 'Search Surah (e.g. Al-Kahf, Yaseen, 36)...',
+    homeSurahSearchLabel: 'Search 114 Surahs',
+    searchAyahsShortcut: 'Search Ayahs',
     filterAll: 'All',
     filterMeccan: 'Meccan',
     filterMedinan: 'Medinan',
@@ -646,7 +652,10 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
     tabSurahs: 'السور (١١٤)',
     tabJuz: 'الأجزاء (٣٠)',
     tabBookmarks: 'العلامات',
-    filterSurahPlaceholder: 'ابحث باسم السورة أو رقمها...',
+    filterSurahPlaceholder: 'ابحث باسم السورة أو رقمها (مثال: الكهف، يس، ١٨)...',
+    homeSurahSearchPlaceholder: 'ابحث عن سورة (الكهف، يس، البقرة، ٣٦)...',
+    homeSurahSearchLabel: 'البحث المباشر عن السور',
+    searchAyahsShortcut: 'بحث في الآيات',
     filterAll: 'الكل',
     filterMeccan: 'مكية',
     filterMedinan: 'مدنية',
@@ -938,7 +947,10 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
     tabSurahs: '114 Sourates',
     tabJuz: '30 Juz',
     tabBookmarks: 'Favoris',
-    filterSurahPlaceholder: 'Filtrer par nom ou numéro...',
+    filterSurahPlaceholder: 'Rechercher une sourate par nom ou n° (ex. Kahf, 18)...',
+    homeSurahSearchPlaceholder: 'Chercher une sourate (Al-Kahf, Yâ-Sîn, 36)...',
+    homeSurahSearchLabel: 'Rechercher parmi les 114 sourates',
+    searchAyahsShortcut: 'Chercher verset',
     filterAll: 'Tout',
     filterMeccan: 'Mecquoise',
     filterMedinan: 'Médinoise',

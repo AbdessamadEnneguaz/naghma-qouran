@@ -1,6 +1,6 @@
 import { a as __toESM, n as createLucideIcon, r as require_react, t as require_jsx_runtime } from "./jsx-runtime-C_MSr2-h.js";
-import { Ct as LoaderCircle, Et as Copy, G as formatAyahLoopProgress, J as fetchVerseFrenchTranslation, Mt as Bookmark, Tt as Download, Y as getVerseTextByRiwayat, a as evaluateSwipeDismiss, d as triggerHaptic, gt as Repeat, jt as Check, lt as X, ot as toArabicDigits, pt as Share2, r as computeSheetDragOffset, vt as Play } from "./index-vqvfy9Vq.js";
-import { t as renderAyahShareCardPng } from "./storyCardCanvas-xh3nSZMG.js";
+import { Et as LoaderCircle, Ft as Bookmark, J as formatAyahLoopProgress, Ot as Download, Pt as Check, Q as getVerseTextByRiwayat, Z as fetchVerseFrenchTranslation, a as evaluateSwipeDismiss, d as triggerHaptic, ft as X, gt as Share2, kt as Copy, lt as toArabicDigits, r as computeSheetDragOffset, xt as Play, yt as Repeat } from "./index-k2QaAAUK.js";
+import { t as renderAyahShareCardPng } from "./storyCardCanvas-DZNDDXCG.js";
 /**
 * @license lucide-react v0.546.0 - ISC
 *

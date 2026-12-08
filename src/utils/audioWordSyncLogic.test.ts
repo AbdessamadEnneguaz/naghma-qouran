@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildSpeechEnvelopeForSlice,
   buildSpeechEnvelopeFromPcm,
   computeWordCumulativeBoundaries,
   computeWordPhoneticWeights,
+  isVoiceActivelySustained,
   parseQuranComWordSegments,
   resolveActiveWordIndexForAyah,
 } from './audioWordSyncLogic';
@@ -49,11 +51,40 @@ test('parseQuranComWordSegments normalizes 3-tuple and 4-tuple segments to 0-bas
     {wordIndex: 2, startMs: 2320, endMs: 5160},
   ]);
 
+  // Word 1 slightly before timestamp_from (e.g. Alafasy 1:2: 6025 vs verseStartMs 6090) still shifts uniformly to verse-local 0..
+  const preStartSegs = parseQuranComWordSegments(
+    [
+      [1, 6025, 7025],
+      [2, 7025, 8100],
+      [3, 8100, 9500],
+    ],
+    6090
+  );
+  assert.deepEqual(preStartSegs, [
+    {wordIndex: 0, startMs: 0, endMs: 935},
+    {wordIndex: 1, startMs: 935, endMs: 2010},
+    {wordIndex: 2, startMs: 2010, endMs: 3410},
+  ]);
+
   const segs4 = parseQuranComWordSegments([[1, 0, 100, 800], [2, 1, 800, 1900]], 0);
   assert.deepEqual(segs4, [
     {wordIndex: 0, startMs: 100, endMs: 800},
     {wordIndex: 1, startMs: 800, endMs: 1900},
   ]);
+});
+
+test('buildSpeechEnvelopeForSlice isolates an individual Ayah energy envelope inside full-Surah PCM', () => {
+  const sr = 1000;
+  const pcm = new Float32Array(10000);
+  for (let i = 0; i < 10000; i++) {
+    // Verse 2 sits in 4000..7500 with active speech 4300..6900
+    const active = i >= 4300 && i < 6900;
+    pcm[i] = active ? 0.45 * Math.sin(i * 0.25) : 0.002;
+  }
+  const sliceEnv = buildSpeechEnvelopeForSlice(pcm, sr, 4000, 7500, 25);
+  assert.ok(sliceEnv);
+  assert.ok(sliceEnv.speechStartMs >= 250 && sliceEnv.speechStartMs <= 350);
+  assert.ok(sliceEnv.speechEndMs >= 2850 && sliceEnv.speechEndMs <= 2950);
 });
 
 test('resolveActiveWordIndexForAyah follows exact segments, PCM breath pauses, or phonetic Madd weights', () => {
@@ -112,4 +143,20 @@ test('resolveActiveWordIndexForAyah follows exact segments, PCM breath pauses, o
     }),
     3
   );
+});
+
+test('computeWordPhoneticWeights gives heavy weight to Maddah signs and final Waqf elongation, and isVoiceActivelySustained detects active tail', () => {
+  const weights = computeWordPhoneticWeights(['غَيْرِ', 'ٱلْمَغْضُوبِ', 'عَلَيْهِمْ', 'وَلَا', 'ٱلضَّآلِّينَ']);
+  // Final word with Maddah (ٓ) + Waqf elongation outweighs middle short particle (وَلَا) by > 2.5x
+  assert.ok(weights[4] > weights[3] * 2.5, `Expected heavy final Madd word weight, got ${weights.join(', ')}`);
+
+  const sr = 1000;
+  const pcm = new Float32Array(2000);
+  for (let i = 0; i < 2000; i++) {
+    pcm[i] = i >= 100 && i < 1600 ? 0.55 * Math.sin(i * 0.25) : 0.001;
+  }
+  const env = buildSpeechEnvelopeFromPcm(pcm, sr, 25);
+  assert.ok(env);
+  assert.equal(isVoiceActivelySustained(env, 1400), true);
+  assert.equal(isVoiceActivelySustained(env, 1750), false);
 });

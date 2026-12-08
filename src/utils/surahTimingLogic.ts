@@ -1,6 +1,10 @@
 import type {QuranVerse} from '../types/quran';
-import {stripTashkeel} from './quranLogic';
-import {parseQuranComWordSegments, type WordTimingSegment} from './audioWordSyncLogic';
+import {stripLeadingBismillah, tokenizeVerseWords} from './quranLogic';
+import {
+  computeWordPhoneticWeights,
+  parseQuranComWordSegments,
+  type WordTimingSegment,
+} from './audioWordSyncLogic';
 
 export interface AyahTimingSegment {
   ayah: number;
@@ -69,7 +73,8 @@ function normalizeSegments(
  */
 export function validateSurahTimingSegments(
   segments: AyahTimingSegment[],
-  expectedTotalAyahs?: number
+  expectedTotalAyahs?: number,
+  options?: {riwayat?: 'hafs' | 'warsh'}
 ): boolean {
   if (!Array.isArray(segments) || segments.length === 0) return false;
   let prevStart = -1;
@@ -85,7 +90,11 @@ export function validateSurahTimingSegments(
 
   if (expectedTotalAyahs && expectedTotalAyahs > 0) {
     if (segments[0].ayah !== 1) return false;
-    if (segments.length < expectedTotalAyahs) return false;
+    const minRequired =
+      options?.riwayat === 'warsh'
+        ? Math.max(1, Math.floor(expectedTotalAyahs * 0.85))
+        : expectedTotalAyahs;
+    if (segments.length < minRequired) return false;
   }
 
   return true;
@@ -93,8 +102,8 @@ export function validateSurahTimingSegments(
 
 /**
  * Aligns/calibrates cached or API timing segments against actual loaded audio duration
- * when a mirror/file has a slight speed variance or trailing/leading silence pad,
- * or detects extreme mismatch (> 18% & > 12s) indicating an incompatible timing source.
+ * when a mirror/file has a slight speed variance or truncated audio, WITHOUT stretching
+ * valid segments into normal 0.5-5s trailing dead silence at the end of a Surah recording.
  */
 export function calibrateTimingSegmentsToAudioDuration(
   segments: AyahTimingSegment[],
@@ -111,7 +120,8 @@ export function calibrateTimingSegmentsToAudioDuration(
   const lastEndMs = segments[segments.length - 1].endMs;
   if (lastEndMs <= 0) return {segments, mismatchTooLarge: true};
 
-  const diffMs = Math.abs(actualAudioDurationMs - lastEndMs);
+  const signedDiffMs = actualAudioDurationMs - lastEndMs;
+  const diffMs = Math.abs(signedDiffMs);
   const relDiff = diffMs / Math.max(actualAudioDurationMs, lastEndMs);
 
   // If timing already matches audio within 900ms or 1.5%, keep raw timestamps untouched
@@ -119,9 +129,15 @@ export function calibrateTimingSegmentsToAudioDuration(
     return {segments, mismatchTooLarge: false};
   }
 
-  // Huge discrepancy (> 20% and > 15s) -> likely mismatched audio vs timing edition
+  // Huge discrepancy (> 20% and > 15s) -> mismatched audio vs timing edition
   if (relDiff > 0.2 && diffMs > 15000) {
     return {segments, mismatchTooLarge: true};
+  }
+
+  // Trailing silence pad at end of Surah MP3 (e.g. Qazabri +2.14s, Husary +2.22s, Luhaidan +3.8s):
+  // valid timestamps end where vocal recitation ends — never stretch them into dead silence.
+  if (signedDiffMs > 0 && signedDiffMs <= 5000) {
+    return {segments, mismatchTooLarge: false};
   }
 
   // Smooth linear scale calibration keeping Ayah 1 start anchor intact if there is an intro Basmala
@@ -250,9 +266,9 @@ export function extractAcousticPauseValleys(
   if (rms.length < 8) return [];
 
   const sorted = [...rms].sort((a, b) => a - b);
-  const p10 = sorted[Math.floor(sorted.length * 0.1)];
-  const p65 = sorted[Math.floor(sorted.length * 0.65)];
-  const thresh = p10 + (p65 - p10) * 0.28;
+  const silenceFloor = sorted[Math.floor(sorted.length * 0.02)] ?? sorted[0] ?? 0;
+  const p65 = sorted[Math.floor(sorted.length * 0.65)] ?? sorted[sorted.length - 1] ?? 0.05;
+  const thresh = silenceFloor + Math.max(1e-5, p65 - silenceFloor) * 0.28;
 
   const valleys: AcousticValley[] = [];
   for (let k = 2; k < rms.length - 2; k++) {
@@ -269,7 +285,7 @@ export function extractAcousticPauseValleys(
       rms[k] <= rms[k + 2];
 
     const ratio = rms[k] / Math.max(mean, 1e-6);
-    if (isLocalMin && (rms[k] <= thresh || ratio <= 0.45)) {
+    if (isLocalMin && ratio <= 0.55 && (rms[k] <= thresh || ratio <= 0.38)) {
       const midMs = k * frameMs;
       if (valleys.length === 0 || midMs - valleys[valleys.length - 1].midMs >= 750) {
         valleys.push({midMs, ratio});
@@ -282,25 +298,36 @@ export function extractAcousticPauseValleys(
   return valleys;
 }
 
-function estimateVerseAcousticWeights(ordered: QuranVerse[]): number[] {
-  return ordered.map((v) => {
-    const clean = stripTashkeel(v.text).replace(/\s+/g, '');
-    const letterCount = Math.max(2, clean.length);
-    const maddBonus = (v.text.match(/[آٱاويىٰ]/g) || []).length * 0.35;
-    return letterCount + maddBonus + 3;
+function estimateVerseAcousticWeights(
+  ordered: QuranVerse[],
+  surahId: number,
+  skipOpeningBismillah: boolean
+): number[] {
+  return ordered.map((v, idx) => {
+    const rawText =
+      skipOpeningBismillah && idx === 0 && v.ayah === 1
+        ? stripLeadingBismillah(v.text, surahId, v.ayah)
+        : v.text;
+    const words = tokenizeVerseWords(rawText);
+    const wordWeights = computeWordPhoneticWeights(words);
+    const wordSum = wordWeights.reduce((acc, w) => acc + w, 0);
+    // Include inter-word breathing / waqf articulation baseline (~2.2 weight per verse)
+    return Math.max(3, wordSum + 2.2);
   });
 }
 
 /**
  * Aligns `N` verses onto actual detected acoustic silence/waqf pause valleys via
- * Dynamic Programming. Supports opening Isti'adha / Basmala lead-ins cleanly and
- * NEVER fabricates proportional boundaries when acoustic valleys are absent.
+ * Dynamic Programming. Trims dead trailing silence via `speechBounds`, supports opening
+ * Isti'adha / Basmala lead-ins preserving Ayah 1 vocal start anchor, and never fabricates
+ * proportional boundaries when acoustic valleys are absent.
  */
 export function alignVersesToAcousticValleys(
   surahVerses: QuranVerse[],
   durationMs: number,
   surahId: number,
-  valleys: AcousticValley[]
+  valleys: AcousticValley[],
+  speechBounds?: {speechStartMs?: number; speechEndMs?: number}
 ): AyahTimingSegment[] {
   if (
     surahVerses.length === 0 ||
@@ -314,9 +341,17 @@ export function alignVersesToAcousticValleys(
   const ordered = [...surahVerses].sort((a, b) => a.ayah - b.ayah);
   const V = ordered.length;
 
-  // Filter interior valleys inside (400ms .. durationMs - 400ms)
+  const effectiveEndMs =
+    speechBounds?.speechEndMs &&
+    Number.isFinite(speechBounds.speechEndMs) &&
+    speechBounds.speechEndMs > 1000 &&
+    speechBounds.speechEndMs < durationMs
+      ? Math.min(durationMs, Math.round(speechBounds.speechEndMs + 220))
+      : durationMs;
+
+  // Filter interior valleys inside (400ms .. effectiveEndMs - 450ms)
   let candidates = valleys
-    .filter((v) => v.midMs >= 400 && v.midMs <= durationMs - 400)
+    .filter((v) => v.midMs >= 400 && v.midMs <= effectiveEndMs - 450)
     .sort((a, b) => a.midMs - b.midMs);
 
   if (candidates.length === 0) return [];
@@ -330,11 +365,19 @@ export function alignVersesToAcousticValleys(
       .sort((a, b) => a.midMs - b.midMs);
   }
 
-  // Boundary time list B: [0, ...valleyMidMs, durationMs]
+  const initialAnchorMs =
+    speechBounds?.speechStartMs &&
+    Number.isFinite(speechBounds.speechStartMs) &&
+    speechBounds.speechStartMs > 80 &&
+    speechBounds.speechStartMs < 1200
+      ? Math.round(speechBounds.speechStartMs)
+      : 0;
+
+  // Boundary time list B: [initialAnchorMs, ...valleyMidMs, effectiveEndMs]
   const B: Array<{ms: number; ratio: number}> = [
-    {ms: 0, ratio: 0.25},
+    {ms: initialAnchorMs, ratio: 0.25},
     ...candidates.map((c) => ({ms: c.midMs, ratio: c.ratio})),
-    {ms: durationMs, ratio: 0.1},
+    {ms: effectiveEndMs, ratio: 0.1},
   ];
   const M = B.length;
 
@@ -343,15 +386,26 @@ export function alignVersesToAcousticValleys(
     return [];
   }
 
-  const weights = estimateVerseAcousticWeights(ordered);
-  const totalWeight = weights.reduce((acc, w) => acc + w, 0) || 1;
-  const expectedFracs = weights.map((w) => w / totalWeight);
+  const weightsWithoutIntro = estimateVerseAcousticWeights(ordered, surahId, false);
+  const totalWithoutIntro = weightsWithoutIntro.reduce((acc, w) => acc + w, 0) || 1;
+  const fracsWithoutIntro = weightsWithoutIntro.map((w) => w / totalWithoutIntro);
 
-  // Possible start boundaries: 0, plus any early pause (1500ms..11500ms) representing Isti'adha / Basmala
+  const weightsWithIntroSkipped = estimateVerseAcousticWeights(ordered, surahId, true);
+  const totalWithIntroSkipped = weightsWithIntroSkipped.reduce((acc, w) => acc + w, 0) || 1;
+  const fracsWithIntroSkipped = weightsWithIntroSkipped.map((w) => w / totalWithIntroSkipped);
+
+  // Possible start boundaries: 0, plus early deep pause representing Isti'adha (Surah 1)
+  // or Isti'adha/Basmala (Surah 2..114 except 9)
   const startIndices: number[] = [0];
-  if (surahId !== 9) {
+  if (surahId === 1) {
     for (let idx = 1; idx < M - V; idx++) {
-      if (B[idx].ms >= 1500 && B[idx].ms <= 11500 && B[idx].ratio <= 0.35) {
+      if (B[idx].ms >= 1500 && B[idx].ms <= 7000 && B[idx].ratio <= 0.25) {
+        startIndices.push(idx);
+      }
+    }
+  } else if (surahId !== 9) {
+    for (let idx = 1; idx < M - V; idx++) {
+      if (B[idx].ms >= 1500 && B[idx].ms <= 11500 && B[idx].ratio <= 0.3) {
         startIndices.push(idx);
       }
     }
@@ -361,8 +415,9 @@ export function alignVersesToAcousticValleys(
   let bestBoundaries: number[] | null = null;
 
   for (const startIdx of startIndices) {
-    const activeDur = durationMs - B[startIdx].ms;
+    const activeDur = effectiveEndMs - B[startIdx].ms;
     if (activeDur < V * 600) continue;
+    const expectedFracs = startIdx > 0 ? fracsWithIntroSkipped : fracsWithoutIntro;
 
     const dp = Array.from({length: V + 1}, () =>
       new Float64Array(M).fill(Number.POSITIVE_INFINITY)
@@ -370,7 +425,7 @@ export function alignVersesToAcousticValleys(
     const parent = Array.from({length: V + 1}, () => new Int32Array(M).fill(-1));
 
     // Prefer skipping clean deep opening pause (Isti'adha / Basmala) when available
-    const introBonus = startIdx > 0 ? -0.6 * (1 - Math.min(1, B[startIdx].ratio)) : 0;
+    const introBonus = startIdx > 0 ? -0.9 * (1 - Math.min(1, B[startIdx].ratio)) : 0;
     dp[0][startIdx] = introBonus;
 
     for (let v = 1; v <= V; v++) {
@@ -380,7 +435,12 @@ export function alignVersesToAcousticValleys(
       const minEnd = v === V ? M - 1 : minPrev + 1;
 
       for (let j = minEnd; j <= maxEnd; j++) {
-        const valleyReward = v === V ? 0 : -0.85 * (1 - Math.min(1, B[j].ratio));
+        const depth = Math.max(0, 1 - Math.min(1, B[j].ratio));
+        const deepPauseBoost =
+          B[j].ratio <= 0.2
+            ? 0.75 * Math.pow(Math.max(0, 1 - B[j].ratio / 0.2), 0.65)
+            : 0;
+        const valleyReward = v === V ? 0 : -(1.35 * depth + deepPauseBoost);
 
         let localBest = Number.POSITIVE_INFINITY;
         let localPrev = -1;
@@ -422,7 +482,7 @@ export function alignVersesToAcousticValleys(
 
   const segments: AyahTimingSegment[] = [];
   for (let v = 0; v < V; v++) {
-    const startMs = v === 0 ? 0 : Math.round(B[bestBoundaries[v]].ms);
+    const startMs = Math.round(B[bestBoundaries[v]].ms);
     const endMs = Math.round(B[bestBoundaries[v + 1]].ms);
     segments.push({
       ayah: ordered[v].ayah,
@@ -486,6 +546,43 @@ export function findSegmentAtTimeMs(
   const ayah = findAyahAtTimeMs(timings, currentTimeMs, syncOffsetSec);
   if (ayah === null) return null;
   return timings.find((t) => t.ayah === ayah) ?? null;
+}
+
+/**
+ * Live-playback full-Surah Ayah matcher that prevents highlighting from jumping early
+ * before speaker output latency or while the reciter finishes a closing Madd elongation.
+ */
+export function findAyahAtTimeWithTransitionGuard(params: {
+  timings: AyahTimingSegment[];
+  currentTimeMs: number;
+  syncOffsetSec?: number;
+  previousAyah?: number | null;
+  outputLatencyMs?: number;
+  boundaryHoldMs?: number;
+}): number | null {
+  const {
+    timings,
+    currentTimeMs,
+    syncOffsetSec = 0,
+    previousAyah = null,
+    outputLatencyMs = 110,
+    boundaryHoldMs = 180,
+  } = params;
+  if (timings.length === 0 || !Number.isFinite(currentTimeMs)) return null;
+
+  const adjustedMs =
+    currentTimeMs <= 40 ? currentTimeMs : Math.max(0, currentTimeMs - Math.max(0, outputLatencyMs));
+  const candidate = findAyahAtTimeMs(timings, adjustedMs, syncOffsetSec);
+  if (candidate === null) return null;
+
+  if (previousAyah !== null && candidate === previousAyah + 1) {
+    const prevSeg = timings.find((t) => t.ayah === previousAyah);
+    const effectiveMs = Math.max(0, adjustedMs + syncOffsetSec * 1000);
+    if (prevSeg && effectiveMs < prevSeg.endMs + Math.max(0, boundaryHoldMs)) {
+      return previousAyah;
+    }
+  }
+  return candidate;
 }
 
 export function getFallbackAyahReciterId(riwayat: 'hafs' | 'warsh'): string {
