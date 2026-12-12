@@ -83,24 +83,24 @@ class AppErrorBoundary extends React.Component<
             justifyContent: 'center',
             padding: '24px',
             textAlign: 'center',
-            backgroundColor: '#F4F7F5',
-            color: '#142019',
+            backgroundColor: '#080C0A',
+            color: '#F3F6F4',
             fontFamily: 'system-ui, sans-serif',
           }}
         >
-          <h1 style={{fontSize: '20px', fontWeight: 700, marginBottom: '8px'}}>
+          <h1 style={{fontSize: '20px', fontWeight: 700, marginBottom: '8px', color: '#E8C66B'}}>
             Mihrab Noor · مِحْرَاب النُّور
           </h1>
-          <p style={{fontSize: '13px', color: '#5A6B62', marginBottom: '16px', maxWidth: '320px'}}>
+          <p style={{fontSize: '13px', color: '#94ADA2', marginBottom: '16px', maxWidth: '320px'}}>
             {this.state.errorMessage}
           </p>
           <button
             type="button"
             onClick={() => window.location.reload()}
             style={{
-              backgroundColor: '#27784C',
-              color: '#FFFFFF',
-              border: 'none',
+              backgroundColor: '#0D563D',
+              color: '#F3F6F4',
+              border: '1px solid rgba(232, 198, 107, 0.35)',
               borderRadius: '12px',
               padding: '10px 20px',
               fontSize: '13px',

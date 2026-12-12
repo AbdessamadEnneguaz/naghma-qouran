@@ -1,26 +1,30 @@
 import React, {useState} from 'react';
-import {
-  ArrowRight,
-  BellRing,
-  BookOpen,
-  Compass,
-  Download,
-  Globe,
-  Headphones,
-  Moon,
-  MoonStar,
-  Pause,
-  Play,
-  ShieldCheck,
-  Smartphone,
-  Sparkles,
-  Sun,
-} from 'lucide-react';
 import type {AppLang, Translations} from '../i18n/translations';
 import type {Riwayat} from '../types/quran';
 import {INTRO_SAMPLE_VERSES} from '../utils/introFlowLogic';
 import {triggerHaptic} from '../utils/haptics';
-import {NaghmaAppIconImg} from './OrnamentalSvg';
+import {
+  IslamicGeometricWatermarkSvg,
+  MushafCornerOrnament,
+  NaghmaAppIconImg,
+} from './OrnamentalSvg';
+import {
+  MihrabArrowRightIcon,
+  MihrabBellIcon,
+  MihrabBookIcon,
+  MihrabCompassIcon,
+  MihrabCrescentIcon,
+  MihrabDownloadIcon,
+  MihrabGlobeIcon,
+  MihrabHeadphonesIcon,
+  MihrabMoonIcon,
+  MihrabPauseIcon,
+  MihrabPlayIcon,
+  MihrabShieldIcon,
+  MihrabSmartphoneIcon,
+  MihrabSparklesIcon,
+  MihrabSunIcon,
+} from './MihrabIcons';
 
 interface IntroLandingPageProps {
   lang: AppLang;
@@ -65,82 +69,82 @@ const INTRO_COPY: Record<
   }
 > = {
   en: {
-    badge: 'Quran · Prayer · Adhkar · Android & Web',
-    heroTitle: 'Your quiet sanctuary for reading, listening, and memorizing the Holy Quran',
+    badge: 'Quran · Voice Follow · Prayer · Android & Web',
+    heroTitle: 'Your tranquil sanctuary for reading, reciting, and memorizing the Holy Quran',
     heroSubtitle:
-      'Mihrab Noor brings the authentic Madani & Warsh Mushaf, 32 renowned reciters, live Prayer Times, Qibla compass, and daily Adhkar into one fast, distraction-free experience — free forever, offline-ready, with zero ads.',
+      'Mihrab Noor pairs illuminated emerald & gold Hafs & Warsh Mushaf pages with real-time voice tracking, 32 synchronized reciters, live Prayer Times, and Qibla — free forever, offline-ready, with zero ads.',
     whatIsLabel: 'What is Mihrab Noor?',
     whatIsDesc:
-      'A dedicated Islamic & Quran companion designed to look as calm as real Mushaf paper while giving you modern 2026 spatial speed, offline storage, and haptic precision.',
+      'A refined Quran companion crafted with deep emerald glassmorphism and glowing gold Arabic calligraphy alongside instant voice follow.',
     whyUseLabel: 'Why use it every day?',
     whyUseDesc:
-      'Keep your daily Khatma streak alive, memorize faster with Hifz word-masking & ayah loops, and receive timely Prayer, Adhkar, and Friday Al-Kahf notifications straight on your phone.',
+      'Follow your recitation live with the mic visualizer, track your Khatma streak, memorize with Hifz & Talqeen, and get native Android Prayer & Friday Al-Kahf alerts.',
     enterAppBtn: 'Enter Application',
     downloadApkBtn: 'Get Android APK',
     trySectionBadge: 'Live Interactive Try-Out',
     trySectionTitle: 'Try reading & listening right here before entering',
     trySectionDesc:
-      'Switch between Hafs and Warsh scripts or play a live verse recitation before launching the full app.',
+      'Switch between Hafs and Warsh scripts or play a live verse inside the framed Mushaf preview.',
     listenSample: 'Listen Live',
     pauseSample: 'Playing...',
     openInMushaf: 'Open in Mushaf',
-    insideTitle: 'Everything waiting inside Mihrab Noor',
-    insideSubtitle: 'Built cleanly for both everyday mobile phones and desktop browsers.',
-    prefsTitle: 'Set your quick preferences before entering:',
+    insideTitle: 'Explore what awaits inside Mihrab Noor',
+    insideSubtitle: 'Click any module below to inspect how the app works for mobile and desktop.',
+    prefsTitle: 'Quick language & script setup:',
     ctaFooterTitle: 'Ready to begin your recitation?',
-    ctaFooterDesc: 'Open the full web application now or install the standalone Android APK.',
+    ctaFooterDesc: 'Open the interactive web application now or install the native Android APK.',
   },
   ar: {
-    badge: 'القرآن الكريم · الصلاة · الأذكار · الويب وأندرويد',
-    heroTitle: 'مِحرابك الهادئ لقراءة القرآن الكريم والاستماع والحفظ بخشوع',
+    badge: 'القرآن الكريم · متابعة التلاوة بالصوت · الصلاة · أندرويد وويب',
+    heroTitle: 'مِحرابك الهادئ لقراءة القرآن الكريم وتلاوته وحفظه بخشوع',
     heroSubtitle:
-      'يجمع «مِحْرَاب النُّور» بين المصحف المدني ومصحف ورش، و٣٢ قارئاً بتزامن صوتي دقيق، ومواقيت الصلاة، والقبلة، والأذكار اليومية في تطبيق واحد سريع، بدون إعلانات ويعمل حتى بدون إنترنت.',
+      'يجمع «مِحْرَاب النُّور» بين صفحات المصحف المؤطرة بروايتي حفص وورش والخط الذهبي المضيء، وتتبع التلاوة بالصوت الحي، و٣٢ قارئاً متزامناً، ومواقيت الصلاة، والقبلة — مجاني ويعمل دون نت.',
     whatIsLabel: 'ما هو مِحْرَاب النُّور؟',
     whatIsDesc:
-      'مصحف رقمي وتطبيق إسلامي متكامل صُمِّم ليمنحك صفاء الورق الحقيقي مع سرعة فائقة، وحفظ محلي للسور، وتفاعل سلس بلمسة الإصبع.',
+      'مصحف رقمي وتطبيق إسلامي صُمِّم بخلفية زمردية عميقة وخط عربي ذهبي متوهج مع سرعة تصفح فائقة وتزامن صوتي حي.',
     whyUseLabel: 'لماذا ستعتمده يومياً؟',
     whyUseDesc:
-      'لمتابعة وردك اليومي والختمة، والحفظ الذكي بتكرار الآيات وإخفاء الكلمات، مع تنبيهات ذكية قبل الصلاة ولأذكار الصباح والمساء وسورة الكهف يوم الجمعة.',
+      'لتلاوتك المباشرة مع الميكروفون، ومتابعة وردك والختمة، والحفظ بالتلقين، مع تنبيهات أندرويد للصلاة وسورة الكهف يوم الجمعة.',
     enterAppBtn: 'دخول التطبيق الآن',
     downloadApkBtn: 'تحميل تطبيق أندرويد APK',
     trySectionBadge: 'تجربة حية ومباشرة',
-    trySectionTitle: 'جرّب القراءة والاستماع مباشرة قبل الدخول',
+    trySectionTitle: 'جرّب القراءة المؤطرة والاستماع مباشرة قبل الدخول',
     trySectionDesc:
-      'بدّل بين رواية حفص وورش أو استمع للتلاوة الحية لأي آية ثم انتقل مباشرة إلى التطبيق الكامل.',
+      'بدّل بين رواية حفص وورش أو استمع للتلاوة الحية لأي آية ثم انتقل مباشرة إلى المصحف الكامل.',
     listenSample: 'استمع للتلاوة',
     pauseSample: 'جاري التشغيل...',
     openInMushaf: 'فتح في المصحف',
-    insideTitle: 'ماذا يوجد داخل مِحْرَاب النُّور؟',
-    insideSubtitle: 'كل ما تحتاجه في عبادتك اليومية في مكان واحد أنيق ومجاني بالكامل.',
-    prefsTitle: 'اختر لغتك والرواية المفضلة قبل الدخول:',
+    insideTitle: 'اكتشف كل ما ينتظرك داخل التطبيق',
+    insideSubtitle: 'اضغط على أي ميزة لاستعراض تفاصيلها على الهاتف والحاسوب.',
+    prefsTitle: 'اختر لغتك المفضلة قبل الدخول:',
     ctaFooterTitle: 'هل أنت مستعد لبدء وردك اليومي؟',
-    ctaFooterDesc: 'افتح تطبيق الويب الكامل الآن أو ثبّت ملف APK مباشرة على هاتفك الأندرويد.',
+    ctaFooterDesc: 'افتح التطبيق التفاعلي الآن أو ثبّت ملف APK الأصلي على هاتفك.',
   },
   fr: {
-    badge: 'Coran · Prières · Adhkar · Web & Android',
-    heroTitle: 'Votre sanctuaire épuré pour lire, écouter et mémoriser le Saint Coran',
+    badge: 'Coran · Suivi Vocal · Prières · Web & Android',
+    heroTitle: 'Votre sanctuaire serein pour lire, réciter et mémoriser le Saint Coran',
     heroSubtitle:
-      'Mihrab Noor réunit le Mushaf Médinois (Hafs & Warsh), 32 récitateurs synchronisés, les horaires de prière, la Qibla et les Adhkar dans une expérience fluide, sans publicité et utilisable hors ligne.',
+      'Mihrab Noor unit un Mushaf encadré Hafs & Warsh en calligraphie dorée lumineuse, le suivi vocal par microphone, 32 récitateurs synchronisés, la Qibla et les Adhkar — gratuit et hors ligne.',
     whatIsLabel: 'Qu’est-ce que Mihrab Noor ?',
     whatIsDesc:
-      'Une application coranique moderne pensée pour retrouver la sérénité du papier tout en offrant audio haute précision, coffre hors ligne et gestes tactiles réactifs.',
-    whyUseLabel: 'À quoi sert-elle au quotidien ?',
+      'Un compagnon coranique émeraude et or alliant esthétique sacrée, suivi vocal en direct et stockage hors ligne complet.',
+    whyUseLabel: 'Pourquoi l’utiliser au quotidien ?',
     whyUseDesc:
-      'Suivre votre Khatma quotidienne, mémoriser avec boucles de versets et recevoir des rappels automatiques de prière, Adhkar et sourate Al-Kahf sur votre téléphone.',
+      'Suivez votre récitation au micro, progressez dans votre Khatma, mémorisez avec le mode Hifz & Talqeen et recevez les rappels natifs.',
     enterAppBtn: 'Entrer dans l’application',
     downloadApkBtn: 'Télécharger l’APK Android',
     trySectionBadge: 'Essai interactif en direct',
-    trySectionTitle: 'Essayez la lecture et l’audio ici avant d’entrer',
+    trySectionTitle: 'Testez la lecture encadrée et l’audio avant d’entrer',
     trySectionDesc:
-      'Comparez instantanément les lectures Hafs et Warsh ou écoutez un verset avant d’ouvrir l’application complète.',
+      'Comparez instantanément Hafs et Warsh ou écoutez un verset en direct avant d’ouvrir le Mushaf complet.',
     listenSample: 'Écouter',
     pauseSample: 'En lecture...',
     openInMushaf: 'Ouvrir le Mushaf',
-    insideTitle: 'Ce que vous trouverez dans Mihrab Noor',
-    insideSubtitle: 'Pensé pour la clarté absolue sur mobile comme sur ordinateur.',
-    prefsTitle: 'Choisissez vos préférences rapides avant de commencer :',
+    insideTitle: 'Tout ce qui vous attend dans Mihrab Noor',
+    insideSubtitle: 'Touchez chaque module pour découvrir son fonctionnement.',
+    prefsTitle: 'Choisissez vos préférences rapides :',
     ctaFooterTitle: 'Prêt à commencer votre lecture ?',
-    ctaFooterDesc: 'Accédez à l’application web complète ou téléchargez l’APK Android autonome.',
+    ctaFooterDesc: 'Ouvrez l’application web complète ou installez l’APK Android natif.',
   },
 };
 
@@ -161,6 +165,7 @@ export const IntroLandingPage: React.FC<IntroLandingPageProps> = ({
   onOpenDownloadApk,
 }) => {
   const [sampleIdx, setSampleIdx] = useState(0);
+  const [activeFeatureIdx, setActiveFeatureIdx] = useState(0);
   const copy = INTRO_COPY[lang];
   const sample = INTRO_SAMPLE_VERSES[sampleIdx] || INTRO_SAMPLE_VERSES[0];
   const isPlayingCurrentSample =
@@ -169,39 +174,41 @@ export const IntroLandingPage: React.FC<IntroLandingPageProps> = ({
   const featuresGrid = [
     {
       id: 'mushaf',
-      Icon: BookOpen,
+      Icon: MihrabBookIcon,
       title:
         lang === 'ar'
-          ? 'مصحف حفص وورش (٦٠٤ صفحات)'
+          ? 'مصحف مؤطر بحفص وورش (٦٠٤ ص)'
           : lang === 'fr'
-            ? 'Mushaf Hafs & Warsh (604 pages)'
-            : 'Hafs & Warsh Mushaf (604 Pages)',
+            ? 'Mushaf encadré Hafs & Warsh'
+            : 'Framed Hafs & Warsh Mushaf',
       desc:
         lang === 'ar'
-          ? 'تصفح بالسحب يميناً ويساراً، حفظ تلقائي للصفحة، ووضع تركيز خالٍ من التشتيت.'
+          ? 'تصفح مع حركة تقليب الصفحات، خط ذهبي مضيء مريح للعين، ووضع تركيز خالٍ من التشتيت.'
           : lang === 'fr'
-            ? 'Feuilletage tactile par glissement, reprise automatique et mode sans distraction.'
-            : 'Finger-swipe page turns, auto-resume bookmarking, and distraction-free focus mode.',
+            ? 'Feuilletage animé par glissement, calligraphie dorée lumineuse et mode concentration.'
+            : 'Animated page turns, glowing gold Arabic calligraphy inside an emerald cadre, and focus mode.',
+      stat: lang === 'ar' ? '٦٠٤ صفحات · روايتان' : '604 Pages · 2 Scripts',
     },
     {
       id: 'audio',
-      Icon: Headphones,
+      Icon: MihrabHeadphonesIcon,
       title:
         lang === 'ar'
-          ? '٣٢ قارئاً وتزامن آية بآية'
+          ? '٣٢ قارئاً ومتابعة التلاوة بالميكروفون'
           : lang === 'fr'
-            ? '32 Récitateurs & Sync Précise'
-            : '32 Reciters & Pinpoint Sync',
+            ? '32 Récitateurs & Suivi Vocal'
+            : '32 Reciters & Mic Voice Follow',
       desc:
         lang === 'ar'
-          ? 'مؤشر صوتي تفاعلي بـ ٤٢ موجة مع تكرار الآيات ووضع التلقين للحفظ.'
+          ? 'شريط سفلي زجاجي بمؤشر صوتي وزر ميكروفون للتلاوة الحية يُفتح بالسحب لإظهار كل الإعدادات.'
           : lang === 'fr'
-            ? 'Lecteur onde interactive, boucle Hifz, mode Talqeen et minuterie de veille.'
-            : 'Interactive 42-bar waveform scrubber, Hifz repeat loops, and Talqeen pause tutor.',
+            ? 'Barre audio avec ondes sonores et micro en direct à glisser pour réglages, Hifz et Talqeen.'
+            : 'Glassmorphism bottom soundwave & microphone dock with swipe-to-settings and Talqeen tutor.',
+      stat: lang === 'ar' ? '٣٢ قارئاً · ميكروفون حي' : '32 Reciters · Live Mic',
     },
     {
       id: 'tafsir',
-      Icon: Sparkles,
+      Icon: MihrabSparklesIcon,
       title:
         lang === 'ar'
           ? 'التفسير الميسر وبطاقات الآيات'
@@ -210,30 +217,32 @@ export const IntroLandingPage: React.FC<IntroLandingPageProps> = ({
             : 'Tafsir & Shareable Cards',
       desc:
         lang === 'ar'
-          ? 'اضغط على أي آية لعرض التفسير والترجمة وتوليد صورة عالية الجودة للمشاركة.'
+          ? 'اضغط على أي آية لعرض التفسير الميسر والترجمة وحفظها في خزنتك الشخصية.'
           : lang === 'fr'
-            ? 'Touchez un verset pour le Tafsir, la traduction et l’export d’image HD.'
-            : 'Tap any verse for Tafsir Al-Muyassar, translations, and crisp HD image cards.',
+            ? 'Touchez un verset pour le Tafsir Al-Muyassar, la traduction et l’export d’image HD.'
+            : 'Tap any verse for Tafsir Al-Muyassar, translations, and crisp emerald & gold verse cards.',
+      stat: lang === 'ar' ? 'تفسير فوري لأي آية' : 'Instant Verse Notes',
     },
     {
       id: 'prayer',
-      Icon: Compass,
+      Icon: MihrabCompassIcon,
       title:
         lang === 'ar'
-          ? 'مواقيت الصلاة والقبلة الدقيقة'
+          ? 'مواقيت الصلاة وبوصلة القبلة'
           : lang === 'fr'
             ? 'Prières & Boussole Qibla'
             : 'Prayer Times & Qibla Compass',
       desc:
         lang === 'ar'
-          ? 'عد تنازلي فوري للصلاة القادمة مع بوصلة قبلة متجاوبة مع حركة الهاتف.'
+          ? 'عد تنازلي فوري للصلاة القادمة مع بوصلة قبلة معايرة للهواتف وحساسات الاتجاه.'
           : lang === 'fr'
-            ? 'Compte à rebours en direct jusqu’à la prochaine prière et boussole Qibla.'
-            : 'Live countdown to next Adhan paired with an interactive responsive Qibla compass.',
+            ? 'Compte à rebours en direct jusqu’à la prière et boussole Qibla calibrée.'
+            : 'Live countdown to next Adhan paired with calibrated 3D Qibla compass direction.',
+      stat: lang === 'ar' ? 'دقة فلكية محلية' : 'Live Adhan Radar',
     },
     {
       id: 'adhkar',
-      Icon: MoonStar,
+      Icon: MihrabCrescentIcon,
       title:
         lang === 'ar'
           ? 'أذكار الصباح والمساء والمسبحة'
@@ -246,10 +255,11 @@ export const IntroLandingPage: React.FC<IntroLandingPageProps> = ({
           : lang === 'fr'
             ? 'Compteur quotidien avec retour haptique et sauvegarde automatique.'
             : 'Daily morning, evening & post-prayer Adhkar counter with soft haptic feedback.',
+      stat: lang === 'ar' ? 'ورد يومي محفوظ' : 'Daily Streak Tracking',
     },
     {
       id: 'alerts',
-      Icon: BellRing,
+      Icon: MihrabBellIcon,
       title:
         lang === 'ar'
           ? 'إشعارات ذكية ونسخة APK'
@@ -258,37 +268,40 @@ export const IntroLandingPage: React.FC<IntroLandingPageProps> = ({
             : 'Push Alerts & Android APK',
       desc:
         lang === 'ar'
-          ? 'تنبيهات قبل الأذان والورد اليومي وسورة الكهف مع ملف APK مستقل للعمل دون نت.'
+          ? 'تشغيل مستمر بالخلفية وإشعارات نظامية على أندرويد للصلاة وسورة الكهف يوم الجمعة.'
           : lang === 'fr'
-            ? 'Rappels Adhan, Khatma et Al-Kahf sur votre appareil + APK hors ligne.'
-            : 'Timely Prayer, Wird, and Friday Al-Kahf device alerts plus standalone Android APK.',
+            ? 'Audio en arrière-plan, notifications système Android et APK hors ligne.'
+            : 'Background foreground audio playback & native Android notifications for Wird and Al-Kahf.',
+      stat: lang === 'ar' ? 'أندرويد ويب · بدون نت' : 'Native Background Audio',
     },
   ];
+
+  const activeFeature = featuresGrid[activeFeatureIdx] || featuresGrid[0];
 
   return (
     <div
       data-testid="intro-landing-page"
-      className="min-h-screen bg-[#F4F7F5] dark:bg-[#0A110E] text-[#142019] dark:text-[#F1F5F3]"
+      className="min-h-screen bg-[#F3F7F4] dark:bg-[#080C0A] text-[#0D1914] dark:text-[#F3F6F4]"
     >
-      {/* Translucent Top Welcome Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#E2EAE5]/80 dark:border-[#1E2E26]/80 bg-white/80 dark:bg-[#111C17]/80 backdrop-blur-xl">
+      {/* Clean 3-Zone Editorial Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-[#CFE0D6]/85 dark:border-[#E8C66B]/14 bg-white/88 dark:bg-[#080C0A]/88 backdrop-blur-xl">
         <div className="mx-auto max-w-6xl h-14 px-3 sm:px-6 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             <span className="h-9 w-9 rounded-xl emerald-3d-hero led-backdrop flex items-center justify-center shrink-0">
-              <NaghmaAppIconImg alt="Mihrab Noor" className="h-6 w-6 rounded-lg" />
+              <NaghmaAppIconImg alt="Mihrab Noor" className="h-7 w-7 rounded-lg" />
             </span>
             <div className="min-w-0">
-              <span className="text-xs sm:text-base font-bold tracking-tight truncate block leading-tight">
+              <span className="font-display text-base sm:text-lg font-bold tracking-tight truncate block leading-tight">
                 {t.appName}
               </span>
-              <span className="text-[10px] font-semibold text-[#27784C] dark:text-[#52B77F] tracking-wide uppercase block leading-none">
-                v3.2
+              <span className="text-[10px] font-semibold text-[#0B5D3E] dark:text-[#E8C66B] tracking-[0.18em] uppercase block leading-none">
+                مِحْرَاب النُّور
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <div className="inline-flex items-center rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] p-0.5">
+            <div className="inline-flex items-center rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-[#E7EFEA] dark:bg-[#0E1713] p-0.5">
               {(['ar', 'en', 'fr'] as const).map((code) => (
                 <button
                   key={code}
@@ -297,10 +310,10 @@ export const IntroLandingPage: React.FC<IntroLandingPageProps> = ({
                     triggerHaptic('light');
                     onChangeLang(code);
                   }}
-                  className={`px-1.5 sm:px-2 py-1 rounded-lg text-[11px] font-bold uppercase transition-colors ${
+                  className={`px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase transition-colors ${
                     lang === code
-                      ? 'bg-white dark:bg-[#111C17] text-[#27784C] dark:text-[#52B77F] shadow-sm'
-                      : 'text-[#5A6B62] dark:text-[#92A59B]'
+                      ? 'btn-3d-emerald text-[#F3F6F4] shadow-sm'
+                      : 'text-[#4A6257] dark:text-[#94ADA2]'
                   }`}
                 >
                   {code === 'ar' ? 'ع' : code}
@@ -315,12 +328,12 @@ export const IntroLandingPage: React.FC<IntroLandingPageProps> = ({
                 onToggleTheme();
               }}
               aria-label={theme === 'dark' ? t.themeToLight : t.themeToDark}
-              className="h-9 w-9 rounded-xl led-icon-tile flex items-center justify-center text-[#27784C] dark:text-[#52B77F] tactile-press"
+              className="h-9 w-9 rounded-xl led-icon-tile flex items-center justify-center text-[#0B5D3E] dark:text-[#E8C66B] tactile-press"
             >
               {theme === 'dark' ? (
-                <Sun className="h-4 w-4" strokeWidth={1.75} />
+                <MihrabSunIcon className="h-4 w-4" strokeWidth={1.75} />
               ) : (
-                <Moon className="h-4 w-4" strokeWidth={1.75} />
+                <MihrabMoonIcon className="h-4 w-4" strokeWidth={1.75} />
               )}
             </button>
 
@@ -331,44 +344,59 @@ export const IntroLandingPage: React.FC<IntroLandingPageProps> = ({
                 triggerHaptic('medium');
                 onEnterApp();
               }}
-              className="btn-3d-emerald tactile-press rounded-xl px-2.5 sm:px-3.5 py-2 text-xs font-bold text-white inline-flex items-center gap-1 whitespace-nowrap"
+              className="btn-3d-emerald tactile-press rounded-xl px-3 sm:px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <span className="sm:hidden">
                 {lang === 'ar' ? 'دخول' : lang === 'fr' ? 'Ouvrir' : 'Open'}
               </span>
               <span className="hidden sm:inline">{copy.enterAppBtn}</span>
-              <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" strokeWidth={2} />
+              <MihrabArrowRightIcon className="h-3.5 w-3.5 rtl:rotate-180" strokeWidth={2} />
             </button>
           </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-4 sm:px-6 pt-6 sm:pt-10 pb-16 space-y-10 sm:space-y-12">
-        {/* Hero Presentation Section: What it is & Why it exists */}
-        <section className="rounded-3xl emerald-3d-hero led-backdrop p-6 sm:p-10 text-white relative overflow-hidden">
-          <div className="pointer-events-none absolute inset-0 gloss-sheen opacity-80" />
-          <div className="relative z-10 max-w-3xl space-y-5">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/25 px-3.5 py-1 text-xs font-semibold tracking-wide">
-              <span>{copy.badge}</span>
-            </div>
+        {/* Hero Presentation Section: Deep Emerald & Matte Obsidian Glass with Islamic Geometric Pattern */}
+        <section className="rounded-3xl emerald-3d-hero led-backdrop p-6 sm:p-10 text-[#F3F6F4] relative overflow-hidden">
+          <div className="pointer-events-none absolute inset-0 gloss-sheen opacity-90" />
+          <IslamicGeometricWatermarkSvg
+            patternId="introHeroGeo"
+            className="pointer-events-none absolute inset-0 w-full h-full text-[#E8C66B]/[0.065]"
+          />
+          <div className="pointer-events-none absolute inset-3 rounded-2xl border border-[#E8C66B]/18">
+            <MushafCornerOrnament
+              position="top-right"
+              className="hidden sm:block absolute -top-1 -right-1 w-14 h-14 text-[#E8C66B]/30"
+            />
+            <MushafCornerOrnament
+              position="bottom-right"
+              className="hidden sm:block absolute -bottom-1 -right-1 w-14 h-14 text-[#E8C66B]/30"
+            />
+          </div>
 
-            <h1 className="text-2xl sm:text-4xl font-bold leading-tight tracking-tight text-balance">
+          <div className="relative z-10 max-w-3xl space-y-5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E8C66B]">
+              {copy.badge}
+            </p>
+
+            <h1 className="font-display text-3xl sm:text-5xl font-bold leading-[1.12] tracking-tight text-balance">
               {copy.heroTitle}
             </h1>
 
-            <p className="text-sm sm:text-base text-white/90 leading-relaxed max-w-2xl">
+            <p className="text-sm sm:text-base text-[#F3F6F4]/86 leading-relaxed max-w-2xl">
               {copy.heroSubtitle}
             </p>
 
             {/* Quick What & Why Summary Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <div className="rounded-2xl bg-white/10 border border-white/20 p-4 backdrop-blur-md space-y-1.5">
-                <div className="text-xs sm:text-sm font-bold text-[#A7F3D0]">{copy.whatIsLabel}</div>
-                <p className="text-xs sm:text-sm leading-relaxed text-white/92">{copy.whatIsDesc}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+              <div className="rounded-2xl bg-[#070E0B]/60 border border-[#E8C66B]/22 p-4 backdrop-blur-md space-y-1.5">
+                <div className="text-xs sm:text-sm font-bold text-[#E8C66B]">{copy.whatIsLabel}</div>
+                <p className="text-xs sm:text-sm leading-relaxed text-[#F3F6F4]/88">{copy.whatIsDesc}</p>
               </div>
-              <div className="rounded-2xl bg-white/10 border border-white/20 p-4 backdrop-blur-md space-y-1.5">
-                <div className="text-xs sm:text-sm font-bold text-[#A7F3D0]">{copy.whyUseLabel}</div>
-                <p className="text-xs sm:text-sm leading-relaxed text-white/92">{copy.whyUseDesc}</p>
+              <div className="rounded-2xl bg-[#070E0B]/60 border border-[#E8C66B]/22 p-4 backdrop-blur-md space-y-1.5">
+                <div className="text-xs sm:text-sm font-bold text-[#E8C66B]">{copy.whyUseLabel}</div>
+                <p className="text-xs sm:text-sm leading-relaxed text-[#F3F6F4]/88">{copy.whyUseDesc}</p>
               </div>
             </div>
 
@@ -381,10 +409,10 @@ export const IntroLandingPage: React.FC<IntroLandingPageProps> = ({
                   triggerHaptic('success');
                   onEnterApp();
                 }}
-                className="tactile-press rounded-2xl bg-white text-[#145331] hover:bg-[#ECFDF5] px-6 py-3.5 text-sm font-bold shadow-xl inline-flex items-center gap-2"
+                className="btn-3d-gold tactile-press rounded-2xl px-6 py-3.5 text-sm font-bold shadow-xl inline-flex items-center gap-2"
               >
                 <span>{copy.enterAppBtn}</span>
-                <ArrowRight className="h-4 w-4 rtl:rotate-180" strokeWidth={2.2} />
+                <MihrabArrowRightIcon className="h-4 w-4 rtl:rotate-180" strokeWidth={2.2} />
               </button>
 
               <button
@@ -394,40 +422,40 @@ export const IntroLandingPage: React.FC<IntroLandingPageProps> = ({
                   triggerHaptic('medium');
                   onOpenDownloadApk();
                 }}
-                className="tactile-press rounded-2xl bg-black/25 hover:bg-black/35 border border-white/25 px-5 py-3.5 text-sm font-semibold text-white inline-flex items-center gap-2"
+                className="tactile-press rounded-2xl bg-[#070E0B]/65 hover:bg-[#070E0B]/88 border border-[#E8C66B]/30 px-5 py-3.5 text-sm font-semibold text-[#F3F6F4] inline-flex items-center gap-2"
               >
-                <Download className="h-4 w-4" strokeWidth={1.9} />
+                <MihrabDownloadIcon className="h-4 w-4 text-[#E8C66B]" strokeWidth={1.9} />
                 <span>{copy.downloadApkBtn}</span>
               </button>
             </div>
           </div>
         </section>
 
-        {/* Live Interactive Try-It Preview Box */}
+        {/* Live Interactive Try-It Framed Mushaf Sandbox */}
         <section
           aria-labelledby="intro-try-heading"
           data-testid="intro-live-sandbox"
           className="rounded-3xl surface-3d led-backdrop p-5 sm:p-7 space-y-5"
         >
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E2EAE5] dark:border-[#1E2E26] pb-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#CFE0D6] dark:border-[#E8C66B]/14 pb-4">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#27784C] dark:text-[#52B77F]">
-                <Sparkles className="h-3.5 w-3.5" strokeWidth={1.85} />
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0B5D3E] dark:text-[#E8C66B]">
+                <MihrabSparklesIcon className="h-3.5 w-3.5" strokeWidth={1.85} />
                 <span>{copy.trySectionBadge}</span>
               </div>
               <h2
                 id="intro-try-heading"
-                className="text-lg sm:text-xl font-bold text-[#142019] dark:text-[#F1F5F3]"
+                className="text-lg sm:text-xl font-bold text-[#0D1914] dark:text-[#F3F6F4]"
               >
                 {copy.trySectionTitle}
               </h2>
-              <p className="text-xs sm:text-sm text-[#5A6B62] dark:text-[#92A59B]">
+              <p className="text-xs sm:text-sm text-[#4A6257] dark:text-[#94ADA2]">
                 {copy.trySectionDesc}
               </p>
             </div>
 
-            {/* Live Riwayah Toggle inside Trial Card */}
-            <div className="inline-flex items-center rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] p-1 shrink-0 self-start">
+            {/* Live Riwayah Toggle */}
+            <div className="inline-flex items-center rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-[#E7EFEA] dark:bg-[#080C0A] p-1 shrink-0 self-start">
               {(['hafs', 'warsh'] as const).map((r) => (
                 <button
                   key={r}
@@ -439,8 +467,8 @@ export const IntroLandingPage: React.FC<IntroLandingPageProps> = ({
                   }}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                     riwayat === r
-                      ? 'btn-3d-emerald text-white'
-                      : 'text-[#5A6B62] dark:text-[#92A59B]'
+                      ? 'btn-3d-emerald text-[#F3F6F4]'
+                      : 'text-[#4A6257] dark:text-[#94ADA2]'
                   }`}
                 >
                   {r === 'hafs' ? t.hafsLabel : t.warshLabel}
@@ -449,7 +477,7 @@ export const IntroLandingPage: React.FC<IntroLandingPageProps> = ({
             </div>
           </div>
 
-          {/* Sample Surah Pills */}
+          {/* Interactive Sample Surah Tabs */}
           <div className="flex flex-wrap items-center gap-2">
             {INTRO_SAMPLE_VERSES.map((v, idx) => (
               <button
@@ -462,8 +490,8 @@ export const IntroLandingPage: React.FC<IntroLandingPageProps> = ({
                 }}
                 className={`tactile-press rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
                   sampleIdx === idx
-                    ? 'emerald-3d-hero text-white'
-                    : 'surface-3d text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3]'
+                    ? 'btn-3d-emerald'
+                    : 'surface-3d text-[#4A6257] dark:text-[#94ADA2] hover:text-[#0D1914] dark:hover:text-[#F3F6F4]'
                 }`}
               >
                 {lang === 'ar'
@@ -475,20 +503,44 @@ export const IntroLandingPage: React.FC<IntroLandingPageProps> = ({
             ))}
           </div>
 
-          {/* Live Ayah Display + Real Audio Preview & Jump into Mushaf */}
-          <div className="rounded-2xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] p-5 sm:p-6 space-y-4">
+          {/* Mini Framed Mushaf Preview Card with Real Cadre, Watermark & Glowing Gold Calligraphy */}
+          <div
+            key={`${sample.id}-${riwayat}`}
+            className="relative rounded-2xl mushaf-cadre-paper p-6 sm:p-8 space-y-4 overflow-hidden animate-page-turn-next"
+          >
+            <IslamicGeometricWatermarkSvg
+              patternId="introSampleGeo"
+              className="pointer-events-none absolute inset-0 w-full h-full text-[#0B5D3E]/[0.04] dark:text-[#E8C66B]/[0.055]"
+            />
+            <MushafCornerOrnament
+              position="top-left"
+              className="pointer-events-none absolute top-1 left-1 w-8 h-8 text-[#0B5D3E]/55 dark:text-[#E8C66B]/60"
+            />
+            <MushafCornerOrnament
+              position="top-right"
+              className="pointer-events-none absolute top-1 right-1 w-8 h-8 text-[#0B5D3E]/55 dark:text-[#E8C66B]/60"
+            />
+            <MushafCornerOrnament
+              position="bottom-left"
+              className="pointer-events-none absolute bottom-1 left-1 w-8 h-8 text-[#0B5D3E]/55 dark:text-[#E8C66B]/60"
+            />
+            <MushafCornerOrnament
+              position="bottom-right"
+              className="pointer-events-none absolute bottom-1 right-1 w-8 h-8 text-[#0B5D3E]/55 dark:text-[#E8C66B]/60"
+            />
+
             <p
               dir="rtl"
               data-testid="intro-sample-arabic"
-              className="font-quran-amiri text-2xl sm:text-3xl leading-[2.1] text-center text-[#142019] dark:text-[#F1F5F3]"
+              className="relative z-10 font-quran-amiri text-2xl sm:text-3xl leading-[2.15] text-center text-[#0D1914] dark:text-[#F2D584] quran-gold-glow"
             >
               {riwayat === 'warsh' ? sample.warshAr : sample.hafsAr}
             </p>
-            <p className="text-xs sm:text-sm text-center text-[#5A6B62] dark:text-[#92A59B] max-w-xl mx-auto">
+            <p className="relative z-10 text-xs sm:text-sm text-center text-[#4A6257] dark:text-[#94ADA2] max-w-xl mx-auto">
               {lang === 'fr' ? sample.fr : sample.en}
             </p>
 
-            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+            <div className="relative z-10 flex flex-wrap items-center justify-center gap-2.5 pt-2">
               <button
                 type="button"
                 data-testid="intro-play-sample-btn"
@@ -496,12 +548,12 @@ export const IntroLandingPage: React.FC<IntroLandingPageProps> = ({
                   triggerHaptic('medium');
                   onPlaySampleVerse(sample.surah, sample.ayah);
                 }}
-                className="btn-3d-emerald tactile-press rounded-xl px-5 py-2.5 text-xs sm:text-sm font-bold text-white inline-flex items-center gap-2"
+                className="btn-3d-emerald tactile-press rounded-xl px-5 py-2.5 text-xs sm:text-sm font-bold text-[#F3F6F4] inline-flex items-center gap-2"
               >
                 {isPlayingCurrentSample ? (
-                  <Pause className="h-4 w-4" />
+                  <MihrabPauseIcon className="h-4 w-4" />
                 ) : (
-                  <Play className="h-4 w-4 fill-current" />
+                  <MihrabPlayIcon className="h-4 w-4" />
                 )}
                 <span>{isPlayingCurrentSample ? copy.pauseSample : copy.listenSample}</span>
               </button>
@@ -513,47 +565,79 @@ export const IntroLandingPage: React.FC<IntroLandingPageProps> = ({
                   triggerHaptic('medium');
                   onOpenSampleInMushaf(sample.surah, sample.ayah);
                 }}
-                className="surface-3d surface-3d-interactive tactile-press rounded-xl px-5 py-2.5 text-xs sm:text-sm font-bold text-[#27784C] dark:text-[#52B77F] inline-flex items-center gap-2"
+                className="surface-3d surface-3d-interactive tactile-press rounded-xl px-5 py-2.5 text-xs sm:text-sm font-bold text-[#0B5D3E] dark:text-[#E8C66B] inline-flex items-center gap-2"
               >
-                <BookOpen className="h-4 w-4" strokeWidth={1.85} />
+                <MihrabBookIcon className="h-4 w-4" strokeWidth={1.85} />
                 <span>{copy.openInMushaf}</span>
               </button>
             </div>
           </div>
         </section>
 
-        {/* What's Inside: 6 LED Square Cards */}
+        {/* Interactive Feature Showcase Grid (Selectable Cards) */}
         <section aria-labelledby="intro-inside-heading" className="space-y-5">
-          <div className="space-y-1">
-            <h2
-              id="intro-inside-heading"
-              className="text-xl sm:text-2xl font-bold text-[#142019] dark:text-[#F1F5F3]"
-            >
-              {copy.insideTitle}
-            </h2>
-            <p className="text-xs sm:text-sm text-[#5A6B62] dark:text-[#92A59B]">
-              {copy.insideSubtitle}
-            </p>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div className="space-y-1">
+              <h2
+                id="intro-inside-heading"
+                className="text-xl sm:text-2xl font-bold text-[#0D1914] dark:text-[#F3F6F4]"
+              >
+                {copy.insideTitle}
+              </h2>
+              <p className="text-xs sm:text-sm text-[#4A6257] dark:text-[#94ADA2]">
+                {copy.insideSubtitle}
+              </p>
+            </div>
+            <span className="text-xs font-semibold text-[#0B5D3E] dark:text-[#E8C66B]">
+              {activeFeature.stat}
+            </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {featuresGrid.map((feat) => {
+            {featuresGrid.map((feat, idx) => {
               const Icon = feat.Icon;
+              const isSelected = activeFeatureIdx === idx;
               return (
-                <div
+                <button
                   key={feat.id}
-                  className="rounded-2xl surface-3d p-5 space-y-3 hover:border-[#27784C]/35 dark:hover:border-[#52B77F]/35 transition-all"
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('light');
+                    setActiveFeatureIdx(idx);
+                  }}
+                  className={`rounded-2xl p-5 text-start space-y-3 transition-all tactile-press ${
+                    isSelected
+                      ? 'emerald-3d-hero text-[#F3F6F4] shadow-lg'
+                      : 'surface-3d surface-3d-interactive text-[#0D1914] dark:text-[#F3F6F4]'
+                  }`}
                 >
-                  <span className="h-12 w-12 rounded-2xl led-icon-tile text-[#27784C] dark:text-[#52B77F] flex items-center justify-center">
-                    <Icon className="h-5 w-5" strokeWidth={1.85} />
-                  </span>
-                  <h3 className="text-sm sm:text-base font-bold text-[#142019] dark:text-[#F1F5F3]">
-                    {feat.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm leading-relaxed text-[#5A6B62] dark:text-[#92A59B]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`h-11 w-11 rounded-2xl flex items-center justify-center ${
+                        isSelected
+                          ? 'bg-[#F3F6F4]/16 text-[#E8C66B]'
+                          : 'led-icon-tile text-[#0B5D3E] dark:text-[#E8C66B]'
+                      }`}
+                    >
+                      <Icon className="h-5 w-5" strokeWidth={1.85} />
+                    </span>
+                    <span
+                      className={`text-[11px] font-semibold ${
+                        isSelected ? 'text-[#E8C66B]' : 'text-[#0B5D3E] dark:text-[#E8C66B]'
+                      }`}
+                    >
+                      {feat.stat}
+                    </span>
+                  </div>
+                  <h3 className="text-sm sm:text-base font-bold">{feat.title}</h3>
+                  <p
+                    className={`text-xs sm:text-sm leading-relaxed ${
+                      isSelected ? 'text-[#F3F6F4]/85' : 'text-[#4A6257] dark:text-[#94ADA2]'
+                    }`}
+                  >
                     {feat.desc}
                   </p>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -562,21 +646,21 @@ export const IntroLandingPage: React.FC<IntroLandingPageProps> = ({
         {/* Bottom Launch Bar with Quick Preferences */}
         <section className="rounded-3xl surface-3d led-backdrop p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#27784C] dark:text-[#52B77F]">
-              <ShieldCheck className="h-4 w-4" strokeWidth={1.85} />
+            <div className="flex items-center gap-2 text-xs font-bold text-[#0B5D3E] dark:text-[#E8C66B]">
+              <MihrabShieldIcon className="h-4 w-4" strokeWidth={1.85} />
               <span>100% Free · Offline-Ready · Zero Ads</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-[#142019] dark:text-[#F1F5F3]">
+            <h2 className="text-xl sm:text-2xl font-bold text-[#0D1914] dark:text-[#F3F6F4]">
               {copy.ctaFooterTitle}
             </h2>
-            <p className="text-xs sm:text-sm text-[#5A6B62] dark:text-[#92A59B]">
+            <p className="text-xs sm:text-sm text-[#4A6257] dark:text-[#94ADA2]">
               {copy.ctaFooterDesc}
             </p>
 
             {/* Quick Language Strip */}
             <div className="pt-1 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#5A6B62] dark:text-[#92A59B]">
-                <Globe className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#4A6257] dark:text-[#94ADA2]">
+                <MihrabGlobeIcon className="h-3.5 w-3.5" strokeWidth={1.75} />
                 <span>{copy.prefsTitle}</span>
               </span>
               {(
@@ -595,8 +679,8 @@ export const IntroLandingPage: React.FC<IntroLandingPageProps> = ({
                   }}
                   className={`px-3 py-1 rounded-xl text-xs font-bold tactile-press ${
                     lang === item.id
-                      ? 'btn-3d-emerald text-white'
-                      : 'surface-3d text-[#5A6B62] dark:text-[#92A59B]'
+                      ? 'btn-3d-emerald text-[#F3F6F4]'
+                      : 'surface-3d text-[#4A6257] dark:text-[#94ADA2]'
                   }`}
                 >
                   {item.label}
@@ -612,9 +696,9 @@ export const IntroLandingPage: React.FC<IntroLandingPageProps> = ({
                 triggerHaptic('medium');
                 onOpenDownloadApk();
               }}
-              className="surface-3d surface-3d-interactive tactile-press rounded-2xl px-5 py-3.5 text-sm font-bold text-[#142019] dark:text-[#F1F5F3] inline-flex items-center gap-2"
+              className="surface-3d surface-3d-interactive tactile-press rounded-2xl px-5 py-3.5 text-sm font-bold text-[#0D1914] dark:text-[#F3F6F4] inline-flex items-center gap-2"
             >
-              <Smartphone className="h-4 w-4 text-[#27784C] dark:text-[#52B77F]" />
+              <MihrabSmartphoneIcon className="h-4 w-4 text-[#0B5D3E] dark:text-[#E8C66B]" />
               <span>{copy.downloadApkBtn}</span>
             </button>
 
@@ -625,10 +709,10 @@ export const IntroLandingPage: React.FC<IntroLandingPageProps> = ({
                 triggerHaptic('success');
                 onEnterApp();
               }}
-              className="btn-3d-emerald led-backdrop tactile-press rounded-2xl px-6 py-3.5 text-sm font-bold text-white inline-flex items-center gap-2"
+              className="btn-3d-gold led-backdrop tactile-press rounded-2xl px-6 py-3.5 text-sm font-bold inline-flex items-center gap-2"
             >
               <span>{copy.enterAppBtn}</span>
-              <ArrowRight className="h-4 w-4 rtl:rotate-180" strokeWidth={2.2} />
+              <MihrabArrowRightIcon className="h-4 w-4 rtl:rotate-180" strokeWidth={2.2} />
             </button>
           </div>
         </section>

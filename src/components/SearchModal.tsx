@@ -1,5 +1,10 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {ArrowLeft, ArrowRight, Search, X} from 'lucide-react';
+import {
+  MihrabArrowLeftIcon,
+  MihrabArrowRightIcon,
+  MihrabCloseIcon,
+  MihrabSearchIcon,
+} from './MihrabIcons';
 import type {QuranVerse, SearchResult, SurahMeta} from '../types/quran';
 import {
   highlightArabicWords,
@@ -76,11 +81,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     },
   ];
 
-  const DirArrow = lang === 'ar' ? ArrowLeft : ArrowRight;
+  const DirArrow = lang === 'ar' ? MihrabArrowLeftIcon : MihrabArrowRightIcon;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 p-3 sm:p-6 pt-10 sm:pt-16"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/65 backdrop-blur-sm p-3 sm:p-6 pt-10 sm:pt-16"
       role="dialog"
       aria-modal="true"
       data-testid="search-modal"
@@ -88,11 +93,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl max-h-[82vh] flex flex-col rounded-2xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] shadow-2xl overflow-hidden"
+        className="w-full max-w-2xl max-h-[82vh] flex flex-col rounded-2xl border border-[#CFE0D6] dark:border-[#E8C66B]/20 bg-white dark:bg-[#0E1713] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#E2EAE5] dark:border-[#1E2E26]">
-          <Search className="h-5 w-5 text-[#27784C] dark:text-[#52B77F] shrink-0" strokeWidth={1.5} />
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#CFE0D6] dark:border-[#E8C66B]/16">
+          <MihrabSearchIcon className="h-5 w-5 text-[#0B5D3E] dark:text-[#E8C66B] shrink-0" strokeWidth={1.6} />
           <input
             ref={inputRef}
             data-testid="search-modal-input"
@@ -101,13 +106,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.searchPlaceholder}
             aria-label={t.searchBtn}
-            className="flex-1 min-w-0 bg-transparent text-sm sm:text-base text-[#142019] dark:text-[#F1F5F3] placeholder:text-[#5A6B62]/65 focus:outline-none"
+            className="flex-1 min-w-0 bg-transparent text-sm sm:text-base text-[#0D1914] dark:text-[#F3F6F4] placeholder:text-[#4A6257]/65 dark:placeholder:text-[#94ADA2]/65 focus:outline-none"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="text-xs font-medium text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3] px-2 py-1"
+              className="text-xs font-medium text-[#4A6257] dark:text-[#94ADA2] hover:text-[#0D1914] dark:hover:text-[#F3F6F4] px-2 py-1"
             >
               {t.clear}
             </button>
@@ -116,16 +121,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t.closeWord}
-            className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-full text-[#5A6B62] dark:text-[#92A59B] hover:bg-[#EAF1EC] dark:hover:bg-[#1E3229]"
+            className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-full text-[#4A6257] dark:text-[#94ADA2] hover:bg-[#E7EFEA] dark:hover:bg-[#14231C]"
           >
-            <X className="h-4.5 w-4.5" strokeWidth={1.5} />
+            <MihrabCloseIcon className="h-4.5 w-4.5" strokeWidth={1.75} />
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {!query.trim() ? (
             <div className="space-y-4 py-2">
-              <p className="text-xs font-semibold text-[#5A6B62] dark:text-[#92A59B]">
+              <p className="text-xs font-semibold text-[#4A6257] dark:text-[#94ADA2]">
                 {t.searchShortcutsTitle}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -134,22 +139,22 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     key={s.query}
                     type="button"
                     onClick={() => setQuery(s.query)}
-                    className="rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] px-3.5 py-2.5 text-start text-xs sm:text-sm font-medium text-[#142019] dark:text-[#F1F5F3] hover:border-[#27784C] dark:hover:border-[#52B77F] transition-colors flex items-center justify-between"
+                    className="rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-[#F3F7F4] dark:bg-[#14231C] px-3.5 py-2.5 text-start text-xs sm:text-sm font-medium text-[#0D1914] dark:text-[#F3F6F4] hover:border-[#0B5D3E] dark:hover:border-[#E8C66B] transition-colors flex items-center justify-between"
                   >
                     <span>{s.label}</span>
-                    <DirArrow className="h-3.5 w-3.5 text-[#27784C] dark:text-[#52B77F]" strokeWidth={1.5} />
+                    <DirArrow className="h-3.5 w-3.5 text-[#0B5D3E] dark:text-[#E8C66B]" strokeWidth={1.75} />
                   </button>
                 ))}
               </div>
-              <p className="text-xs text-[#5A6B62] dark:text-[#92A59B]">{t.searchFooterNote}</p>
+              <p className="text-xs text-[#4A6257] dark:text-[#94ADA2]">{t.searchFooterNote}</p>
             </div>
           ) : results.length === 0 ? (
-            <div className="py-12 text-center text-sm text-[#5A6B62] dark:text-[#92A59B]">
+            <div className="py-12 text-center text-sm text-[#4A6257] dark:text-[#94ADA2]">
               {t.noSearchMatch}
             </div>
           ) : (
             <div className="space-y-2">
-              <p className="text-xs text-[#5A6B62] dark:text-[#92A59B] tabular-nums">
+              <p className="text-xs text-[#4A6257] dark:text-[#94ADA2] tabular-nums">
                 {numFmt(results.length)} {t.matchesFound}
               </p>
               {results.map((item, idx) => {
@@ -167,9 +172,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       onSelectResult(item);
                       onClose();
                     }}
-                    className="w-full text-start rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] p-3.5 hover:border-[#27784C] dark:hover:border-[#52B77F] transition-colors space-y-1.5"
+                    className="w-full text-start rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-[#F3F7F4] dark:bg-[#14231C] p-3.5 hover:border-[#0B5D3E] dark:hover:border-[#E8C66B] transition-colors space-y-1.5"
                   >
-                    <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#27784C] dark:text-[#52B77F] tabular-nums">
+                    <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#0B5D3E] dark:text-[#E8C66B] tabular-nums">
                       <span className="truncate">
                         {lang === 'ar' ? item.surahNameAr : item.surahNameEn} ·{' '}
                         {lang === 'ar'
@@ -185,12 +190,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
                     <p
                       dir="rtl"
-                      className="font-quran-amiri text-xl leading-[2.0] tracking-normal text-[#142019] dark:text-[#F1F5F3]"
+                      className="font-quran-amiri text-xl leading-[2.0] tracking-normal text-[#0D1914] dark:text-[#F2D584]"
                     >
                       {arSegments.map((seg, sIdx) => (
                         <React.Fragment key={sIdx}>
                           {seg.highlighted ? (
-                            <mark className="bg-[#27784C]/15 dark:bg-[#52B77F]/25 text-inherit rounded px-0.5">
+                            <mark className="bg-[#0B5D3E]/18 dark:bg-[#E8C66B]/25 text-inherit rounded px-0.5">
                               {seg.text}
                             </mark>
                           ) : (
@@ -199,7 +204,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                           {sIdx < arSegments.length - 1 ? ' ' : ''}
                         </React.Fragment>
                       ))}{' '}
-                      <span className="text-[#27784C] dark:text-[#52B77F]">
+                      <span className="text-[#0B5D3E] dark:text-[#E8C66B]">
                         ﴿{toArabicDigits(item.ayah)}﴾
                       </span>
                     </p>
@@ -207,13 +212,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     {trSegments.length > 0 && (
                       <p
                         dir="ltr"
-                        className="text-xs text-[#5A6B62] dark:text-[#92A59B] line-clamp-2"
+                        className="text-xs text-[#4A6257] dark:text-[#94ADA2] line-clamp-2"
                       >
                         {trSegments.map((seg, sIdx) =>
                           seg.highlighted ? (
                             <mark
                               key={sIdx}
-                              className="bg-[#27784C]/15 dark:bg-[#52B77F]/25 text-[#142019] dark:text-[#F1F5F3] rounded px-0.5 font-semibold"
+                              className="bg-[#0B5D3E]/18 dark:bg-[#E8C66B]/25 text-[#0D1914] dark:text-[#F3F6F4] rounded px-0.5 font-semibold"
                             >
                               {seg.text}
                             </mark>

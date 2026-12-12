@@ -1,16 +1,15 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
-  Bell,
-  BellRing,
-  BookOpen,
-  CalendarClock,
-  CheckCircle2,
-  Clock,
-  MoonStar,
-  Send,
-  Sparkles,
-  X,
-} from 'lucide-react';
+  MihrabBellIcon,
+  MihrabBookIcon,
+  MihrabCalendarIcon,
+  MihrabCheckCircleIcon,
+  MihrabClockIcon,
+  MihrabCloseIcon,
+  MihrabCrescentIcon,
+  MihrabSendIcon,
+  MihrabSparklesIcon,
+} from './MihrabIcons';
 import type {KhatmaPlan} from '../types/quran';
 import type {AppLang, Translations} from '../i18n/translations';
 import type {NotificationChannelPrefs} from '../utils/notificationCenterLogic';
@@ -117,7 +116,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
       id: 'prayer',
       testId: 'notif-tile-prayer',
       active: channelPrefs.prayerAlertsEnabled,
-      Icon: Clock,
+      Icon: MihrabClockIcon,
       title:
         lang === 'ar'
           ? 'تنبيهات أوقات الصلاة'
@@ -141,7 +140,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
       id: 'wird',
       testId: 'notif-tile-wird',
       active: plan.reminderEnabled,
-      Icon: BookOpen,
+      Icon: MihrabBookIcon,
       title: t.dailyReminderTitle,
       desc:
         lang === 'ar'
@@ -160,7 +159,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
       id: 'adhkar',
       testId: 'notif-tile-adhkar',
       active: channelPrefs.adhkarEnabled,
-      Icon: MoonStar,
+      Icon: MihrabCrescentIcon,
       title:
         lang === 'ar'
           ? 'أذكار الصباح والمساء'
@@ -184,7 +183,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
       id: 'kahf',
       testId: 'notif-tile-kahf',
       active: Boolean(plan.fridayKahfEnabled),
-      Icon: CalendarClock,
+      Icon: MihrabCalendarIcon,
       title: t.fridayKahfTitle,
       desc:
         lang === 'ar'
@@ -213,32 +212,32 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
       <div
         ref={sheetRef}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg max-h-[88vh] flex flex-col rounded-t-3xl md:rounded-3xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] pb-safe-bottom shadow-2xl overflow-hidden will-change-transform"
+        className="w-full max-w-lg max-h-[88vh] flex flex-col rounded-t-3xl md:rounded-3xl border border-[#CFE0D6] dark:border-[#E8C66B]/20 bg-white dark:bg-[#0E1713] pb-safe-bottom shadow-2xl overflow-hidden will-change-transform"
       >
-        {/* Top Draggable Handle + Ambient LED Header */}
+        {/* Top Draggable Handle + Ambient Header */}
         <div
           data-testid="notifications-drag-handle"
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={finishDrag}
           onPointerCancel={finishDrag}
-          className="touch-none select-none cursor-grab active:cursor-grabbing px-5 pt-3 pb-3.5 border-b border-[#E2EAE5] dark:border-[#1E2E26]"
+          className="touch-none select-none cursor-grab active:cursor-grabbing px-5 pt-3 pb-3.5 border-b border-[#CFE0D6] dark:border-[#E8C66B]/16"
         >
-          <div className="w-12 h-1 rounded-full bg-[#CBDAD0] dark:bg-[#243B30] mx-auto mb-3" />
+          <div className="w-12 h-1 rounded-full bg-[#CFE0D6] dark:bg-[#1F352B] mx-auto mb-3" />
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <span className="h-11 w-11 rounded-2xl led-icon-tile flex items-center justify-center text-[#27784C] dark:text-[#52B77F] shrink-0">
-                <BellRing className="h-5 w-5" strokeWidth={1.85} />
+              <span className="h-11 w-11 rounded-2xl led-icon-tile flex items-center justify-center text-[#0B5D3E] dark:text-[#E8C66B] shrink-0">
+                <MihrabBellIcon className="h-5 w-5" strokeWidth={1.85} />
               </span>
               <div className="min-w-0">
-                <h2 className="text-base font-bold text-[#142019] dark:text-[#F1F5F3] truncate">
+                <h2 className="text-base font-bold text-[#0D1914] dark:text-[#F3F6F4] truncate">
                   {lang === 'ar'
                     ? 'إشعارات وتنبيهات مِحْرَاب النُّور'
                     : lang === 'fr'
                       ? 'Notifications de l’application'
                       : 'App Notifications & Alerts'}
                 </h2>
-                <p className="text-[11px] text-[#5A6B62] dark:text-[#92A59B] truncate">
+                <p className="text-[11px] text-[#4A6257] dark:text-[#94ADA2] truncate">
                   {lang === 'ar'
                     ? 'تصلك مباشرة على هاتفك · اسحب للأسفل للإغلاق'
                     : lang === 'fr'
@@ -256,9 +255,9 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                 onClose();
               }}
               aria-label={t.closeWord}
-              className="min-h-[42px] min-w-[42px] rounded-full surface-3d tactile-press flex items-center justify-center text-[#5A6B62] dark:text-[#92A59B] shrink-0"
+              className="min-h-[42px] min-w-[42px] rounded-full surface-3d tactile-press flex items-center justify-center text-[#4A6257] dark:text-[#94ADA2] shrink-0"
             >
-              <X className="h-4 w-4" strokeWidth={1.75} />
+              <MihrabCloseIcon className="h-4 w-4" strokeWidth={1.75} />
             </button>
           </div>
         </div>
@@ -267,11 +266,11 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
           {/* Device Permission Banner */}
           <div className="rounded-2xl led-backdrop emerald-3d-hero p-4 text-white flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <span className="h-10 w-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+              <span className="h-10 w-10 rounded-xl bg-white/15 border border-[#E8C66B]/30 flex items-center justify-center shrink-0">
                 {isPermGranted ? (
-                  <CheckCircle2 className="h-5 w-5 text-white" strokeWidth={1.9} />
+                  <MihrabCheckCircleIcon className="h-5 w-5 text-[#F2D584]" strokeWidth={1.85} />
                 ) : (
-                  <Bell className="h-5 w-5 text-white" strokeWidth={1.9} />
+                  <MihrabBellIcon className="h-5 w-5 text-[#F2D584]" strokeWidth={1.85} />
                 )}
               </span>
               <div className="min-w-0">
@@ -294,7 +293,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                           ? 'Activer les alertes push'
                           : 'Enable Device Notifications'}
                 </div>
-                <p className="text-[11px] text-white/85 truncate mt-0.5">
+                <p className="text-[11px] text-[#D4E6DC]/90 truncate mt-0.5">
                   {isPermDenied
                     ? t.notificationBlockedHint
                     : lang === 'ar'
@@ -314,7 +313,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                   triggerHaptic('medium');
                   void onEnsurePermission();
                 }}
-                className="shrink-0 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-[#1D633D] shadow-sm tactile-press whitespace-nowrap"
+                className="shrink-0 rounded-xl bg-[#F3F7F4] px-3.5 py-2 text-xs font-bold text-[#073826] shadow-sm tactile-press whitespace-nowrap"
               >
                 {lang === 'ar' ? 'تفعيل الآن' : lang === 'fr' ? 'Autoriser' : 'Allow'}
               </button>
@@ -324,16 +323,16 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
           {needsPwaOrNativeBuild && (
             <div
               data-testid="apk-native-limitation-notice"
-              className="rounded-2xl border border-[#27784C]/25 dark:border-[#52B77F]/30 bg-[#F4F7F5] dark:bg-[#0A110E] p-3.5 space-y-2"
+              className="rounded-2xl border border-[#0B5D3E]/25 dark:border-[#E8C66B]/25 bg-[#E7EFEA] dark:bg-[#080C0A] p-3.5 space-y-2"
             >
-              <p className="text-xs font-semibold text-[#142019] dark:text-[#F1F5F3]">
+              <p className="text-xs font-semibold text-[#0D1914] dark:text-[#F3F6F4]">
                 {lang === 'ar'
                   ? 'لإشعارات شريط الهاتف والصوت في الخلفية:'
                   : lang === 'fr'
                     ? 'Notifications système & audio en arrière-plan :'
                     : 'Phone Status-Bar Alerts & Background Audio:'}
               </p>
-              <p className="text-[11px] text-[#5A6B62] dark:text-[#92A59B] leading-relaxed">
+              <p className="text-[11px] text-[#4A6257] dark:text-[#94ADA2] leading-relaxed">
                 {lang === 'ar'
                   ? 'النسخة المجمّعة من المتصفح (APK) تعرض التنبيهات داخل التطبيق فقط. لتشغيل الإشعارات خارج التطبيق والقراءة في الخلفية فوراً على هاتفك، افتح الموقع في Chrome واختر «تثبيت التطبيق / Add to Home Screen».'
                   : lang === 'fr'
@@ -344,7 +343,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                 href={pwaLiveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#27784C] px-3.5 py-1.5 text-[11px] font-bold text-white"
+                className="inline-flex items-center gap-1.5 rounded-xl btn-3d-emerald px-3.5 py-1.5 text-[11px] font-bold text-white"
               >
                 {lang === 'ar'
                   ? 'فتح نسخة Chrome (PWA)'
@@ -368,15 +367,15 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                 className={`min-h-[126px] rounded-2xl p-3.5 text-start flex flex-col justify-between gap-2 tactile-press ${
                   active
                     ? 'emerald-3d-hero led-backdrop text-white'
-                    : 'surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3]'
+                    : 'surface-3d surface-3d-interactive text-[#0D1914] dark:text-[#F3F6F4]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-1.5">
                   <span
                     className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${
                       active
-                        ? 'bg-white/20 text-white shadow-[0_0_16px_rgba(255,255,255,0.3)]'
-                        : 'led-icon-tile text-[#27784C] dark:text-[#52B77F]'
+                        ? 'bg-white/15 text-[#F2D584] shadow-[0_0_14px_rgba(232,198,107,0.24)]'
+                        : 'led-icon-tile text-[#0B5D3E] dark:text-[#E8C66B]'
                     }`}
                   >
                     <Icon className="h-5 w-5" strokeWidth={1.85} />
@@ -384,8 +383,8 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                   <span
                     className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap shrink-0 ${
                       active
-                        ? 'bg-white text-[#27784C]'
-                        : 'bg-[#EAF1EC] dark:bg-[#192A22] text-[#5A6B62] dark:text-[#92A59B]'
+                        ? 'bg-[#E8C66B] text-[#08120E]'
+                        : 'bg-[#E7EFEA] dark:bg-[#14231C] text-[#4A6257] dark:text-[#94ADA2]'
                     }`}
                   >
                     {active ? statusOn : statusOff}
@@ -396,7 +395,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                   <div className="text-xs sm:text-sm font-bold leading-tight">{title}</div>
                   <p
                     className={`text-[10.5px] leading-snug mt-0.5 ${
-                      active ? 'text-white/85' : 'text-[#5A6B62] dark:text-[#92A59B]'
+                      active ? 'text-[#D4E6DC]/90' : 'text-[#4A6257] dark:text-[#94ADA2]'
                     }`}
                   >
                     {desc}
@@ -409,10 +408,10 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
           {/* Daily Reminder Time Picker + Instant Test Notification Button */}
           <div className="rounded-2xl surface-3d p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <Sparkles className="h-4 w-4 text-[#27784C] dark:text-[#52B77F]" strokeWidth={1.75} />
+              <MihrabSparklesIcon className="h-4 w-4 text-[#0B5D3E] dark:text-[#E8C66B]" strokeWidth={1.75} />
               <label
                 htmlFor="modal-daily-reminder-time"
-                className="text-xs font-semibold text-[#142019] dark:text-[#F1F5F3]"
+                className="text-xs font-semibold text-[#0D1914] dark:text-[#F3F6F4]"
               >
                 {t.reminderTimeLabel}
               </label>
@@ -421,7 +420,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                 type="time"
                 value={plan.reminderTime}
                 onChange={(e) => onChangeReminderTime(e.target.value)}
-                className="rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#0A110E] px-3 py-1.5 text-xs font-bold text-[#142019] dark:text-[#F1F5F3] tabular-nums"
+                className="rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/20 bg-[#F3F7F4] dark:bg-[#080C0A] px-3 py-1.5 text-xs font-bold text-[#0D1914] dark:text-[#F3F6F4] tabular-nums"
               />
             </div>
 
@@ -436,7 +435,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
               }}
               className="inline-flex items-center gap-1.5 rounded-xl btn-3d-emerald px-4 py-2 text-xs font-bold text-white tactile-press whitespace-nowrap"
             >
-              <Send className="h-3.5 w-3.5" strokeWidth={1.85} />
+              <MihrabSendIcon className="h-3.5 w-3.5" strokeWidth={1.75} />
               <span>
                 {testSent
                   ? lang === 'ar'

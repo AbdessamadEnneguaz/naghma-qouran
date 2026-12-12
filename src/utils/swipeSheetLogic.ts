@@ -36,6 +36,28 @@ export function evaluateSwipeDismiss(
   };
 }
 
+/**
+ * Determines whether a vertical swipe/pull gesture on the collapsed bottom bar
+ * should slide open the Settings drawer. Supports both intuitive pull-down
+ * on the bottom grip/bar ("yhbaat sab3o lta7t") and upward flick/pull-up.
+ */
+export function evaluateBottomBarPullOpen(
+  deltaX: number,
+  deltaY: number,
+  elapsedMs: number,
+  thresholdPx = 22
+): boolean {
+  if (!Number.isFinite(deltaX) || !Number.isFinite(deltaY)) return false;
+  const absX = Math.abs(deltaX);
+  const absY = Math.abs(deltaY);
+  if (absY < 10) return false;
+  // Ignore mostly-horizontal waveform scrubbing gestures
+  if (absX > absY * 1.15) return false;
+  const safeMs = Math.max(16, Number.isFinite(elapsedMs) ? elapsedMs : 300);
+  const velocityY = absY / safeMs;
+  return absY >= thresholdPx || (absY >= 14 && velocityY >= 0.32);
+}
+
 export interface PageSwipeTurnResult {
   direction: 'next' | 'prev' | null;
   targetPage: number;
@@ -45,7 +67,7 @@ export interface PageSwipeTurnResult {
  * Computes live finger-tracking horizontal offset for Mushaf page turns.
  * Moving finger right (positive deltaX) peeks toward next page in RTL Mushaf;
  * moving left (negative deltaX) peeks toward previous page.
- * Applies soft 0.25x rubber-band resistance at boundary pages (1 and 604).
+ * Applies soft 0.22x rubber-band resistance at boundary pages (1 and 604).
  */
 export function computePageSwipeDrag(
   deltaX: number,
@@ -93,4 +115,3 @@ export function evaluatePageSwipeTurn(
   }
   return {direction: null, targetPage: currentPage};
 }
-

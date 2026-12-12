@@ -1,8 +1,15 @@
 import React from 'react';
-import {BookOpen, Compass, Home, LayoutGrid, MoonStar} from 'lucide-react';
 import type {AppRoute} from '../utils/routing';
 import type {Translations} from '../i18n/translations';
 import {triggerHaptic} from '../utils/haptics';
+import {
+  MihrabBookIcon,
+  MihrabCompassIcon,
+  MihrabCrescentIcon,
+  MihrabGridIcon,
+  MihrabHomeIcon,
+  type MihrabIconProps,
+} from './MihrabIcons';
 
 interface MobileBottomNavProps {
   activeRoute: AppRoute;
@@ -26,12 +33,12 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   const navItems: Array<{
     id: AppRoute;
     label: string;
-    icon: React.ComponentType<{className?: string; strokeWidth?: number}>;
+    icon: React.FC<MihrabIconProps>;
   }> = [
-    {id: 'home', label: t.navHome, icon: Home},
-    {id: 'mushaf', label: t.navMushaf, icon: BookOpen},
-    {id: 'qibla', label: t.navQibla, icon: Compass},
-    {id: 'adhkar', label: t.navAdhkar, icon: MoonStar},
+    {id: 'home', label: t.navHome, icon: MihrabHomeIcon},
+    {id: 'mushaf', label: t.navMushaf, icon: MihrabBookIcon},
+    {id: 'qibla', label: t.navQibla, icon: MihrabCompassIcon},
+    {id: 'adhkar', label: t.navAdhkar, icon: MihrabCrescentIcon},
   ];
 
   const isMoreActive =
@@ -42,11 +49,11 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
     activeRoute === 'vault';
 
   return (
-    <div className="md:hidden fixed bottom-2.5 inset-x-3 z-40 pb-safe-bottom pointer-events-none flex justify-center">
+    <div className="md:hidden fixed bottom-2 inset-x-3 z-40 pb-safe-bottom pointer-events-none flex justify-center">
       <nav
         aria-label="Mobile navigation"
         data-testid="mobile-bottom-nav"
-        className="pointer-events-auto w-full max-w-md rounded-2xl surface-3d led-backdrop bg-white/90 dark:bg-[#111C17]/90 backdrop-blur-xl px-2 py-1"
+        className="pointer-events-auto w-full max-w-md rounded-2xl surface-3d led-backdrop bg-white/92 dark:bg-[#0B120F]/92 backdrop-blur-xl px-2 py-1"
       >
         <div className="grid grid-cols-5 h-12 items-center">
           {navItems.map((item) => {
@@ -64,18 +71,18 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                 aria-current={isActive ? 'page' : undefined}
                 className={`relative min-h-[42px] flex flex-col items-center justify-center gap-0.5 rounded-xl tactile-press ${
                   isActive
-                    ? 'text-[#27784C] dark:text-[#52B77F] bg-[#27784C]/[0.11] dark:bg-[#52B77F]/[0.16] shadow-[0_0_16px_-4px_rgba(52,211,153,0.45)]'
-                    : 'text-[#5A6B62] dark:text-[#92A59B]'
+                    ? 'text-[#0B5D3E] dark:text-[#E8C66B] bg-[#0B5D3E]/[0.1] dark:bg-[#0D563D]/35'
+                    : 'text-[#4A6257] dark:text-[#94ADA2]'
                 }`}
               >
-                <Icon className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.1 : 1.5} />
+                <Icon className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.05 : 1.6} />
                 <span className="text-[10px] font-semibold leading-tight whitespace-nowrap">
                   {item.label}
                 </span>
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute bottom-0.5 h-[2.5px] w-5 rounded-full bg-[#27784C] dark:bg-[#52B77F] led-dot-pulse"
+                    className="absolute bottom-0.5 h-[2.5px] w-5 rounded-full bg-[#0B5D3E] dark:bg-[#E8C66B]"
                   />
                 )}
               </button>
@@ -93,11 +100,11 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             aria-label={t.navMore}
             className={`relative min-h-[42px] flex flex-col items-center justify-center gap-0.5 rounded-xl tactile-press ${
               isMoreActive
-                ? 'text-[#27784C] dark:text-[#52B77F] bg-[#27784C]/[0.11] dark:bg-[#52B77F]/[0.16] shadow-[0_0_16px_-4px_rgba(52,211,153,0.45)]'
-                : 'text-[#5A6B62] dark:text-[#92A59B]'
+                ? 'text-[#0B5D3E] dark:text-[#E8C66B] bg-[#0B5D3E]/[0.1] dark:bg-[#0D563D]/35'
+                : 'text-[#4A6257] dark:text-[#94ADA2]'
             }`}
           >
-            <LayoutGrid className="h-[18px] w-[18px]" strokeWidth={isMoreActive ? 2.1 : 1.5} />
+            <MihrabGridIcon className="h-[18px] w-[18px]" strokeWidth={isMoreActive ? 2.05 : 1.6} />
             <span className="text-[10px] font-semibold leading-tight whitespace-nowrap">
               {t.navMore}
             </span>

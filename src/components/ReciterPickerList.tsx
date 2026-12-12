@@ -1,6 +1,11 @@
 import React, {useMemo, useState} from 'react';
-import {AudioLines, Check, Play, Search, X} from 'lucide-react';
-import type {Reciter} from '../types/quran';
+import {
+  MihrabAudioLinesIcon,
+  MihrabCheckIcon,
+  MihrabCloseIcon,
+  MihrabPlayIcon,
+  MihrabSearchIcon,
+} from './MihrabIcons';
 import {RECITERS} from '../data/reciters';
 import type {AppLang} from '../i18n/translations';
 import {toArabicDigits} from '../utils/quranLogic';
@@ -57,8 +62,8 @@ export const ReciterPickerList: React.FC<ReciterPickerListProps> = ({
       {/* Search + Riwayah Filter Bar */}
       <div className="space-y-2">
         <div className="relative">
-          <Search
-            className="h-4 w-4 text-[#5A6B62] dark:text-[#92A59B] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+          <MihrabSearchIcon
+            className="h-4 w-4 text-[#4A6257] dark:text-[#94ADA2] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             strokeWidth={1.75}
           />
           <input
@@ -74,16 +79,16 @@ export const ReciterPickerList: React.FC<ReciterPickerListProps> = ({
             }
             aria-label={lang === 'ar' ? 'بحث عن قارئ' : 'Search reciters'}
             data-testid="reciter-search-input"
-            className="w-full rounded-2xl surface-3d ps-10 pe-9 py-2.5 text-xs sm:text-sm font-medium text-[#142019] dark:text-[#F1F5F3] placeholder:text-[#5A6B62]/70 dark:placeholder:text-[#92A59B]/70 focus:outline-none focus:ring-2 focus:ring-[#27784C] dark:focus:ring-[#52B77F]"
+            className="w-full rounded-2xl surface-3d ps-10 pe-9 py-2.5 text-xs sm:text-sm font-medium text-[#0D1914] dark:text-[#F3F6F4] placeholder:text-[#4A6257]/70 dark:placeholder:text-[#94ADA2]/70 focus:outline-none focus:ring-2 focus:ring-[#0B5D3E] dark:focus:ring-[#E8C66B]"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="Clear reciter search"
-              className="absolute end-2.5 top-1/2 -translate-y-1/2 h-6 w-6 rounded-full flex items-center justify-center text-[#5A6B62] hover:bg-[#EAF1EC] dark:hover:bg-[#1E3229]"
+              className="absolute end-2.5 top-1/2 -translate-y-1/2 h-6 w-6 rounded-full flex items-center justify-center text-[#4A6257] hover:bg-[#E7EFEA] dark:hover:bg-[#14231C]"
             >
-              <X className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <MihrabCloseIcon className="h-3.5 w-3.5" strokeWidth={1.75} />
             </button>
           )}
         </div>
@@ -126,7 +131,7 @@ export const ReciterPickerList: React.FC<ReciterPickerListProps> = ({
                 className={`flex-1 rounded-xl py-2 px-2.5 text-xs font-semibold transition-all tabular-nums ${
                   active
                     ? 'btn-3d-emerald text-white'
-                    : 'surface-3d text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3]'
+                    : 'surface-3d text-[#4A6257] dark:text-[#94ADA2] hover:text-[#0D1914] dark:hover:text-[#F3F6F4]'
                 }`}
               >
                 {tab.label}
@@ -139,7 +144,7 @@ export const ReciterPickerList: React.FC<ReciterPickerListProps> = ({
       {/* Big Sculpted 3D Reciter Cards List */}
       <div className={`${maxHeightClass} overflow-y-auto space-y-2.5 pe-0.5 pb-1`}>
         {filtered.length === 0 ? (
-          <div className="rounded-2xl surface-3d p-6 text-center text-xs sm:text-sm text-[#5A6B62] dark:text-[#92A59B]">
+          <div className="rounded-2xl surface-3d p-6 text-center text-xs sm:text-sm text-[#4A6257] dark:text-[#94ADA2]">
             {lang === 'ar'
               ? 'لم يتم العثور على قارئ مطابق'
               : lang === 'fr'
@@ -163,20 +168,20 @@ export const ReciterPickerList: React.FC<ReciterPickerListProps> = ({
                 onClick={() => onSelectReciter(r.id)}
                 className={`w-full min-h-[76px] rounded-2xl p-3.5 sm:p-4 text-start flex items-center gap-3.5 transition-all active:scale-[0.985] ${
                   selected
-                    ? 'emerald-3d-hero text-white shadow-md'
-                    : 'surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3]'
+                    ? 'emerald-3d-hero text-[#F3F6F4] shadow-md'
+                    : 'surface-3d surface-3d-interactive text-[#0D1914] dark:text-[#F3F6F4]'
                 }`}
               >
                 {/* Large 3D Monogram / Equalizer Emblem */}
                 <span
                   className={`relative h-12 w-12 sm:h-13 sm:w-13 rounded-2xl flex items-center justify-center shrink-0 font-bold text-sm tracking-tight overflow-hidden ${
                     selected
-                      ? 'bg-white/20 border border-white/30 text-white shadow-inner'
-                      : 'bg-[#27784C]/[0.1] dark:bg-[#52B77F]/[0.15] border border-[#27784C]/20 dark:border-[#52B77F]/25 text-[#27784C] dark:text-[#52B77F]'
+                      ? 'bg-[#E8C66B]/16 border border-[#E8C66B]/35 text-[#F2D584] shadow-inner'
+                      : 'bg-[#0B5D3E]/[0.1] dark:bg-[#E8C66B]/[0.12] border border-[#0B5D3E]/22 dark:border-[#E8C66B]/22 text-[#0B5D3E] dark:text-[#E8C66B]'
                   }`}
                 >
                   {selected && isPlaying ? (
-                    <AudioLines className="h-5 w-5 animate-pulse" strokeWidth={2} />
+                    <MihrabAudioLinesIcon className="h-5 w-5 animate-pulse" strokeWidth={2} />
                   ) : (
                     <span>{monogram}</span>
                   )}
@@ -191,8 +196,8 @@ export const ReciterPickerList: React.FC<ReciterPickerListProps> = ({
                     <span
                       className={`text-xs font-medium truncate ${
                         selected
-                          ? 'text-white/85'
-                          : 'text-[#5A6B62] dark:text-[#92A59B]'
+                          ? 'text-[#E8C66B]/85'
+                          : 'text-[#4A6257] dark:text-[#94ADA2]'
                       }`}
                     >
                       {secondaryTitle}
@@ -202,8 +207,8 @@ export const ReciterPickerList: React.FC<ReciterPickerListProps> = ({
                   <div
                     className={`text-[11px] sm:text-xs font-medium leading-snug truncate ${
                       selected
-                        ? 'text-white/90'
-                        : 'text-[#5A6B62] dark:text-[#92A59B]'
+                        ? 'text-white/88'
+                        : 'text-[#4A6257] dark:text-[#94ADA2]'
                     }`}
                   >
                     {subtitle}
@@ -215,14 +220,14 @@ export const ReciterPickerList: React.FC<ReciterPickerListProps> = ({
                   aria-hidden="true"
                   className={`h-9 w-9 rounded-full flex items-center justify-center shrink-0 transition-all ${
                     selected
-                      ? 'bg-white text-[#27784C] shadow-sm'
-                      : 'border border-[#27784C]/25 dark:border-[#52B77F]/30 bg-[#F4F7F5] dark:bg-[#15241D] text-[#27784C] dark:text-[#52B77F]'
+                      ? 'bg-[#E8C66B] text-[#08120D] shadow-sm'
+                      : 'border border-[#0B5D3E]/25 dark:border-[#E8C66B]/28 bg-[#E7EFEA] dark:bg-[#0E1713] text-[#0B5D3E] dark:text-[#E8C66B]'
                   }`}
                 >
                   {selected ? (
-                    <Check className="h-4 w-4" strokeWidth={2.5} />
+                    <MihrabCheckIcon className="h-4 w-4" strokeWidth={2.5} />
                   ) : (
-                    <Play className="h-3.5 w-3.5 fill-current ms-0.5" />
+                    <MihrabPlayIcon className="h-3.5 w-3.5 ms-0.5" />
                   )}
                 </span>
               </button>

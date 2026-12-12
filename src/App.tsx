@@ -1,5 +1,12 @@
 import {Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {AlertCircle, Bell, Loader2, RefreshCw, WifiOff, X} from 'lucide-react';
+import {
+  MihrabAlertIcon,
+  MihrabBellIcon,
+  MihrabCloseIcon,
+  MihrabLoaderIcon,
+  MihrabRotateCwIcon,
+  MihrabWifiOffIcon,
+} from './components/MihrabIcons';
 import type {
   BookmarkCategory,
   BookmarkEntry,
@@ -128,7 +135,7 @@ const IntroLandingPage = lazy(() =>
 );
 
 const DEFAULT_SETTINGS: ReaderSettings = {
-  theme: 'light',
+  theme: 'dark',
   riwayat: 'hafs',
   font: 'amiri',
   fontSize: 25,
@@ -191,7 +198,7 @@ function getInitialLang(): AppLang {
 
 const RouteFallback = () => (
   <div className="py-20 flex items-center justify-center">
-    <Loader2 className="h-6 w-6 animate-spin text-[#27784C] dark:text-[#52B77F]" strokeWidth={1.5} />
+    <MihrabLoaderIcon className="h-6 w-6 animate-spin text-[#0B5D3E] dark:text-[#E8C66B]" strokeWidth={1.75} />
   </div>
 );
 
@@ -349,7 +356,7 @@ export default function App() {
         const mergedSettings: ReaderSettings = {
           ...DEFAULT_SETTINGS,
           ...savedSettings,
-          theme: savedSettings.theme || 'light',
+          theme: savedSettings.theme || 'dark',
           audioSyncOffsetSec: loadReciterSyncOffset(reciterId),
           readerMode: 'mushaf',
         };
@@ -529,7 +536,7 @@ export default function App() {
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', settings.theme === 'dark' ? '#0A110E' : '#F4F7F5');
+      metaTheme.setAttribute('content', settings.theme === 'dark' ? '#080C0A' : '#F3F7F4');
     }
   }, [settings.theme]);
 
@@ -989,13 +996,13 @@ export default function App() {
     return (
       <>
         <SplashScreen isDataReady={false} />
-        <div className="min-h-screen bg-[#F4F7F5] dark:bg-[#0A110E] flex flex-col items-center justify-center gap-4 p-6">
-          <Loader2 className="h-8 w-8 animate-spin text-[#27784C] dark:text-[#52B77F]" strokeWidth={1.5} />
+        <div className="min-h-screen bg-[#F3F7F4] dark:bg-[#080C0A] flex flex-col items-center justify-center gap-4 p-6">
+          <MihrabLoaderIcon className="h-8 w-8 animate-spin text-[#0B5D3E] dark:text-[#E8C66B]" strokeWidth={1.75} />
           <div className="text-center space-y-1">
-            <p className="font-quran-scheherazade text-2xl text-[#27784C] dark:text-[#52B77F]">
+            <p className="font-quran-scheherazade text-2xl text-[#0B5D3E] dark:text-[#F2D584]">
               مِحْرَاب النُّور · المصحف الشريف
             </p>
-            <p className="text-xs text-[#5A6B62] dark:text-[#92A59B]">
+            <p className="text-xs text-[#4A6257] dark:text-[#94ADA2]">
               {lang === 'ar'
                 ? 'جارٍ تهيئة المصحف الشريف للعمل دون اتصال...'
                 : 'Preparing offline Quran vault in IndexedDB...'}
@@ -1008,13 +1015,13 @@ export default function App() {
 
   if (loadError) {
     return (
-      <div className="min-h-screen bg-[#F4F7F5] dark:bg-[#0A110E] flex flex-col items-center justify-center gap-3 p-6 text-center">
-        <AlertCircle className="h-8 w-8 text-rose-500" strokeWidth={1.5} />
-        <p className="text-sm font-semibold text-[#142019] dark:text-[#F1F5F3]">{loadError}</p>
+      <div className="min-h-screen bg-[#F3F7F4] dark:bg-[#080C0A] flex flex-col items-center justify-center gap-3 p-6 text-center">
+        <MihrabAlertIcon className="h-8 w-8 text-rose-500" strokeWidth={1.75} />
+        <p className="text-sm font-semibold text-[#0D1914] dark:text-[#F3F6F4]">{loadError}</p>
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="rounded-xl bg-[#27784C] dark:bg-[#52B77F] px-5 py-2 text-xs font-semibold text-white dark:text-[#0A110E]"
+          className="rounded-xl btn-3d-emerald px-5 py-2 text-xs font-semibold text-white"
         >
           {lang === 'ar' ? 'إعادة المحاولة' : 'Retry'}
         </button>
@@ -1029,7 +1036,7 @@ export default function App() {
     activeRoute !== 'mushaf' && !player.hasStarted && !player.isPlaying && !voice.isListening;
 
   return (
-    <div className="min-h-screen text-[#142019] dark:text-[#F1F5F3] transition-colors">
+    <div className="min-h-screen text-[#0D1914] dark:text-[#F3F6F4] transition-colors">
       <SplashScreen isDataReady={!loading} />
       {!isIntroRoute && (
         <Header
@@ -1051,7 +1058,7 @@ export default function App() {
         <div
           role="status"
           data-testid="ota-update-banner"
-          className="bg-[#EAF1EC] dark:bg-[#15241D] border-b border-[#E2EAE5] dark:border-[#1E2E26] px-4 py-2 text-xs font-semibold text-[#27784C] dark:text-[#52B77F] flex items-center justify-center gap-3"
+          className="bg-[#E7EFEA] dark:bg-[#0E1713] border-b border-[#CFE0D6] dark:border-[#E8C66B]/18 px-4 py-2 text-xs font-semibold text-[#0B5D3E] dark:text-[#E8C66B] flex items-center justify-center gap-3"
         >
           <span>
             {lang === 'ar' ? 'يتوفر تحديث جديد للتطبيق' : 'A new update is ready'}
@@ -1059,9 +1066,9 @@ export default function App() {
           <button
             type="button"
             onClick={() => void updater.applyUpdateNow()}
-            className="inline-flex items-center gap-1 rounded-lg bg-[#27784C] dark:bg-[#52B77F] px-3 py-1 text-[11px] font-semibold text-white dark:text-[#0A110E] hover:opacity-90"
+            className="inline-flex items-center gap-1 rounded-lg btn-3d-emerald px-3 py-1 text-[11px] font-semibold text-white hover:opacity-90"
           >
-            <RefreshCw className="h-3 w-3" strokeWidth={1.5} />
+            <MihrabRotateCwIcon className="h-3 w-3" strokeWidth={1.75} />
             <span>{lang === 'ar' ? 'تحديث الآن' : 'Update Now'}</span>
           </button>
           <button
@@ -1070,14 +1077,14 @@ export default function App() {
             aria-label={t.closeWord}
             className="p-0.5 rounded opacity-75 hover:opacity-100"
           >
-            <X className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <MihrabCloseIcon className="h-3.5 w-3.5" strokeWidth={1.75} />
           </button>
         </div>
       )}
 
       {!isOnline && !isMushafFocus && (
-        <div className="bg-[#EAF1EC] dark:bg-[#15241D] border-b border-[#E2EAE5] dark:border-[#1E2E26] px-4 py-1.5 text-center text-xs font-medium text-[#5A6B62] dark:text-[#92A59B] flex items-center justify-center gap-2">
-          <WifiOff className="h-3.5 w-3.5" strokeWidth={1.5} />
+        <div className="bg-[#E7EFEA] dark:bg-[#0E1713] border-b border-[#CFE0D6] dark:border-[#E8C66B]/18 px-4 py-1.5 text-center text-xs font-medium text-[#4A6257] dark:text-[#94ADA2] flex items-center justify-center gap-2">
+          <MihrabWifiOffIcon className="h-3.5 w-3.5" strokeWidth={1.75} />
           <span>{t.offlineBanner}</span>
         </div>
       )}
@@ -1096,16 +1103,16 @@ export default function App() {
           role="status"
           aria-live="polite"
           data-testid="khatma-toast"
-          className="fixed top-16 end-3 sm:end-6 z-[60] w-[calc(100%-1.5rem)] max-w-sm rounded-2xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] p-3.5 shadow-2xl flex items-start gap-3"
+          className="fixed top-16 end-3 sm:end-6 z-[60] w-[calc(100%-1.5rem)] max-w-sm rounded-2xl border border-[#CFE0D6] dark:border-[#E8C66B]/22 bg-white/95 dark:bg-[#0E1713]/95 backdrop-blur-xl p-3.5 shadow-2xl flex items-start gap-3"
         >
-          <div className="h-8 w-8 rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] text-[#27784C] dark:text-[#52B77F] flex items-center justify-center shrink-0">
-            <Bell className="h-4 w-4" strokeWidth={1.5} />
+          <div className="h-8 w-8 rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/22 bg-[#E7EFEA] dark:bg-[#0B231A] text-[#0B5D3E] dark:text-[#E8C66B] flex items-center justify-center shrink-0">
+            <MihrabBellIcon className="h-4 w-4" strokeWidth={1.75} />
           </div>
           <div className="min-w-0 flex-1 space-y-1">
-            <p className="text-xs font-semibold text-[#142019] dark:text-[#F1F5F3]">
+            <p className="text-xs font-semibold text-[#0D1914] dark:text-[#F3F6F4]">
               {khatma.toastPreview.title}
             </p>
-            <p className="text-xs text-[#5A6B62] dark:text-[#92A59B] leading-relaxed">
+            <p className="text-xs text-[#4A6257] dark:text-[#94ADA2] leading-relaxed">
               {khatma.toastPreview.body}
             </p>
             {khatma.toastPreview.action === 'kahf' && (
@@ -1115,7 +1122,7 @@ export default function App() {
                   khatma.dismissToast();
                   openSurah(18, 1);
                 }}
-                className="mt-1 inline-flex items-center rounded-lg bg-[#27784C] dark:bg-[#52B77F] px-3 py-1 text-[11px] font-semibold text-white dark:text-[#0A110E]"
+                className="mt-1 inline-flex items-center rounded-lg btn-3d-emerald px-3 py-1 text-[11px] font-semibold text-white"
               >
                 {t.openKahfBtn}
               </button>
@@ -1129,7 +1136,7 @@ export default function App() {
                   khatma.dismissToast();
                   navigateToRoute(target);
                 }}
-                className="mt-1 inline-flex items-center rounded-lg bg-[#27784C] dark:bg-[#52B77F] px-3 py-1 text-[11px] font-semibold text-white dark:text-[#0A110E]"
+                className="mt-1 inline-flex items-center rounded-lg btn-3d-emerald px-3 py-1 text-[11px] font-semibold text-white"
               >
                 {khatma.toastPreview.action === 'qibla' ? t.navQibla : t.navAdhkar}
               </button>
@@ -1139,9 +1146,9 @@ export default function App() {
             type="button"
             onClick={khatma.dismissToast}
             aria-label={t.closeWord}
-            className="p-1 rounded-full text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3]"
+            className="p-1 rounded-full text-[#4A6257] dark:text-[#94ADA2] hover:text-[#0D1914] dark:hover:text-[#F3F6F4]"
           >
-            <X className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <MihrabCloseIcon className="h-3.5 w-3.5" strokeWidth={1.75} />
           </button>
         </div>
       )}
@@ -1338,6 +1345,13 @@ export default function App() {
               missedWordKeys={voice.missedWordKeys}
               mistakePulseKey={voice.mistakePulseKey}
               onToggleFocusMode={() => setFocusMode((f) => !f)}
+              onToggleHifzMode={() => {
+                setHifzMode((prev) => {
+                  const next = !prev;
+                  if (!next) setRevealedAyahKeys(new Set());
+                  return next;
+                });
+              }}
               onToggleFirstWordHint={() => setHifzFirstWordHint((h) => !h)}
               onToggleRevealAyah={(key) =>
                 setRevealedAyahKeys((prev) => {
@@ -1451,6 +1465,8 @@ export default function App() {
         onUpdateTalqeen={player.updateTalqeen}
         onSkipTalqeenPause={player.skipTalqeenPause}
         onOpenInstall={() => navigateToRoute('download')}
+        subscribeMicLevels={voice.subscribeMicLevels}
+        onSimulateReciteStep={() => voice.simulateSpoken()}
       />
 
       <MobileBottomNav

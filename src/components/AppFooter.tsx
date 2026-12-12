@@ -23,7 +23,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
   return (
     <footer
       data-testid="app-footer"
-      className="border-t border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] mt-10 pt-7 pb-36 md:pb-24 px-4 sm:px-6"
+      className="border-t border-[#CFE0D6] dark:border-[#E8C66B]/14 bg-white dark:bg-[#080C0A] mt-10 pt-7 pb-36 md:pb-24 px-4 sm:px-6"
     >
       <div className="mx-auto max-w-5xl flex flex-col sm:flex-row sm:items-center justify-between gap-5">
         <div className="flex items-start sm:items-center gap-3">
@@ -34,13 +34,13 @@ export const AppFooter: React.FC<AppFooterProps> = ({
           <div className="space-y-0.5">
             <p
               data-testid="footer-developer-signature"
-              className="text-xs sm:text-sm font-semibold text-[#142019] dark:text-[#F1F5F3]"
+              className="text-xs sm:text-sm font-semibold text-[#0D1914] dark:text-[#F3F6F4]"
             >
               Mihrab Noor · مِحْرَاب النُّور
             </p>
             <p
               data-testid="footer-copyright"
-              className="text-xs text-[#5A6B62] dark:text-[#92A59B]"
+              className="text-xs text-[#4A6257] dark:text-[#94ADA2]"
             >
               {t.footerCopyright}
             </p>
@@ -55,7 +55,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
             type="button"
             data-testid="footer-intro-link"
             onClick={() => onNavigate('intro')}
-            className="text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3] transition-colors whitespace-nowrap"
+            className="text-[#4A6257] dark:text-[#94ADA2] hover:text-[#0D1914] dark:hover:text-[#F3F6F4] transition-colors whitespace-nowrap"
           >
             {lang === 'ar' ? 'حول التطبيق' : lang === 'fr' ? 'Présentation' : 'Intro'}
           </button>
@@ -64,7 +64,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
             type="button"
             data-testid="footer-privacy-link"
             onClick={() => onNavigate('privacy')}
-            className="text-[#27784C] dark:text-[#52B77F] hover:underline underline-offset-4 whitespace-nowrap font-semibold"
+            className="text-[#0B5D3E] dark:text-[#E8C66B] hover:underline underline-offset-4 whitespace-nowrap font-semibold"
           >
             {t.navPrivacy}
           </button>
@@ -74,7 +74,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
               type="button"
               data-testid="footer-download-link"
               onClick={() => onNavigate('download')}
-              className="text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3] transition-colors whitespace-nowrap"
+              className="text-[#4A6257] dark:text-[#94ADA2] hover:text-[#0D1914] dark:hover:text-[#F3F6F4] transition-colors whitespace-nowrap"
             >
               {t.downloadApkBtn}
             </button>
@@ -84,14 +84,14 @@ export const AppFooter: React.FC<AppFooterProps> = ({
             type="button"
             data-testid="footer-vault-link"
             onClick={() => onNavigate('vault')}
-            className="text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3] transition-colors whitespace-nowrap"
+            className="text-[#4A6257] dark:text-[#94ADA2] hover:text-[#0D1914] dark:hover:text-[#F3F6F4] transition-colors whitespace-nowrap"
           >
             {t.navVault}
           </button>
 
           <a
             href="mailto:enneguazabdo259@gmail.com"
-            className="text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3] transition-colors whitespace-nowrap"
+            className="text-[#4A6257] dark:text-[#94ADA2] hover:text-[#0D1914] dark:hover:text-[#F3F6F4] transition-colors whitespace-nowrap"
           >
             {lang === 'ar' ? 'تواصل' : 'Contact'}
           </a>

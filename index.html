@@ -16,24 +16,24 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#F4F7F5" />
+    <meta name="theme-color" content="#080C0A" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Mihrab Noor" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Scheherazade+New:wght@400;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Scheherazade+New:wght@400;600;700&display=swap"
       rel="stylesheet"
       media="print"
       onload="this.media='all'"
     />
     <noscript>
       <link
-        href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Scheherazade+New:wght@400;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Scheherazade+New:wght@400;600;700&display=swap"
         rel="stylesheet"
       />
     </noscript>
@@ -53,7 +53,7 @@
             document.head.appendChild(s);
           }
           var saved = localStorage.getItem('najm_theme') || localStorage.getItem('naghma_theme');
-          var theme = saved === 'dark' ? 'dark' : 'light';
+          var theme = saved === 'light' ? 'light' : 'dark';
           var root = document.documentElement;
           if (theme === 'dark') {
             root.classList.add('dark');
@@ -68,7 +68,7 @@
       })();
     </script>
   </head>
-  <body class="bg-[#F4F7F5] text-[#142019] dark:bg-[#0A110E] dark:text-[#F1F5F3] antialiased selection:bg-[#27784C]/15 dark:selection:bg-[#52B77F]/25">
+  <body class="bg-[#F3F7F4] text-[#0D1914] dark:bg-[#080C0A] dark:text-[#F3F6F4] antialiased selection:bg-[#0B5D3E]/18 dark:selection:bg-[#D4AF37]/28">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

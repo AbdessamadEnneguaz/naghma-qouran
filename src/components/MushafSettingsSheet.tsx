@@ -1,16 +1,4 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {
-  AudioLines,
-  BookOpen,
-  ChevronLeft,
-  ChevronRight,
-  Minus,
-  Moon,
-  Plus,
-  Sun,
-  Type,
-  X,
-} from 'lucide-react';
 import type {ReaderSettings} from '../types/quran';
 import {RECITERS} from '../data/reciters';
 import type {AppLang, Translations} from '../i18n/translations';
@@ -19,6 +7,18 @@ import {getReciterMonogram, localizeReciterSubtitle} from '../utils/reciterPicke
 import {computeSheetDragOffset, evaluateSwipeDismiss} from '../utils/swipeSheetLogic';
 import {triggerHaptic} from '../utils/haptics';
 import {ReciterPickerList} from './ReciterPickerList';
+import {
+  MihrabAudioLinesIcon,
+  MihrabBookIcon,
+  MihrabChevronLeftIcon,
+  MihrabChevronRightIcon,
+  MihrabCloseIcon,
+  MihrabMinusIcon,
+  MihrabMoonIcon,
+  MihrabPlusIcon,
+  MihrabSunIcon,
+  MihrabTypeIcon,
+} from './MihrabIcons';
 
 interface MushafSettingsSheetProps {
   isOpen: boolean;
@@ -142,23 +142,22 @@ export const MushafSettingsSheet: React.FC<MushafSettingsSheetProps> = ({
         e.stopPropagation();
         onClose();
       }}
-      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 p-0 md:p-6"
+      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/65 p-0 md:p-6"
     >
       <div
         ref={sheetRef}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg rounded-t-3xl md:rounded-2xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] pb-safe-bottom shadow-2xl overflow-hidden will-change-transform"
+        className="w-full max-w-lg rounded-t-3xl md:rounded-2xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-white dark:bg-[#0E1713] pb-safe-bottom shadow-2xl overflow-hidden will-change-transform"
       >
-        {/* Top Drag Handle Zone — Finger Swipe-Down to Dismiss */}
         <div
           data-testid="settings-drag-handle"
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={finishDrag}
           onPointerCancel={finishDrag}
-          className="touch-none select-none cursor-grab active:cursor-grabbing px-5 pt-3 pb-3.5 border-b border-[#E2EAE5] dark:border-[#1E2E26]"
+          className="touch-none select-none cursor-grab active:cursor-grabbing px-5 pt-3 pb-3.5 border-b border-[#CFE0D6] dark:border-[#E8C66B]/14"
         >
-          <div className="w-12 h-1 rounded-full bg-[#CBDAD0] dark:bg-[#243B30] mx-auto mb-3" />
+          <div className="w-12 h-1 rounded-full bg-[#9DB8AA] dark:bg-[#233D31] mx-auto mb-3" />
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               {showReciters && (
@@ -167,13 +166,13 @@ export const MushafSettingsSheet: React.FC<MushafSettingsSheetProps> = ({
                   data-testid="settings-reciters-back"
                   onClick={() => setShowReciters(false)}
                   aria-label="Back to settings"
-                  className="h-9 w-9 rounded-full surface-3d flex items-center justify-center text-[#27784C] dark:text-[#52B77F] shrink-0"
+                  className="h-9 w-9 rounded-full surface-3d flex items-center justify-center text-[#0B5D3E] dark:text-[#E8C66B] shrink-0"
                 >
-                  <ChevronLeft className="h-4 w-4 rtl:rotate-180" strokeWidth={2} />
+                  <MihrabChevronLeftIcon className="h-4 w-4 rtl:rotate-180" strokeWidth={2} />
                 </button>
               )}
               <div className="min-w-0">
-                <h2 className="text-base font-bold text-[#142019] dark:text-[#F1F5F3] truncate">
+                <h2 className="text-base font-bold text-[#0D1914] dark:text-[#F3F6F4] truncate">
                   {showReciters
                     ? lang === 'ar'
                       ? `اختيار القارئ (${numFmt(RECITERS.length)})`
@@ -182,7 +181,7 @@ export const MushafSettingsSheet: React.FC<MushafSettingsSheetProps> = ({
                         : `Select Reciter (${RECITERS.length})`
                     : t.quickSettingsTitle}
                 </h2>
-                <p className="text-[11px] text-[#5A6B62] dark:text-[#92A59B] truncate">
+                <p className="text-[11px] text-[#4A6257] dark:text-[#94ADA2] truncate">
                   {t.swipeDownToCloseHint}
                 </p>
               </div>
@@ -192,9 +191,9 @@ export const MushafSettingsSheet: React.FC<MushafSettingsSheetProps> = ({
               data-testid="settings-close-btn"
               onClick={onClose}
               aria-label={t.closeWord}
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-[#5A6B62] dark:text-[#92A59B] hover:bg-[#EAF1EC] dark:hover:bg-[#1E3229] transition-colors shrink-0"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-[#4A6257] dark:text-[#94ADA2] hover:bg-[#E7EFEA] dark:hover:bg-[#14231C] transition-colors shrink-0"
             >
-              <X className="h-5 w-5" strokeWidth={1.5} />
+              <MihrabCloseIcon className="h-5 w-5" strokeWidth={1.5} />
             </button>
           </div>
         </div>
@@ -212,21 +211,20 @@ export const MushafSettingsSheet: React.FC<MushafSettingsSheetProps> = ({
             />
           </div>
         ) : (
-          /* 4 Big Interactive 3D Touch-Friendly Reader Controls */
           <div className="p-4 sm:p-5 space-y-3">
-            {/* 1. Font Size (- / + large tactile 3D card) */}
+            {/* 1. Font Size */}
             <div className="min-h-[76px] rounded-2xl surface-3d px-4 py-3 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <span className="h-11 w-11 rounded-xl btn-3d-emerald text-white flex items-center justify-center shrink-0">
-                  <Type className="h-5 w-5" strokeWidth={1.75} />
+                <span className="h-11 w-11 rounded-xl btn-3d-emerald text-[#F3F6F4] flex items-center justify-center shrink-0">
+                  <MihrabTypeIcon className="h-5 w-5" strokeWidth={1.75} />
                 </span>
                 <div className="min-w-0">
-                  <div className="text-sm font-bold text-[#142019] dark:text-[#F1F5F3] truncate">
+                  <div className="text-sm font-bold text-[#0D1914] dark:text-[#F3F6F4] truncate">
                     {t.fontSizeLabel}
                   </div>
                   <div
                     data-testid="settings-font-size-value"
-                    className="text-xs font-semibold text-[#27784C] dark:text-[#52B77F] tabular-nums"
+                    className="text-xs font-semibold text-[#0B5D3E] dark:text-[#E8C66B] tabular-nums"
                   >
                     {numFmt(settings.fontSize)} px ·{' '}
                     {lang === 'ar'
@@ -249,9 +247,9 @@ export const MushafSettingsSheet: React.FC<MushafSettingsSheetProps> = ({
                       fontSize: Math.max(MIN_FONT_SIZE, settings.fontSize - 2),
                     })
                   }
-                  className="min-h-[44px] min-w-[44px] rounded-xl surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3] disabled:opacity-35 flex items-center justify-center"
+                  className="min-h-[44px] min-w-[44px] rounded-xl surface-3d surface-3d-interactive text-[#0D1914] dark:text-[#F3F6F4] disabled:opacity-35 flex items-center justify-center"
                 >
-                  <Minus className="h-4 w-4" strokeWidth={1.75} />
+                  <MihrabMinusIcon className="h-4 w-4" strokeWidth={1.75} />
                 </button>
                 <button
                   type="button"
@@ -263,14 +261,14 @@ export const MushafSettingsSheet: React.FC<MushafSettingsSheetProps> = ({
                       fontSize: Math.min(MAX_FONT_SIZE, settings.fontSize + 2),
                     })
                   }
-                  className="min-h-[44px] min-w-[44px] rounded-xl surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3] disabled:opacity-35 flex items-center justify-center"
+                  className="min-h-[44px] min-w-[44px] rounded-xl surface-3d surface-3d-interactive text-[#0D1914] dark:text-[#F3F6F4] disabled:opacity-35 flex items-center justify-center"
                 >
-                  <Plus className="h-4 w-4" strokeWidth={1.75} />
+                  <MihrabPlusIcon className="h-4 w-4" strokeWidth={1.75} />
                 </button>
               </div>
             </div>
 
-            {/* 2. Riwayah (حفص / ورش) Big 3D Square Tiles */}
+            {/* 2. Riwayah (حفص / ورش) */}
             <div className="grid grid-cols-2 gap-3">
               {(
                 [
@@ -302,21 +300,21 @@ export const MushafSettingsSheet: React.FC<MushafSettingsSheetProps> = ({
                     }}
                     className={`min-h-[84px] rounded-2xl p-3.5 flex flex-col justify-between gap-2 text-start tactile-press ${
                       active
-                        ? 'emerald-3d-hero led-backdrop text-white'
-                        : 'surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3]'
+                        ? 'emerald-3d-hero led-backdrop text-[#F3F6F4]'
+                        : 'surface-3d surface-3d-interactive text-[#0D1914] dark:text-[#F3F6F4]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
                           active
-                            ? 'bg-white/20 text-white'
-                            : 'led-icon-tile text-[#27784C] dark:text-[#52B77F]'
+                            ? 'bg-[#F3F6F4]/16 text-[#E8C66B]'
+                            : 'led-icon-tile text-[#0B5D3E] dark:text-[#E8C66B]'
                         }`}
                       >
-                        <BookOpen className="h-5 w-5" strokeWidth={1.75} />
+                        <MihrabBookIcon className="h-5 w-5" strokeWidth={1.75} />
                       </span>
-                      <span className="font-quran-scheherazade text-xl font-bold leading-none">
+                      <span className="font-quran-scheherazade text-xl font-bold leading-none text-current">
                         {opt.titleAr}
                       </span>
                     </div>
@@ -324,7 +322,7 @@ export const MushafSettingsSheet: React.FC<MushafSettingsSheetProps> = ({
                       <div className="text-xs font-bold leading-tight">{opt.titleEn}</div>
                       <div
                         className={`text-[10.5px] leading-snug ${
-                          active ? 'text-white/85' : 'text-[#5A6B62] dark:text-[#92A59B]'
+                          active ? 'text-[#F3F6F4]/80' : 'text-[#4A6257] dark:text-[#94ADA2]'
                         }`}
                       >
                         {lang === 'ar' ? opt.descAr : opt.descEn}
@@ -335,7 +333,7 @@ export const MushafSettingsSheet: React.FC<MushafSettingsSheetProps> = ({
               })}
             </div>
 
-            {/* 3. Theme Toggle Big 3D Square Tiles */}
+            {/* 3. Theme Toggle Tiles */}
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
@@ -346,18 +344,18 @@ export const MushafSettingsSheet: React.FC<MushafSettingsSheetProps> = ({
                 }}
                 className={`min-h-[80px] rounded-2xl p-3.5 flex items-center gap-3 text-start tactile-press ${
                   settings.theme === 'light'
-                    ? 'emerald-3d-hero led-backdrop text-white'
-                    : 'surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3]'
+                    ? 'emerald-3d-hero led-backdrop text-[#F3F6F4]'
+                    : 'surface-3d surface-3d-interactive text-[#0D1914] dark:text-[#F3F6F4]'
                 }`}
               >
                 <span
                   className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
                     settings.theme === 'light'
-                      ? 'bg-white/20 text-white'
-                      : 'led-icon-tile text-[#27784C] dark:text-[#52B77F]'
+                      ? 'bg-[#F3F6F4]/16 text-[#E8C66B]'
+                      : 'led-icon-tile text-[#0B5D3E] dark:text-[#E8C66B]'
                   }`}
                 >
-                  <Sun className="h-5 w-5" strokeWidth={1.75} />
+                  <MihrabSunIcon className="h-5 w-5" strokeWidth={1.75} />
                 </span>
                 <span className="text-xs sm:text-sm font-bold leading-tight">
                   {t.themeWarmDay}
@@ -373,18 +371,18 @@ export const MushafSettingsSheet: React.FC<MushafSettingsSheetProps> = ({
                 }}
                 className={`min-h-[80px] rounded-2xl p-3.5 flex items-center gap-3 text-start tactile-press ${
                   settings.theme === 'dark'
-                    ? 'emerald-3d-hero led-backdrop text-white'
-                    : 'surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3]'
+                    ? 'emerald-3d-hero led-backdrop text-[#F3F6F4]'
+                    : 'surface-3d surface-3d-interactive text-[#0D1914] dark:text-[#F3F6F4]'
                 }`}
               >
                 <span
                   className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
                     settings.theme === 'dark'
-                      ? 'bg-white/20 text-white'
-                      : 'led-icon-tile text-[#27784C] dark:text-[#52B77F]'
+                      ? 'bg-[#F3F6F4]/16 text-[#E8C66B]'
+                      : 'led-icon-tile text-[#0B5D3E] dark:text-[#E8C66B]'
                   }`}
                 >
-                  <Moon className="h-5 w-5" strokeWidth={1.75} />
+                  <MihrabMoonIcon className="h-5 w-5" strokeWidth={1.75} />
                 </span>
                 <span className="text-xs sm:text-sm font-bold leading-tight">
                   {t.themeNightComfort}
@@ -392,7 +390,7 @@ export const MushafSettingsSheet: React.FC<MushafSettingsSheetProps> = ({
               </button>
             </div>
 
-            {/* 4. Prominent Reciter Showcase Card (Opens Big Reciter Cards List) */}
+            {/* 4. Active Reciter Showcase Card */}
             <button
               type="button"
               data-testid="settings-reciter-select"
@@ -402,23 +400,23 @@ export const MushafSettingsSheet: React.FC<MushafSettingsSheetProps> = ({
               }}
               className="w-full min-h-[76px] rounded-2xl surface-3d surface-3d-interactive tactile-press p-3.5 flex items-center gap-3.5 text-start"
             >
-              <span className="h-12 w-12 rounded-2xl btn-3d-emerald text-white flex items-center justify-center font-bold text-sm shrink-0">
-                <AudioLines className="h-5 w-5" strokeWidth={1.85} />
+              <span className="h-12 w-12 rounded-2xl btn-3d-emerald text-[#F3F6F4] flex items-center justify-center font-bold text-sm shrink-0">
+                <MihrabAudioLinesIcon className="h-5 w-5" strokeWidth={1.85} />
               </span>
               <div className="min-w-0 flex-1 space-y-0.5">
-                <div className="text-[11px] font-semibold text-[#27784C] dark:text-[#52B77F]">
+                <div className="text-[11px] font-semibold text-[#0B5D3E] dark:text-[#E8C66B]">
                   {t.reciterSelectLabel} ({numFmt(RECITERS.length)}) ·{' '}
                   {getReciterMonogram(activeReciter.nameEn)}
                 </div>
-                <div className="text-sm font-bold text-[#142019] dark:text-[#F1F5F3] truncate">
+                <div className="text-sm font-bold text-[#0D1914] dark:text-[#F3F6F4] truncate">
                   {lang === 'ar' ? activeReciter.nameAr : activeReciter.nameEn}
                 </div>
-                <div className="text-[11px] text-[#5A6B62] dark:text-[#92A59B] truncate">
+                <div className="text-[11px] text-[#4A6257] dark:text-[#94ADA2] truncate">
                   {localizeReciterSubtitle(activeReciter, lang)}
                 </div>
               </div>
-              <span className="h-8 w-8 rounded-full border border-[#27784C]/25 dark:border-[#52B77F]/30 text-[#27784C] dark:text-[#52B77F] flex items-center justify-center shrink-0">
-                <ChevronRight className="h-4 w-4 rtl:rotate-180" strokeWidth={2} />
+              <span className="h-8 w-8 rounded-full border border-[#0B5D3E]/28 dark:border-[#E8C66B]/30 text-[#0B5D3E] dark:text-[#E8C66B] flex items-center justify-center shrink-0">
+                <MihrabChevronRightIcon className="h-4 w-4 rtl:rotate-180" strokeWidth={2} />
               </span>
             </button>
           </div>

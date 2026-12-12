@@ -1,5 +1,11 @@
 import React from 'react';
-import {CheckCircle2, Download, Share, Smartphone, X} from 'lucide-react';
+import {
+  MihrabCheckCircleIcon,
+  MihrabCloseIcon,
+  MihrabDownloadIcon,
+  MihrabShareIcon,
+  MihrabSmartphoneIcon,
+} from './MihrabIcons';
 import type {AppLang, Translations} from '../i18n/translations';
 import {getApkDownloadUrl} from '../hooks/usePWAInstall';
 import {DEFAULT_APK_FILENAME, DEFAULT_APK_SIZE_BYTES, formatApkSizeMb} from '../utils/apkHelpers';
@@ -32,14 +38,14 @@ export const InstallModal: React.FC<InstallModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4"
       role="dialog"
       aria-modal="true"
       aria-label={t.installAppTitle}
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-md rounded-2xl border border-[#CFE0D6] dark:border-[#E8C66B]/20 bg-white dark:bg-[#0E1713] p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
@@ -49,10 +55,10 @@ export const InstallModal: React.FC<InstallModalProps> = ({
               className="h-11 w-11 rounded-xl shrink-0"
             />
             <div>
-              <h3 className="text-base font-semibold text-[#142019] dark:text-[#F1F5F3]">
+              <h3 className="text-base font-semibold text-[#0D1914] dark:text-[#F3F6F4]">
                 {t.installAppTitle}
               </h3>
-              <p className="text-xs text-[#5A6B62] dark:text-[#92A59B]">
+              <p className="text-xs text-[#4A6257] dark:text-[#94ADA2]">
                 Android APK · PWA · iOS
               </p>
             </div>
@@ -61,40 +67,40 @@ export const InstallModal: React.FC<InstallModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close install modal"
-            className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-full text-[#5A6B62] dark:text-[#92A59B] hover:bg-[#EAF1EC] dark:hover:bg-[#1E3229]"
+            className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-full text-[#4A6257] dark:text-[#94ADA2] hover:bg-[#E7EFEA] dark:hover:bg-[#14231C]"
           >
-            <X className="h-4.5 w-4.5" strokeWidth={1.5} />
+            <MihrabCloseIcon className="h-4.5 w-4.5" strokeWidth={1.75} />
           </button>
         </div>
 
         {isInstalled ? (
-          <div className="rounded-xl border border-[#27784C]/30 dark:border-[#52B77F]/35 bg-[#27784C]/8 dark:bg-[#52B77F]/12 p-4 flex items-center gap-3 text-sm text-[#27784C] dark:text-[#52B77F] font-medium">
-            <CheckCircle2 className="h-5 w-5 shrink-0" strokeWidth={1.5} />
+          <div className="rounded-xl border border-[#0B5D3E]/30 dark:border-[#E8C66B]/30 bg-[#0B5D3E]/10 dark:bg-[#0D563D]/35 p-4 flex items-center gap-3 text-sm text-[#0B5D3E] dark:text-[#E8C66B] font-medium">
+            <MihrabCheckCircleIcon className="h-5 w-5 shrink-0" strokeWidth={1.6} />
             <span>{t.installedStandalone}</span>
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] p-4 space-y-3">
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#142019] dark:text-[#F1F5F3]">
-                <Smartphone className="h-4 w-4 text-[#27784C] dark:text-[#52B77F] shrink-0" strokeWidth={1.5} />
+            <div className="rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-[#F3F7F4] dark:bg-[#14231C] p-4 space-y-3">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#0D1914] dark:text-[#F3F6F4]">
+                <MihrabSmartphoneIcon className="h-4 w-4 text-[#0B5D3E] dark:text-[#E8C66B] shrink-0" strokeWidth={1.6} />
                 <span>{t.downloadApkTitle}</span>
               </div>
-              <p className="text-xs text-[#5A6B62] dark:text-[#92A59B] leading-relaxed">
+              <p className="text-xs text-[#4A6257] dark:text-[#94ADA2] leading-relaxed">
                 {t.downloadApkDesc}
               </p>
               <a
                 href={apkUrl}
                 download={DEFAULT_APK_FILENAME}
                 type="application/vnd.android.package-archive"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#27784C] dark:bg-[#52B77F] hover:opacity-90 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white dark:text-[#0A110E] transition-opacity"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl btn-3d-emerald px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-opacity"
               >
-                <Download className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                <MihrabDownloadIcon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                 <span>{t.downloadApkCta}</span>
                 <span className="text-xs opacity-90 tabular-nums" dir="ltr">
                   ({formatApkSizeMb(DEFAULT_APK_SIZE_BYTES)})
                 </span>
               </a>
-              <ol className="space-y-1.5 text-[11px] sm:text-xs text-[#5A6B62] dark:text-[#92A59B] pt-1">
+              <ol className="space-y-1.5 text-[11px] sm:text-xs text-[#4A6257] dark:text-[#94ADA2] pt-1">
                 <li>{t.apkStep1}</li>
                 <li>{t.apkStep2}</li>
                 <li>{t.apkStep3}</li>
@@ -102,8 +108,8 @@ export const InstallModal: React.FC<InstallModalProps> = ({
             </div>
 
             {isInstallable ? (
-              <div className="space-y-2.5 pt-1 border-t border-[#E2EAE5] dark:border-[#1E2E26]">
-                <p className="text-xs text-[#5A6B62] dark:text-[#92A59B] leading-relaxed">
+              <div className="space-y-2.5 pt-1 border-t border-[#CFE0D6] dark:border-[#E8C66B]/16">
+                <p className="text-xs text-[#4A6257] dark:text-[#94ADA2] leading-relaxed">
                   {t.installAppDesc}
                 </p>
                 <button
@@ -112,15 +118,15 @@ export const InstallModal: React.FC<InstallModalProps> = ({
                     const ok = await onTriggerNativeInstall();
                     if (ok) onClose();
                   }}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#142019] dark:text-[#F1F5F3] hover:border-[#27784C] dark:hover:border-[#52B77F] transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#0D1914] dark:text-[#F3F6F4] hover:border-[#0B5D3E] dark:hover:border-[#E8C66B] transition-colors"
                 >
-                  <Download className="h-4 w-4 text-[#27784C] dark:text-[#52B77F]" strokeWidth={1.5} />
+                  <MihrabDownloadIcon className="h-4 w-4 text-[#0B5D3E] dark:text-[#E8C66B]" strokeWidth={1.6} />
                   <span>{t.installNowBtn}</span>
                 </button>
               </div>
             ) : isIOS ? (
-              <div className="space-y-2 pt-2 border-t border-[#E2EAE5] dark:border-[#1E2E26] text-xs text-[#5A6B62] dark:text-[#92A59B]">
-                <p className="font-semibold text-[#142019] dark:text-[#F1F5F3]">
+              <div className="space-y-2 pt-2 border-t border-[#CFE0D6] dark:border-[#E8C66B]/16 text-xs text-[#4A6257] dark:text-[#94ADA2]">
+                <p className="font-semibold text-[#0D1914] dark:text-[#F3F6F4]">
                   {lang === 'ar'
                     ? 'التثبيت على iPhone أو iPad (متصفح Safari):'
                     : 'Install on iPhone or iPad (Safari):'}
@@ -128,7 +134,7 @@ export const InstallModal: React.FC<InstallModalProps> = ({
                 <ol className="space-y-1.5">
                   <li className="flex items-center gap-1.5">
                     <span>{lang === 'ar' ? '١. اضغط على زر المشاركة' : '1. Tap the'}</span>
-                    <Share className="h-3.5 w-3.5 inline text-[#27784C] dark:text-[#52B77F]" strokeWidth={1.5} />
+                    <MihrabShareIcon className="h-3.5 w-3.5 inline text-[#0B5D3E] dark:text-[#E8C66B]" strokeWidth={1.6} />
                     <strong>Share</strong>
                   </li>
                   <li>
@@ -144,7 +150,7 @@ export const InstallModal: React.FC<InstallModalProps> = ({
                 </ol>
               </div>
             ) : (
-              <div className="space-y-2 pt-2 border-t border-[#E2EAE5] dark:border-[#1E2E26] text-xs text-[#5A6B62] dark:text-[#92A59B]">
+              <div className="space-y-2 pt-2 border-t border-[#CFE0D6] dark:border-[#E8C66B]/16 text-xs text-[#4A6257] dark:text-[#94ADA2]">
                 <p className="leading-relaxed">{t.installAppDesc}</p>
                 <ul className="space-y-1.5">
                   <li>
@@ -168,3 +174,4 @@ export const InstallModal: React.FC<InstallModalProps> = ({
     </div>
   );
 };
+

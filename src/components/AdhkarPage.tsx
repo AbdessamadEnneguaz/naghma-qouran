@@ -1,12 +1,12 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  MoonStar,
-  RotateCcw,
-  Sparkles,
-} from 'lucide-react';
+  MihrabCheckCircleIcon,
+  MihrabChevronLeftIcon,
+  MihrabChevronRightIcon,
+  MihrabCrescentIcon,
+  MihrabRotateCcwIcon,
+  MihrabSparklesIcon,
+} from './MihrabIcons';
 import {ADHKAR_ITEMS, getDefaultAdhkarPeriod} from '../data/adhkarData';
 import type {AdhkarCategory} from '../types/quran';
 import type {AppLang, Translations} from '../i18n/translations';
@@ -121,16 +121,16 @@ export const AdhkarPage: React.FC<AdhkarPageProps> = ({lang, t}) => {
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-6 sm:pt-8 pb-8 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2EAE5] dark:border-[#1E2E26] pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#CFE0D6] dark:border-[#E8C66B]/16 pb-4">
         <div className="flex items-center gap-3">
-          <div className="h-11 w-11 rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] text-[#27784C] dark:text-[#52B77F] flex items-center justify-center shrink-0">
-            <MoonStar className="h-5 w-5" strokeWidth={1.5} />
+          <div className="h-11 w-11 rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-white dark:bg-[#0E1713] text-[#0B5D3E] dark:text-[#E8C66B] flex items-center justify-center shrink-0">
+            <MihrabCrescentIcon className="h-5 w-5" strokeWidth={1.6} />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-semibold text-[#142019] dark:text-[#F1F5F3]">
+            <h1 className="text-xl sm:text-2xl font-semibold text-[#0D1914] dark:text-[#F3F6F4]">
               {t.adhkarTitle}
             </h1>
-            <p className="text-xs sm:text-sm text-[#5A6B62] dark:text-[#92A59B] tabular-nums">
+            <p className="text-xs sm:text-sm text-[#4A6257] dark:text-[#94ADA2] tabular-nums">
               {numFmt(completedInCategory)} / {numFmt(items.length)} {t.completedWord} ·{' '}
               {t.tapToCountHint}
             </p>
@@ -138,7 +138,7 @@ export const AdhkarPage: React.FC<AdhkarPageProps> = ({lang, t}) => {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#EAF1EC] dark:bg-[#15241D] border border-[#E2EAE5] dark:border-[#1E2E26]">
+          <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#E7EFEA] dark:bg-[#14231C] border border-[#CFE0D6] dark:border-[#E8C66B]/18">
             {categories.map((cat) => (
               <button
                 key={cat.id}
@@ -146,8 +146,8 @@ export const AdhkarPage: React.FC<AdhkarPageProps> = ({lang, t}) => {
                 onClick={() => handleCategorySwitch(cat.id)}
                 className={`py-1.5 px-3.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
                   category === cat.id
-                    ? 'bg-[#27784C] dark:bg-[#52B77F] text-white dark:text-[#0A110E]'
-                    : 'text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3]'
+                    ? 'btn-3d-emerald text-white'
+                    : 'text-[#4A6257] dark:text-[#94ADA2] hover:text-[#0D1914] dark:hover:text-[#F3F6F4]'
                 }`}
               >
                 {cat.label}
@@ -160,9 +160,9 @@ export const AdhkarPage: React.FC<AdhkarPageProps> = ({lang, t}) => {
             onClick={handleResetCategory}
             title={t.resetAdhkarBtn}
             aria-label={t.resetAdhkarBtn}
-            className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] text-[#5A6B62] dark:text-[#92A59B] hover:text-[#27784C] dark:hover:text-[#52B77F] transition-colors"
+            className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-white dark:bg-[#0E1713] text-[#4A6257] dark:text-[#94ADA2] hover:text-[#0B5D3E] dark:hover:text-[#E8C66B] transition-colors"
           >
-            <RotateCcw className="h-4 w-4" strokeWidth={1.5} />
+            <MihrabRotateCcwIcon className="h-4 w-4" strokeWidth={1.6} />
           </button>
         </div>
       </div>
@@ -173,13 +173,13 @@ export const AdhkarPage: React.FC<AdhkarPageProps> = ({lang, t}) => {
             type="button"
             data-testid="adhkar-tap-card"
             onClick={handleTapDhikr}
-            className={`w-full text-start rounded-2xl border p-5 sm:p-8 transition-colors active:scale-[0.99] space-y-6 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#27784C] dark:focus-visible:ring-[#52B77F] ${
+            className={`w-full text-start rounded-2xl border p-5 sm:p-8 transition-colors active:scale-[0.99] space-y-6 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0B5D3E] dark:focus-visible:ring-[#E8C66B] ${
               isDone
-                ? 'border-[#27784C]/40 dark:border-[#52B77F]/45 bg-[#27784C]/5 dark:bg-[#52B77F]/10'
-                : 'border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] hover:border-[#27784C]/35 dark:hover:border-[#52B77F]/35'
+                ? 'border-[#0B5D3E]/40 dark:border-[#E8C66B]/45 bg-[#0B5D3E]/6 dark:bg-[#0D563D]/25'
+                : 'border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-white dark:bg-[#0E1713] hover:border-[#0B5D3E]/35 dark:hover:border-[#E8C66B]/35'
             }`}
           >
-            <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#27784C] dark:text-[#52B77F] tabular-nums">
+            <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#0B5D3E] dark:text-[#E8C66B] tabular-nums">
               <span>{lang === 'ar' ? currentItem.titleAr : currentItem.titleEn}</span>
               <span>
                 {numFmt(safeIdx + 1)} / {numFmt(items.length)}
@@ -188,25 +188,25 @@ export const AdhkarPage: React.FC<AdhkarPageProps> = ({lang, t}) => {
 
             <p
               dir="rtl"
-              className="font-quran-amiri text-2xl sm:text-[32px] leading-[2.25] tracking-normal text-[#142019] dark:text-[#F1F5F3] text-right whitespace-pre-line"
+              className="font-quran-amiri text-2xl sm:text-[32px] leading-[2.25] tracking-normal text-[#0D1914] dark:text-[#F2D584] dark:quran-gold-glow text-right whitespace-pre-line"
             >
               {currentItem.arabic}
             </p>
 
             {lang !== 'ar' && (
-              <div className="space-y-1.5 border-t border-[#E2EAE5] dark:border-[#1E2E26] pt-3.5">
-                <p className="text-xs italic text-[#27784C] dark:text-[#52B77F]">
+              <div className="space-y-1.5 border-t border-[#CFE0D6] dark:border-[#E8C66B]/16 pt-3.5">
+                <p className="text-xs italic text-[#0B5D3E] dark:text-[#E8C66B]">
                   {currentItem.transliteration}
                 </p>
-                <p className="text-xs sm:text-sm leading-relaxed text-[#5A6B62] dark:text-[#A1A1AA]">
+                <p className="text-xs sm:text-sm leading-relaxed text-[#4A6257] dark:text-[#94ADA2]">
                   {currentItem.translation}
                 </p>
               </div>
             )}
 
-            <div className="flex items-center justify-between gap-4 pt-4 border-t border-[#E2EAE5] dark:border-[#1E2E26]">
-              <div className="text-xs sm:text-sm text-[#5A6B62] dark:text-[#92A59B] space-y-1 min-w-0">
-                <div className="font-semibold text-[#27784C] dark:text-[#52B77F]">
+            <div className="flex items-center justify-between gap-4 pt-4 border-t border-[#CFE0D6] dark:border-[#E8C66B]/16">
+              <div className="text-xs sm:text-sm text-[#4A6257] dark:text-[#94ADA2] space-y-1 min-w-0">
+                <div className="font-semibold text-[#0B5D3E] dark:text-[#E8C66B]">
                   {lang === 'ar' ? currentItem.virtueAr : currentItem.virtueEn}
                 </div>
                 <div>{isDone ? t.dhikrCompletedHint : t.tapToCountHint}</div>
@@ -221,7 +221,7 @@ export const AdhkarPage: React.FC<AdhkarPageProps> = ({lang, t}) => {
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="5"
-                    className="text-[#E2EAE5] dark:text-[#1E2E26]"
+                    className="text-[#CFE0D6] dark:text-[#14231C]"
                   />
                   <circle
                     cx="48"
@@ -233,17 +233,17 @@ export const AdhkarPage: React.FC<AdhkarPageProps> = ({lang, t}) => {
                     strokeLinecap="round"
                     strokeDasharray={ringCirc}
                     strokeDashoffset={ringOffset}
-                    className="transition-all duration-200 text-[#27784C] dark:text-[#52B77F]"
+                    className="transition-all duration-200 text-[#0B5D3E] dark:text-[#E8C66B]"
                   />
                 </svg>
                 <div
                   data-testid="adhkar-counter-value"
                   className="absolute inset-0 flex flex-col items-center justify-center tabular-nums"
                 >
-                  <span className="text-lg font-semibold text-[#142019] dark:text-[#F1F5F3]">
+                  <span className="text-lg font-semibold text-[#0D1914] dark:text-[#F3F6F4]">
                     {numFmt(currentCount)}
                   </span>
-                  <span className="text-[11px] text-[#5A6B62] dark:text-[#92A59B]">
+                  <span className="text-[11px] text-[#4A6257] dark:text-[#94ADA2]">
                     / {numFmt(currentItem.targetCount)}
                   </span>
                 </div>
@@ -256,14 +256,14 @@ export const AdhkarPage: React.FC<AdhkarPageProps> = ({lang, t}) => {
               type="button"
               disabled={safeIdx === 0}
               onClick={() => setActiveIdx((i) => Math.max(0, i - 1))}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] px-4 py-2 text-xs sm:text-sm font-semibold text-[#142019] dark:text-[#F1F5F3] disabled:opacity-35"
+              className="inline-flex items-center gap-1 rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-white dark:bg-[#0E1713] px-4 py-2 text-xs sm:text-sm font-semibold text-[#0D1914] dark:text-[#F3F6F4] disabled:opacity-35"
             >
-              <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
+              <MihrabChevronLeftIcon className="h-4 w-4" strokeWidth={1.75} />
               <span>{t.prevWord}</span>
             </button>
 
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5A6B62] dark:text-[#92A59B] tabular-nums">
-              <Sparkles className="h-3.5 w-3.5 text-[#27784C] dark:text-[#52B77F]" strokeWidth={1.5} />
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4A6257] dark:text-[#94ADA2] tabular-nums">
+              <MihrabSparklesIcon className="h-3.5 w-3.5 text-[#0B5D3E] dark:text-[#E8C66B]" strokeWidth={1.6} />
               <span>
                 {completedInCategory === items.length
                   ? t.allAdhkarDone
@@ -275,15 +275,15 @@ export const AdhkarPage: React.FC<AdhkarPageProps> = ({lang, t}) => {
               type="button"
               disabled={safeIdx >= items.length - 1}
               onClick={() => setActiveIdx((i) => Math.min(items.length - 1, i + 1))}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] px-4 py-2 text-xs sm:text-sm font-semibold text-[#142019] dark:text-[#F1F5F3] disabled:opacity-35"
+              className="inline-flex items-center gap-1 rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-white dark:bg-[#0E1713] px-4 py-2 text-xs sm:text-sm font-semibold text-[#0D1914] dark:text-[#F3F6F4] disabled:opacity-35"
             >
               <span>{t.nextWord}</span>
-              <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
+              <MihrabChevronRightIcon className="h-4 w-4" strokeWidth={1.75} />
             </button>
           </div>
         </div>
 
-        <div className="lg:col-span-4 rounded-2xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] p-3.5 space-y-1.5">
+        <div className="lg:col-span-4 rounded-2xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-white dark:bg-[#0E1713] p-3.5 space-y-1.5">
           {items.map((item, idx) => {
             const c = counts[item.id] || 0;
             const itemDone = c >= item.targetCount;
@@ -295,20 +295,20 @@ export const AdhkarPage: React.FC<AdhkarPageProps> = ({lang, t}) => {
                 onClick={() => setActiveIdx(idx)}
                 className={`w-full text-start rounded-xl px-3.5 py-2.5 border transition-colors flex items-center justify-between gap-2.5 ${
                   isSelected
-                    ? 'border-[#27784C] dark:border-[#52B77F] bg-[#27784C]/8 dark:bg-[#52B77F]/12 text-[#142019] dark:text-[#F1F5F3]'
-                    : 'border-transparent hover:bg-[#F4F7F5] dark:hover:bg-[#15241D] text-[#5A6B62] dark:text-[#92A59B]'
+                    ? 'border-[#0B5D3E] dark:border-[#E8C66B] bg-[#0B5D3E]/10 dark:bg-[#0D563D]/35 text-[#0D1914] dark:text-[#F3F6F4]'
+                    : 'border-transparent hover:bg-[#F3F7F4] dark:hover:bg-[#14231C] text-[#4A6257] dark:text-[#94ADA2]'
                 }`}
               >
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold truncate text-[#142019] dark:text-[#F1F5F3]">
+                  <div className="text-xs font-semibold truncate text-[#0D1914] dark:text-[#F3F6F4]">
                     {numFmt(idx + 1)}. {lang === 'ar' ? item.titleAr : item.titleEn}
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0 text-xs tabular-nums">
                   {itemDone && (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[#27784C] dark:text-[#52B77F]" strokeWidth={1.5} />
+                    <MihrabCheckCircleIcon className="h-3.5 w-3.5 text-[#0B5D3E] dark:text-[#E8C66B]" strokeWidth={1.75} />
                   )}
-                  <span className={itemDone ? 'text-[#27784C] dark:text-[#52B77F] font-semibold' : ''}>
+                  <span className={itemDone ? 'text-[#0B5D3E] dark:text-[#E8C66B] font-semibold' : ''}>
                     {numFmt(c)}/{numFmt(item.targetCount)}
                   </span>
                 </div>

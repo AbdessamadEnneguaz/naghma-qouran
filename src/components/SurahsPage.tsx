@@ -1,5 +1,10 @@
 import React, {useMemo, useState} from 'react';
-import {Play, Search, Trash2, X} from 'lucide-react';
+import {
+  MihrabCloseIcon,
+  MihrabPlayIcon,
+  MihrabSearchIcon,
+  MihrabTrashIcon,
+} from './MihrabIcons';
 import type {
   BookmarkCategory,
   BookmarkEntry,
@@ -38,16 +43,16 @@ const BM_CAT_STYLES: Record<
   {dotClass: string; badgeClass: string}
 > = {
   wird: {
-    dotClass: 'bg-[#27784C] dark:bg-[#52B77F]',
-    badgeClass: 'text-[#27784C] dark:text-[#52B77F]',
+    dotClass: 'bg-[#0B5D3E] dark:bg-[#10B981]',
+    badgeClass: 'text-[#0B5D3E] dark:text-[#34D399]',
   },
   memorization: {
-    dotClass: 'bg-[#27784C] dark:bg-[#34D399]',
-    badgeClass: 'text-[#27784C] dark:text-[#34D399]',
+    dotClass: 'bg-[#B58927] dark:bg-[#E8C66B]',
+    badgeClass: 'text-[#B58927] dark:text-[#E8C66B]',
   },
   favorites: {
-    dotClass: 'bg-[#5A6B62] dark:text-[#A1A1AA]',
-    badgeClass: 'text-[#5A6B62] dark:text-[#A1A1AA]',
+    dotClass: 'bg-[#4A6257] dark:bg-[#94ADA2]',
+    badgeClass: 'text-[#4A6257] dark:text-[#94ADA2]',
   },
 };
 
@@ -102,9 +107,9 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-6 sm:pt-8 pb-8 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#E2EAE5] dark:border-[#1E2E26] pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#CFE0D6] dark:border-[#E8C66B]/14 pb-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#142019] dark:text-[#F1F5F3]">
+          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#0D1914] dark:text-[#F3F6F4]">
             {t.navSurahs} ·{' '}
             {lang === 'ar'
               ? 'الفهرس الكامل'
@@ -112,7 +117,7 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
                 ? 'Répertoire complet'
                 : 'Complete Directory'}
           </h1>
-          <p className="text-xs sm:text-sm text-[#5A6B62] dark:text-[#92A59B] mt-0.5 tabular-nums">
+          <p className="text-xs sm:text-sm text-[#4A6257] dark:text-[#94ADA2] mt-0.5 tabular-nums">
             {lang === 'ar'
               ? '١١٤ سورة · ٣٠ جزءاً · يفتح كل اختيار على صفحته الدقيقة في المصحف'
               : lang === 'fr'
@@ -121,14 +126,14 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-[#EAF1EC] dark:bg-[#15241D] border border-[#E2EAE5] dark:border-[#1E2E26] self-start sm:self-auto">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-[#E7EFEA] dark:bg-[#0E1713] border border-[#CFE0D6] dark:border-[#E8C66B]/16 self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setDirectoryView('surahs')}
             className={`px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-semibold whitespace-nowrap transition-colors ${
               directoryView === 'surahs'
-                ? 'bg-white dark:bg-[#111C17] text-[#27784C] dark:text-[#52B77F] shadow-sm'
-                : 'text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3]'
+                ? 'btn-3d-emerald text-[#F3F6F4] shadow-sm'
+                : 'text-[#4A6257] dark:text-[#94ADA2] hover:text-[#0D1914] dark:hover:text-[#F3F6F4]'
             }`}
           >
             {t.tabSurahs}
@@ -138,8 +143,8 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
             onClick={() => setDirectoryView('juz')}
             className={`px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-semibold whitespace-nowrap transition-colors ${
               directoryView === 'juz'
-                ? 'bg-white dark:bg-[#111C17] text-[#27784C] dark:text-[#52B77F] shadow-sm'
-                : 'text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3]'
+                ? 'btn-3d-emerald text-[#F3F6F4] shadow-sm'
+                : 'text-[#4A6257] dark:text-[#94ADA2] hover:text-[#0D1914] dark:hover:text-[#F3F6F4]'
             }`}
           >
             {t.tabJuz}
@@ -149,8 +154,8 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
             onClick={() => setDirectoryView('bookmarks')}
             className={`px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-semibold whitespace-nowrap transition-colors tabular-nums ${
               directoryView === 'bookmarks'
-                ? 'bg-white dark:bg-[#111C17] text-[#27784C] dark:text-[#52B77F] shadow-sm'
-                : 'text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3]'
+                ? 'btn-3d-emerald text-[#F3F6F4] shadow-sm'
+                : 'text-[#4A6257] dark:text-[#94ADA2] hover:text-[#0D1914] dark:hover:text-[#F3F6F4]'
             }`}
           >
             {t.tabBookmarks} ({numFmt(bookmarks.length)})
@@ -161,10 +166,10 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
       {directoryView === 'surahs' && (
         <>
           <div className="space-y-3">
-            <div className="flex items-center gap-2 rounded-2xl border border-[#D4E2DA] dark:border-[#243B30] bg-white dark:bg-[#111C17] px-3.5 sm:px-4 h-12 shadow-sm focus-within:ring-2 focus-within:ring-[#27784C]/40 dark:focus-within:ring-[#52B77F]/45 focus-within:border-[#27784C] dark:focus-within:border-[#52B77F] transition-all">
-              <Search
+            <div className="flex items-center gap-2 rounded-2xl surface-3d px-3.5 sm:px-4 h-12 shadow-sm focus-within:ring-2 focus-within:ring-[#0B5D3E]/40 dark:focus-within:ring-[#E8C66B]/45 focus-within:border-[#0B5D3E] dark:focus-within:border-[#E8C66B] transition-all">
+              <MihrabSearchIcon
                 strokeWidth={2}
-                className="h-4 w-4 sm:h-5 sm:w-5 text-[#27784C] dark:text-[#52B77F] shrink-0"
+                className="h-4 w-4 sm:h-5 sm:w-5 text-[#0B5D3E] dark:text-[#E8C66B] shrink-0"
               />
               <input
                 type="search"
@@ -183,9 +188,9 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
                 }}
                 placeholder={t.filterSurahPlaceholder}
                 aria-label={t.filterSurahPlaceholder}
-                className="flex-1 min-w-0 bg-transparent text-sm sm:text-base font-medium text-[#142019] dark:text-[#F1F5F3] placeholder:text-[#5A6B62]/70 dark:placeholder:text-[#92A59B]/70 focus:outline-none"
+                className="flex-1 min-w-0 bg-transparent text-sm sm:text-base font-medium text-[#0D1914] dark:text-[#F3F6F4] placeholder:text-[#4A6257]/70 dark:placeholder:text-[#94ADA2]/70 focus:outline-none"
               />
-              <span className="text-xs font-semibold text-[#5A6B62] dark:text-[#92A59B] tabular-nums shrink-0">
+              <span className="text-xs font-semibold text-[#4A6257] dark:text-[#94ADA2] tabular-nums shrink-0">
                 {numFmt(filteredSurahs.length)} / {numFmt(surahs.length)}
               </span>
               {filterText.trim().length > 0 && (
@@ -194,9 +199,9 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
                   data-testid="surahs-search-clear"
                   onClick={() => setFilterText('')}
                   aria-label={t.clear}
-                  className="h-8 w-8 rounded-xl flex items-center justify-center text-[#5A6B62] dark:text-[#92A59B] hover:bg-[#EAF1EC] dark:hover:bg-[#192A22] hover:text-[#142019] dark:hover:text-[#F1F5F3] transition-colors shrink-0"
+                  className="h-8 w-8 rounded-xl flex items-center justify-center text-[#4A6257] dark:text-[#94ADA2] hover:bg-[#E7EFEA] dark:hover:bg-[#14231C] hover:text-[#0D1914] dark:hover:text-[#F3F6F4] transition-colors shrink-0"
                 >
-                  <X className="h-4 w-4" strokeWidth={2} />
+                  <MihrabCloseIcon className="h-4 w-4" strokeWidth={2} />
                 </button>
               )}
             </div>
@@ -206,7 +211,7 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
                 aria-label={t.juzWord}
                 value={juzFilter}
                 onChange={(e) => setJuzFilter(Number(e.target.value))}
-                className="rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] px-3.5 py-2 text-xs font-medium text-[#142019] dark:text-[#F1F5F3] focus:outline-none focus:ring-1 focus:ring-[#27784C] dark:focus:ring-[#52B77F]"
+                className="rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-white dark:bg-[#0E1713] px-3.5 py-2 text-xs font-medium text-[#0D1914] dark:text-[#F3F6F4] focus:outline-none focus:ring-1 focus:ring-[#0B5D3E] dark:focus:ring-[#E8C66B]"
               >
                 <option value={0}>{t.allJuzFilter}</option>
                 {Array.from({length: 30}, (_, idx) => idx + 1).map((j) => (
@@ -216,7 +221,7 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
                 ))}
               </select>
 
-              <div className="flex items-center gap-1 p-1 rounded-xl bg-[#EAF1EC] dark:bg-[#15241D] border border-[#E2EAE5] dark:border-[#1E2E26]">
+              <div className="flex items-center gap-1 p-1 rounded-xl bg-[#E7EFEA] dark:bg-[#0E1713] border border-[#CFE0D6] dark:border-[#E8C66B]/16">
                 {(['all', 'Meccan', 'Medinan'] as const).map((rev) => (
                   <button
                     key={rev}
@@ -224,8 +229,8 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
                     onClick={() => setRevelationFilter(rev)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
                       revelationFilter === rev
-                        ? 'bg-[#27784C] dark:bg-[#52B77F] text-white dark:text-[#0A110E]'
-                        : 'text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3]'
+                        ? 'btn-3d-emerald text-[#F3F6F4]'
+                        : 'text-[#4A6257] dark:text-[#94ADA2] hover:text-[#0D1914] dark:hover:text-[#F3F6F4]'
                     }`}
                   >
                     {rev === 'all'
@@ -256,24 +261,24 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
                   role="button"
                   tabIndex={0}
                   data-testid={`surah-card-${surah.id}`}
-                  className="cv-auto group text-start rounded-2xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] p-4 hover:border-[#27784C]/40 dark:hover:border-[#52B77F]/45 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+                  className="cv-auto group text-start rounded-2xl surface-3d surface-3d-interactive p-4 flex items-center justify-between gap-3 cursor-pointer"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="h-9 w-9 rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] flex items-center justify-center text-xs font-semibold text-[#27784C] dark:text-[#52B77F] tabular-nums shrink-0">
+                    <span className="h-9 w-9 rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-[#E7EFEA] dark:bg-[#0B231A] flex items-center justify-center text-xs font-semibold text-[#0B5D3E] dark:text-[#E8C66B] tabular-nums shrink-0">
                       {String(surah.id).padStart(2, '0')}
                     </span>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-sm text-[#142019] dark:text-[#F1F5F3] truncate group-hover:text-[#27784C] dark:group-hover:text-[#52B77F] transition-colors">
+                        <span className="font-semibold text-sm text-[#0D1914] dark:text-[#F3F6F4] truncate group-hover:text-[#0B5D3E] dark:group-hover:text-[#E8C66B] transition-colors">
                           {lang === 'ar' ? surah.nameAr : surah.nameEn}
                         </span>
                         {isCached && (
-                          <span className="text-[11px] font-semibold text-[#27784C] dark:text-[#52B77F]">
+                          <span className="text-[11px] font-semibold text-[#0B5D3E] dark:text-[#34D399]">
                             {t.offlineTag}
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-[#5A6B62] dark:text-[#92A59B] truncate mt-0.5 tabular-nums">
+                      <p className="text-xs text-[#4A6257] dark:text-[#94ADA2] truncate mt-0.5 tabular-nums">
                         {lang === 'ar'
                           ? `${revLabel} · ${toArabicDigits(surah.totalAyahs)} ${t.ayahsWord}`
                           : `${surah.meaningEn} · ${surah.totalAyahs} ${t.ayahsWord}`}
@@ -285,11 +290,11 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
                     <div className="text-end">
                       <div
                         dir="rtl"
-                        className="font-quran-scheherazade text-2xl font-semibold text-[#142019] dark:text-[#F1F5F3] leading-none"
+                        className="font-quran-scheherazade text-2xl font-semibold text-[#0D1914] dark:text-[#F2D584] leading-none"
                       >
                         {surah.nameAr.replace('سُورَةُ ', '')}
                       </div>
-                      <div className="text-[11px] text-[#5A6B62] dark:text-[#92A59B] tabular-nums mt-1">
+                      <div className="text-[11px] text-[#4A6257] dark:text-[#94ADA2] tabular-nums mt-1">
                         {t.pageShort} {numFmt(surah.startPage)}
                       </div>
                     </div>
@@ -303,9 +308,9 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
                           e.stopPropagation();
                           onPlaySurah(surah.id);
                         }}
-                        className="h-8 w-8 rounded-full border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] text-[#27784C] dark:text-[#52B77F] hover:bg-[#27784C] hover:text-white dark:hover:bg-[#52B77F] dark:hover:text-[#0A110E] flex items-center justify-center transition-colors shrink-0"
+                        className="h-8 w-8 rounded-full border border-[#CFE0D6] dark:border-[#E8C66B]/22 bg-[#F3F7F4] dark:bg-[#0D2118] text-[#0B5D3E] dark:text-[#E8C66B] hover:bg-[#0B5D3E] hover:text-white dark:hover:bg-[#E8C66B] dark:hover:text-[#08120D] flex items-center justify-center transition-colors shrink-0"
                       >
-                        <Play className="h-3.5 w-3.5 ms-0.5" strokeWidth={1.5} />
+                        <MihrabPlayIcon className="h-3.5 w-3.5 ms-0.5" strokeWidth={1.75} />
                       </button>
                     )}
                   </div>
@@ -313,7 +318,7 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
               );
             })}
             {filteredSurahs.length === 0 && (
-              <div className="col-span-full py-12 text-center text-sm text-[#5A6B62] dark:text-[#92A59B]">
+              <div className="col-span-full py-12 text-center text-sm text-[#4A6257] dark:text-[#94ADA2]">
                 {t.noSurahMatch}
               </div>
             )}
@@ -330,20 +335,20 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
                 key={juzNum}
                 type="button"
                 onClick={() => onOpenPage(startPage)}
-                className="rounded-2xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] p-4 text-start hover:border-[#27784C]/40 dark:hover:border-[#52B77F]/45 transition-colors space-y-1"
+                className="rounded-2xl surface-3d surface-3d-interactive p-4 text-start space-y-1"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#142019] dark:text-[#F1F5F3] tabular-nums">
+                  <span className="text-sm font-semibold text-[#0D1914] dark:text-[#F3F6F4] tabular-nums">
                     {t.juzWord} {numFmt(juzNum)}
                   </span>
                   <span
                     dir="rtl"
-                    className="font-quran-scheherazade text-base text-[#27784C] dark:text-[#52B77F]"
+                    className="font-quran-scheherazade text-base text-[#0B5D3E] dark:text-[#F2D584]"
                   >
                     الجزء {toArabicDigits(juzNum)}
                   </span>
                 </div>
-                <p className="text-xs text-[#5A6B62] dark:text-[#92A59B] tabular-nums">
+                <p className="text-xs text-[#4A6257] dark:text-[#94ADA2] tabular-nums">
                   {t.startsAtPage} {numFmt(startPage)}
                 </p>
               </button>
@@ -361,8 +366,8 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
                 onClick={() => setBmFilter('all')}
                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
                   bmFilter === 'all'
-                    ? 'border-[#27784C] dark:border-[#52B77F] bg-[#27784C] dark:bg-[#52B77F] text-white dark:text-[#0A110E]'
-                    : 'border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] text-[#5A6B62] dark:text-[#92A59B]'
+                    ? 'border-[#0B5D3E] dark:border-[#E8C66B] btn-3d-emerald text-[#F3F6F4]'
+                    : 'border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-white dark:bg-[#0E1713] text-[#4A6257] dark:text-[#94ADA2]'
                 }`}
               >
                 {t.filterAll}
@@ -374,8 +379,8 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
                   onClick={() => setBmFilter(cat)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
                     bmFilter === cat
-                      ? 'border-[#27784C] dark:border-[#52B77F] bg-[#27784C]/10 dark:bg-[#52B77F]/15 text-[#27784C] dark:text-[#52B77F]'
-                      : 'border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] text-[#5A6B62] dark:text-[#92A59B]'
+                      ? 'border-[#0B5D3E] dark:border-[#E8C66B] bg-[#0B5D3E]/10 dark:bg-[#E8C66B]/15 text-[#0B5D3E] dark:text-[#E8C66B]'
+                      : 'border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-white dark:bg-[#0E1713] text-[#4A6257] dark:text-[#94ADA2]'
                   }`}
                 >
                   <span className={`h-2 w-2 rounded-full ${BM_CAT_STYLES[cat].dotClass}`} />
@@ -386,11 +391,11 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
           )}
 
           {filteredBookmarks.length === 0 ? (
-            <div className="rounded-2xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] p-10 text-center space-y-2">
-              <p className="text-sm font-semibold text-[#142019] dark:text-[#F1F5F3]">
+            <div className="rounded-2xl surface-3d p-10 text-center space-y-2">
+              <p className="text-sm font-semibold text-[#0D1914] dark:text-[#F3F6F4]">
                 {t.noBookmarksTitle}
               </p>
-              <p className="text-xs text-[#5A6B62] dark:text-[#92A59B]">
+              <p className="text-xs text-[#4A6257] dark:text-[#94ADA2]">
                 {t.noBookmarksDesc}
               </p>
             </div>
@@ -402,7 +407,7 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
                 return (
                   <div
                     key={bm.id}
-                    className="rounded-2xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] p-4 flex items-start justify-between gap-3"
+                    className="rounded-2xl surface-3d p-4 flex items-start justify-between gap-3"
                   >
                     <button
                       type="button"
@@ -414,15 +419,15 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
                           <span className={`h-2 w-2 rounded-full shrink-0 ${style.dotClass}`} />
                           <span>{getCategoryLabel(cat)}</span>
                         </span>
-                        <span aria-hidden="true" className="text-[#5A6B62]/50">·</span>
-                        <span className="text-[#27784C] dark:text-[#52B77F]">
+                        <span aria-hidden="true" className="text-[#4A6257]/50">·</span>
+                        <span className="text-[#0B5D3E] dark:text-[#E8C66B]">
                           {lang === 'ar' ? bm.surahNameAr : bm.surahNameEn} · {bm.surah}:{bm.ayah} ·{' '}
                           {t.pageWord} {bm.page}
                         </span>
                       </div>
                       <p
                         dir="rtl"
-                        className="font-quran-amiri text-xl leading-[2.1] text-[#142019] dark:text-[#F1F5F3] line-clamp-2"
+                        className="font-quran-amiri text-xl leading-[2.1] text-[#0D1914] dark:text-[#F2D584] line-clamp-2"
                       >
                         {bm.snippet}
                       </p>
@@ -431,9 +436,9 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({
                       type="button"
                       onClick={() => onRemoveBookmark(bm.id)}
                       aria-label={`Remove bookmark ${bm.surah}:${bm.ayah}`}
-                      className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full text-[#5A6B62] dark:text-[#92A59B] hover:text-rose-500 transition-colors"
+                      className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full text-[#4A6257] dark:text-[#94ADA2] hover:text-rose-500 transition-colors"
                     >
-                      <Trash2 className="h-4 w-4" strokeWidth={1.5} />
+                      <MihrabTrashIcon className="h-4 w-4" strokeWidth={1.75} />
                     </button>
                   </div>
                 );

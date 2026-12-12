@@ -1,5 +1,5 @@
 import React from 'react';
-import {BellRing, X} from 'lucide-react';
+import {MihrabBellIcon, MihrabCloseIcon} from './MihrabIcons';
 import type {AppLang} from '../i18n/translations';
 import {triggerHaptic} from '../utils/haptics';
 
@@ -42,16 +42,16 @@ export const NotificationPermissionPrompt: React.FC<NotificationPermissionPrompt
       data-testid="startup-notif-permission-banner"
       className="mx-auto max-w-5xl px-4 sm:px-6 pt-3"
     >
-      <div className="rounded-2xl border border-[#27784C]/25 dark:border-[#52B77F]/30 bg-white dark:bg-[#111C17] shadow-[0_10px_28px_-10px_rgba(23,84,51,0.2)] p-3.5 sm:p-4 flex items-center justify-between gap-3">
+      <div className="rounded-2xl border border-[#0B5D3E]/25 dark:border-[#E8C66B]/25 bg-white dark:bg-[#0E1713] shadow-[0_10px_28px_-10px_rgba(8,28,19,0.22)] p-3.5 sm:p-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <span className="h-10 w-10 rounded-xl emerald-3d-hero text-white flex items-center justify-center shrink-0">
-            <BellRing className="h-5 w-5" strokeWidth={1.85} />
+            <MihrabBellIcon className="h-5 w-5 text-[#E8C66B]" strokeWidth={1.8} />
           </span>
           <div className="min-w-0">
-            <h3 className="text-xs sm:text-sm font-bold text-[#142019] dark:text-[#F1F5F3] truncate">
+            <h3 className="text-xs sm:text-sm font-bold text-[#0D1914] dark:text-[#F3F6F4] truncate">
               {title}
             </h3>
-            <p className="text-[11px] sm:text-xs text-[#5A6B62] dark:text-[#92A59B] line-clamp-2 sm:line-clamp-1">
+            <p className="text-[11px] sm:text-xs text-[#4A6257] dark:text-[#94ADA2] line-clamp-2 sm:line-clamp-1">
               {subtitle}
             </p>
           </div>
@@ -77,12 +77,13 @@ export const NotificationPermissionPrompt: React.FC<NotificationPermissionPrompt
               onDismiss();
             }}
             aria-label={lang === 'ar' ? 'لاحقاً' : 'Dismiss'}
-            className="h-8 w-8 rounded-xl flex items-center justify-center text-[#5A6B62] dark:text-[#92A59B] hover:bg-[#F4F7F5] dark:hover:bg-[#15241D]"
+            className="h-8 w-8 rounded-xl flex items-center justify-center text-[#4A6257] dark:text-[#94ADA2] hover:bg-[#E7EFEA] dark:hover:bg-[#14231C]"
           >
-            <X className="h-4 w-4" strokeWidth={1.75} />
+            <MihrabCloseIcon className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
       </div>
     </div>
   );
 };
+

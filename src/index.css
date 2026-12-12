@@ -4,8 +4,33 @@
 @layer base {
   :root {
     --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Cormorant Garamond', Georgia, serif;
     --font-quran-amiri: 'Amiri Quran', 'Amiri', 'Scheherazade New', serif;
     --font-quran-scheherazade: 'Scheherazade New', 'Amiri Quran', serif;
+
+    /* Daylight Sanctuary Tokens (Crisp Ivory-Sage + Deep Emerald + Burnished Gold) */
+    --mihrab-canvas: #F3F7F4;
+    --mihrab-surface: #FFFFFF;
+    --mihrab-surface-alt: #E7EFEA;
+    --mihrab-border: #CFE0D6;
+    --mihrab-ink: #0D1914;
+    --mihrab-muted: #4A6257;
+    --mihrab-emerald: #0B5D3E;
+    --mihrab-emerald-deep: #073826;
+    --mihrab-gold: #B58927;
+  }
+
+  html.dark {
+    /* Tarteel-Style Dark Obsidian · Deep Emerald · Glowing Gold Tokens */
+    --mihrab-canvas: #080C0A;
+    --mihrab-surface: #0E1713;
+    --mihrab-surface-alt: #13211C;
+    --mihrab-border: #1F352B;
+    --mihrab-ink: #F3F6F4;
+    --mihrab-muted: #94ADA2;
+    --mihrab-emerald: #10B981;
+    --mihrab-emerald-deep: #073525;
+    --mihrab-gold: #E8C66B;
   }
 
   html {
@@ -18,14 +43,20 @@
   body {
     overscroll-behavior-y: contain;
     overflow-x: hidden;
-    background-color: #F4F7F5;
-    color: #142019;
+    background-color: var(--mihrab-canvas);
+    color: var(--mihrab-ink);
   }
 
   html.dark body {
-    background-color: #0A110E;
-    color: #F1F5F3;
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% -6%, rgba(13, 86, 61, 0.34) 0%, transparent 72%),
+      radial-gradient(ellipse 65% 40% at 50% 100%, rgba(9, 54, 38, 0.22) 0%, transparent 70%);
+    background-attachment: fixed;
   }
+}
+
+.font-display {
+  font-family: var(--font-display);
 }
 
 /* Mobile & Capacitor Android Safe-Area Inset Helpers */
@@ -37,84 +68,86 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Calm Elevated Surfaces & Luminous Emerald Hero Utilities */
+/* Clean Glassmorphism Surfaces (Daylight Ivory & Dark Obsidian Emerald Glass) */
 .surface-3d {
-  background-color: #FFFFFF;
-  border: 1px solid rgba(25, 92, 57, 0.06);
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(11, 93, 62, 0.14);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
-    0 8px 22px -10px rgba(17, 68, 43, 0.065),
-    0 1px 3px 0 rgba(0, 0, 0, 0.025);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    0 12px 28px -14px rgba(10, 26, 19, 0.1),
+    0 2px 6px -1px rgba(10, 26, 19, 0.04);
 }
 
 html.dark .surface-3d {
-  background-color: #111C17;
-  border: 1px solid rgba(110, 231, 183, 0.09);
+  background-color: rgba(14, 23, 19, 0.78);
+  backdrop-filter: blur(22px);
+  border: 1px solid rgba(232, 198, 107, 0.14);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
-    0 12px 28px -12px rgba(0, 0, 0, 0.58),
-    0 2px 6px -2px rgba(0, 0, 0, 0.28);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+    0 18px 42px -14px rgba(0, 0, 0, 0.8),
+    0 2px 8px -2px rgba(0, 0, 0, 0.45);
 }
 
 .surface-3d-interactive {
   transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 200ms ease;
+    border-color 200ms ease,
+    background-color 200ms ease;
 }
 
 .surface-3d-interactive:hover {
   transform: translate3d(0, -1.5px, 0);
-  border-color: rgba(39, 120, 76, 0.2);
+  border-color: rgba(11, 93, 62, 0.32);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
-    0 14px 28px -12px rgba(24, 87, 53, 0.12),
-    0 3px 8px -2px rgba(0, 0, 0, 0.04);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.98),
+    0 16px 32px -14px rgba(7, 56, 38, 0.16);
 }
 
 html.dark .surface-3d-interactive:hover {
-  border-color: rgba(82, 183, 127, 0.28);
+  border-color: rgba(232, 198, 107, 0.34);
+  background-color: rgba(18, 32, 26, 0.86);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
-    0 16px 32px -12px rgba(0, 0, 0, 0.72);
+    inset 0 1px 0 0 rgba(232, 198, 107, 0.12),
+    0 22px 44px -14px rgba(0, 0, 0, 0.9);
 }
 
 .surface-3d-interactive:active {
   transform: translate3d(0, 0, 0) scale(0.985);
 }
 
+/* Signature Deep Emerald -> Matte Obsidian Black Hero Surface */
 .emerald-3d-hero {
-  background: linear-gradient(135deg, #33915E 0%, #26774B 52%, #175433 100%);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: linear-gradient(135deg, #0E593F 0%, #073323 54%, #080D0B 100%);
+  border: 1px solid rgba(232, 198, 107, 0.24);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.3),
-    inset 0 -2px 6px 0 rgba(10, 42, 24, 0.28),
-    0 16px 34px -12px rgba(23, 84, 51, 0.36),
-    0 4px 10px -3px rgba(23, 84, 51, 0.14);
+    inset 0 1px 0 0 rgba(243, 224, 158, 0.18),
+    inset 0 -2px 12px 0 rgba(4, 8, 6, 0.6),
+    0 22px 46px -14px rgba(4, 18, 12, 0.68);
 }
 
 html.dark .emerald-3d-hero {
-  background: linear-gradient(135deg, #2D8153 0%, #1F633E 52%, #134429 100%);
-  border: 1px solid rgba(110, 231, 183, 0.22);
+  background: linear-gradient(140deg, #0D4B35 0%, #072A1E 52%, #070B09 100%);
+  border: 1px solid rgba(232, 198, 107, 0.24);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
-    inset 0 -2px 6px 0 rgba(0, 0, 0, 0.4),
-    0 18px 36px -12px rgba(0, 0, 0, 0.68);
+    inset 0 1px 0 0 rgba(232, 198, 107, 0.14),
+    inset 0 -2px 14px 0 rgba(0, 0, 0, 0.72),
+    0 24px 52px -14px rgba(0, 0, 0, 0.88);
 }
 
 .btn-3d-emerald {
-  background: linear-gradient(180deg, #2F8657 0%, #216C43 100%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(180deg, #0F6748 0%, #083D2A 100%);
+  border: 1px solid rgba(232, 198, 107, 0.28);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
-    0 6px 14px -6px rgba(33, 108, 67, 0.4),
-    0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    inset 0 1px 0 0 rgba(245, 226, 165, 0.22),
+    0 8px 18px -8px rgba(5, 36, 24, 0.68);
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
     filter 180ms ease,
     box-shadow 180ms ease;
 }
 
 .btn-3d-emerald:hover {
-  filter: brightness(1.04);
+  filter: brightness(1.09);
   transform: translate3d(0, -1px, 0);
 }
 
@@ -122,16 +155,48 @@ html.dark .emerald-3d-hero {
   transform: translate3d(0, 0.5px, 0) scale(0.985);
 }
 
+.btn-3d-gold {
+  background: linear-gradient(180deg, #EED07A 0%, #C79E36 100%);
+  border: 1px solid rgba(255, 243, 196, 0.55);
+  color: #08120E;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 250, 224, 0.65),
+    0 8px 22px -6px rgba(212, 175, 55, 0.42);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 180ms ease;
+}
+
+.btn-3d-gold:hover {
+  filter: brightness(1.06);
+  transform: translate3d(0, -1px, 0);
+}
+
+.btn-3d-black {
+  background: linear-gradient(180deg, #161F1C 0%, #090D0B 100%);
+  border: 1px solid rgba(232, 198, 107, 0.24);
+  color: #F3F6F4;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    0 10px 22px -8px rgba(0, 0, 0, 0.65);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 180ms ease;
+}
+
+.btn-3d-black:hover {
+  filter: brightness(1.12);
+  transform: translate3d(0, -1px, 0);
+}
+
 .gloss-sheen {
   background: radial-gradient(
-    ellipse 85% 65% at 15% 5%,
-    rgba(255, 255, 255, 0.24) 0%,
-    rgba(255, 255, 255, 0.05) 45%,
-    transparent 72%
+    ellipse 85% 65% at 18% 5%,
+    rgba(232, 198, 107, 0.14) 0%,
+    rgba(16, 185, 129, 0.08) 42%,
+    transparent 74%
   );
 }
 
-/* Soft Ambient Backlight & Tactile Finger-Spring Micro-Interactions */
+/* Soft Ambient Lighting & Tactile Micro-Interactions */
 @layer components {
   .led-backdrop {
     position: relative;
@@ -140,25 +205,25 @@ html.dark .emerald-3d-hero {
   .led-backdrop::after {
     content: "";
     position: absolute;
-    inset: -6px;
+    inset: -8px;
     border-radius: inherit;
     z-index: -1;
     background: radial-gradient(
-      70% 70% at 50% 54%,
-      rgba(52, 211, 153, 0.14) 0%,
-      rgba(39, 120, 76, 0.05) 50%,
+      72% 72% at 50% 52%,
+      rgba(16, 185, 129, 0.16) 0%,
+      rgba(212, 175, 55, 0.08) 50%,
       transparent 78%
     );
-    opacity: 0.55;
+    opacity: 0.7;
     pointer-events: none;
     transition: opacity 220ms ease;
   }
 
   html.dark .led-backdrop::after {
     background: radial-gradient(
-      70% 70% at 50% 54%,
-      rgba(82, 183, 127, 0.18) 0%,
-      rgba(16, 185, 129, 0.07) 52%,
+      74% 74% at 50% 52%,
+      rgba(16, 185, 129, 0.2) 0%,
+      rgba(232, 198, 107, 0.1) 48%,
       transparent 78%
     );
   }
@@ -169,11 +234,11 @@ html.dark .emerald-3d-hero {
   }
 
   .led-icon-tile {
-    background: linear-gradient(180deg, #FFFFFF 0%, #F4F8F5 100%);
-    border: 1px solid rgba(39, 120, 76, 0.14);
+    background: linear-gradient(180deg, #FFFFFF 0%, #EDF3EF 100%);
+    border: 1px solid rgba(11, 93, 62, 0.18);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
-      0 4px 12px -6px rgba(23, 84, 51, 0.12);
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
+      0 4px 12px -6px rgba(10, 26, 19, 0.14);
     transition: translate 200ms cubic-bezier(0.22, 1, 0.36, 1),
       scale 200ms cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 200ms ease,
@@ -181,26 +246,26 @@ html.dark .emerald-3d-hero {
   }
 
   html.dark .led-icon-tile {
-    background: linear-gradient(180deg, #172720 0%, #101C16 100%);
-    border: 1px solid rgba(82, 183, 127, 0.22);
+    background: linear-gradient(180deg, #13211C 0%, #0B1310 100%);
+    border: 1px solid rgba(232, 198, 107, 0.22);
     box-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
-      0 6px 14px -6px rgba(0, 0, 0, 0.58);
+      0 8px 18px -8px rgba(0, 0, 0, 0.78);
   }
 
   .led-icon-tile:hover {
     translate: 0 -1px;
-    border-color: rgba(39, 120, 76, 0.3);
+    border-color: rgba(11, 93, 62, 0.36);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
-      0 8px 18px -8px rgba(23, 84, 51, 0.18);
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.98),
+      0 8px 18px -8px rgba(11, 93, 62, 0.2);
   }
 
   html.dark .led-icon-tile:hover {
-    border-color: rgba(110, 231, 183, 0.38);
+    border-color: rgba(232, 198, 107, 0.48);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
-      0 8px 20px -8px rgba(0, 0, 0, 0.75);
+      inset 0 1px 0 0 rgba(232, 198, 107, 0.12),
+      0 10px 22px -8px rgba(0, 0, 0, 0.9);
   }
 
   .led-icon-tile:active,
@@ -217,8 +282,43 @@ html.dark .emerald-3d-hero {
   }
 
   .led-dot-pulse {
-    box-shadow: 0 0 8px 1px rgba(52, 211, 153, 0.85);
+    box-shadow: 0 0 10px 2px rgba(16, 185, 129, 0.78);
   }
+
+  /* Framed Mushaf Page Sanctuary: Warm Ivory Daylight / Deep Emerald & Matte Obsidian Dark */
+  .mushaf-cadre-paper {
+    background: linear-gradient(180deg, #FCFDFC 0%, #F4F8F5 52%, #FAFDFB 100%);
+    border: 1.5px solid rgba(11, 93, 62, 0.36);
+    box-shadow:
+      inset 0 0 0 4px #F7FAF8,
+      inset 0 0 0 5.5px rgba(181, 137, 39, 0.42),
+      inset 0 0 38px rgba(11, 93, 62, 0.05),
+      0 22px 48px -18px rgba(7, 24, 17, 0.24),
+      0 4px 12px -4px rgba(7, 24, 17, 0.08);
+  }
+
+  html.dark .mushaf-cadre-paper {
+    background:
+      radial-gradient(circle at 50% 34%, rgba(13, 86, 61, 0.26) 0%, rgba(10, 17, 14, 0.96) 72%),
+      #090E0C;
+    border: 1.5px solid rgba(232, 198, 107, 0.38);
+    box-shadow:
+      inset 0 0 0 4px #0A110E,
+      inset 0 0 0 5.5px rgba(232, 198, 107, 0.22),
+      inset 0 0 56px rgba(13, 86, 61, 0.16),
+      0 26px 56px -14px rgba(0, 0, 0, 0.92);
+  }
+}
+
+/* Soft Glowing Gold Radiance for Centered Arabic Calligraphy in Dark Sanctuary */
+.quran-gold-glow {
+  text-shadow: none;
+}
+
+html.dark .quran-gold-glow {
+  text-shadow:
+    0 0 22px rgba(232, 198, 107, 0.24),
+    0 1px 2px rgba(0, 0, 0, 0.65);
 }
 
 /* Enforce 100% connected Arabic glyph shaping and OpenType diacritic positioning */
@@ -263,33 +363,34 @@ html.dark .emerald-3d-hero {
   font-variant-numeric: tabular-nums;
 }
 
-/* Clean Mushaf Paper Surface */
 .mushaf-frame {
   background-color: transparent;
 }
 
 /* Direct DOM active-verse highlighting (zero React re-render overhead) */
 [data-verse-key][data-active-verse="true"] {
-  background-color: rgba(39, 120, 76, 0.11);
-  border-radius: 0.375rem;
+  background-color: rgba(11, 93, 62, 0.1);
+  border-radius: 0.4rem;
 }
 
 html.dark [data-verse-key][data-active-verse="true"] {
-  background-color: rgba(68, 173, 114, 0.18);
+  background-color: rgba(16, 185, 129, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(232, 198, 107, 0.18);
 }
 
-/* Word-by-word voice tracking highlight without altering metrics or breaking Arabic ligatures */
+/* Word-by-word Tarteel voice tracking highlight (Illuminated Gold without breaking Arabic ligatures) */
 [data-word-key][data-active-word="true"] {
-  background-color: rgba(39, 120, 76, 0.24);
-  color: #14532d;
+  background-color: rgba(181, 137, 39, 0.22);
+  color: #073826;
   border-radius: 0.28rem;
-  box-shadow: 0 2px 0 0 rgba(39, 120, 76, 0.72);
+  box-shadow: 0 2px 0 0 rgba(11, 93, 62, 0.78);
 }
 
 html.dark [data-word-key][data-active-word="true"] {
-  background-color: rgba(82, 183, 127, 0.3);
-  color: #ecfdf5;
-  box-shadow: 0 2px 0 0 rgba(110, 231, 183, 0.85);
+  background-color: rgba(232, 198, 107, 0.22);
+  color: #FFEFA8;
+  text-shadow: 0 0 16px rgba(245, 211, 107, 0.55);
+  box-shadow: 0 2px 0 0 rgba(232, 198, 107, 0.92);
 }
 
 /* Subtle architectural scrollbar */
@@ -303,19 +404,50 @@ html.dark [data-word-key][data-active-word="true"] {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(90, 107, 98, 0.25);
+  background: rgba(74, 98, 87, 0.28);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(39, 120, 76, 0.45);
+  background: rgba(11, 93, 62, 0.52);
 }
 
 html.dark ::-webkit-scrollbar-thumb {
-  background: rgba(146, 165, 155, 0.25);
+  background: rgba(148, 173, 162, 0.25);
 }
 
-/* GPU-composited entrance splash animations (logo rises cleanly, name unfolds from below logo) */
+/* GPU-composited Mushaf page-turn animations (RTL/LTR directional flip feel) */
+@keyframes mihrab-page-turn-next {
+  0% {
+    opacity: 0.32;
+    transform: perspective(1400px) translate3d(-34px, 0, 0) rotateY(8deg) scale(0.982);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes mihrab-page-turn-prev {
+  0% {
+    opacity: 0.32;
+    transform: perspective(1400px) translate3d(34px, 0, 0) rotateY(-8deg) scale(0.982);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
+  }
+}
+
+.animate-page-turn-next {
+  animation: mihrab-page-turn-next 400ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-page-turn-prev {
+  animation: mihrab-page-turn-prev 400ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* GPU-composited entrance splash animations */
 @keyframes mihrab-logo-enter {
   from {
     opacity: 0;

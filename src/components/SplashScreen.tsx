@@ -1,4 +1,5 @@
 import React, {useEffect, useState} from 'react';
+import {IslamicGeometricWatermarkSvg} from './OrnamentalSvg';
 
 interface SplashScreenProps {
   isDataReady: boolean;
@@ -60,12 +61,15 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({isDataReady}) => {
       data-testid="najm-splash"
       aria-hidden="true"
       onClick={handleSkipSplash}
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#F4F7F5] dark:bg-[#0A110E] px-6 transition-opacity duration-250 cursor-pointer ${
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#F3F7F4] dark:bg-[#080C0A] px-6 transition-opacity duration-250 cursor-pointer ${
         fading ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
+      <IslamicGeometricWatermarkSvg
+        patternId="splashGeoPattern"
+        className="pointer-events-none absolute inset-0 w-full h-full text-[#0B5D3E]/[0.04] dark:text-[#E8C66B]/[0.045]"
+      />
       <div className="relative flex flex-col items-center text-center">
-        {/* 3D Reflective Emerald Mihrab Emblem with Ambient LED Glow */}
         <div
           data-testid="splash-logo-mark"
           className="relative z-10 flex items-center justify-center animate-[mihrab-logo-enter_440ms_cubic-bezier(0.22,1,0.36,1)_both]"
@@ -75,7 +79,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({isDataReady}) => {
             <svg viewBox="0 0 64 64" className="relative z-10 h-20 w-20 sm:h-24 sm:w-24" fill="none">
               <path
                 d="M19 47V30C19 21 32 13.5 32 13.5C32 13.5 45 21 45 30V47"
-                stroke="#E6C687"
+                stroke="#E8C66B"
                 strokeWidth="2.1"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -85,8 +89,8 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({isDataReady}) => {
               />
               <path
                 d="M23.5 47V31C23.5 24 32 18.2 32 18.2C32 18.2 40.5 24 40.5 31V47"
-                stroke="#FFFFFF"
-                strokeOpacity="0.5"
+                stroke="#F5E4AF"
+                strokeOpacity="0.54"
                 strokeWidth="1.15"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -100,7 +104,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({isDataReady}) => {
                 width="11.6"
                 height="11.6"
                 rx="1.4"
-                stroke="#FFFFFF"
+                stroke="#F5E4AF"
                 strokeWidth="1"
               />
               <rect
@@ -109,28 +113,27 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({isDataReady}) => {
                 width="11.6"
                 height="11.6"
                 rx="1.4"
-                stroke="#FFFFFF"
+                stroke="#F5E4AF"
                 strokeWidth="1"
                 transform="rotate(45 32 32)"
               />
-              <circle cx="32" cy="32" r="1.8" fill="#E6C687" />
-              <path d="M15 47H49" stroke="#E6C687" strokeWidth="1.75" strokeLinecap="round" />
+              <circle cx="32" cy="32" r="1.8" fill="#E8C66B" />
+              <path d="M15 47H49" stroke="#E8C66B" strokeWidth="1.75" strokeLinecap="round" />
             </svg>
           </div>
         </div>
 
-        {/* Masked Brand Name Emerging Directly Out From Under the Logo */}
         <div
           data-testid="splash-name-mask"
           className="relative z-0 -mt-1 pt-5 overflow-hidden flex flex-col items-center gap-1.5"
         >
           <p
             dir="rtl"
-            className="font-quran-scheherazade text-3xl sm:text-4xl font-bold text-[#142019] dark:text-[#F1F5F3] leading-tight animate-[mihrab-name-emerge_640ms_cubic-bezier(0.22,1,0.36,1)_340ms_both]"
+            className="font-quran-scheherazade text-3xl sm:text-4xl font-bold text-[#0D1914] dark:text-[#F2D584] quran-gold-glow leading-tight animate-[mihrab-name-emerge_640ms_cubic-bezier(0.22,1,0.36,1)_340ms_both]"
           >
             مِحْرَاب النُّور
           </p>
-          <p className="text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#27784C] dark:text-[#52B77F] animate-[mihrab-sub-emerge_520ms_cubic-bezier(0.22,1,0.36,1)_480ms_both]">
+          <p className="text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#0B5D3E] dark:text-[#E8C66B] animate-[mihrab-sub-emerge_520ms_cubic-bezier(0.22,1,0.36,1)_480ms_both]">
             Mihrab Noor
           </p>
         </div>

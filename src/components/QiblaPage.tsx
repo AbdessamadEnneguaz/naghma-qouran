@@ -1,5 +1,12 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {AlertCircle, Clock, Compass, LocateFixed, RotateCw, ShieldCheck} from 'lucide-react';
+import {
+  MihrabAlertIcon,
+  MihrabClockIcon,
+  MihrabCompassIcon,
+  MihrabLocateIcon,
+  MihrabRotateCwIcon,
+  MihrabShieldIcon,
+} from './MihrabIcons';
 import {
   LOCATION_UPDATED_EVENT,
   QIBLA_CITIES,
@@ -28,7 +35,7 @@ import {
 import {toArabicDigits} from '../utils/quranLogic';
 import {triggerHaptic} from '../utils/haptics';
 import type {AppLang, Translations} from '../i18n/translations';
-import {KaabaIconSvg} from './OrnamentalSvg';
+import {IslamicGeometricWatermarkSvg, KaabaIconSvg} from './OrnamentalSvg';
 
 interface QiblaPageProps {
   lang: AppLang;
@@ -380,10 +387,10 @@ export const QiblaPage: React.FC<QiblaPageProps> = ({lang, t}) => {
     <div className="mx-auto max-w-3xl px-4 sm:px-6 pt-5 sm:pt-8 pb-8 space-y-4 sm:space-y-5">
       {/* Page Title & Coordinates */}
       <div className="text-center space-y-1">
-        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#142019] dark:text-[#F1F5F3]">
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#0D1914] dark:text-[#F3F6F4]">
           {t.qiblaTitle}
         </h1>
-        <p className="text-xs sm:text-sm text-[#5A6B62] dark:text-[#92A59B] tabular-nums">
+        <p className="text-xs sm:text-sm text-[#4A6257] dark:text-[#94ADA2] tabular-nums">
           {lang === 'ar' ? activeLoc.nameAr : activeLoc.nameEn} ·{' '}
           {activeLoc.lat.toFixed(2)}°, {activeLoc.lng.toFixed(2)}°
         </p>
@@ -395,7 +402,7 @@ export const QiblaPage: React.FC<QiblaPageProps> = ({lang, t}) => {
           <div className="flex items-center gap-2 flex-1 min-w-[165px]">
             <label
               htmlFor="qibla-city-select"
-              className="text-xs font-semibold text-[#5A6B62] dark:text-[#92A59B] whitespace-nowrap shrink-0"
+              className="text-xs font-semibold text-[#4A6257] dark:text-[#94ADA2] whitespace-nowrap shrink-0"
             >
               {t.selectCityLabel}:
             </label>
@@ -404,7 +411,7 @@ export const QiblaPage: React.FC<QiblaPageProps> = ({lang, t}) => {
               data-testid="qibla-city-select"
               value={activeLoc.cityId}
               onChange={(e) => handleSelectCity(e.target.value)}
-              className="min-w-0 flex-1 rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#0A110E] px-2.5 h-9 text-xs sm:text-sm font-medium text-[#142019] dark:text-[#F1F5F3] truncate focus:outline-none focus:ring-1 focus:ring-[#27784C] dark:focus:ring-[#52B77F]"
+              className="min-w-0 flex-1 rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-[#F3F7F4] dark:bg-[#080C0A] px-2.5 h-9 text-xs sm:text-sm font-medium text-[#0D1914] dark:text-[#F3F6F4] truncate focus:outline-none focus:ring-1 focus:ring-[#0B5D3E] dark:focus:ring-[#E8C66B]"
             >
               {QIBLA_CITIES.map((city) => (
                 <option key={city.id} value={city.id}>
@@ -421,10 +428,10 @@ export const QiblaPage: React.FC<QiblaPageProps> = ({lang, t}) => {
             className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl px-3.5 h-9 text-xs font-semibold transition-colors whitespace-nowrap tactile-press ${
               gpsStatus === 'active'
                 ? 'btn-3d-emerald text-white'
-                : 'led-icon-tile text-[#27784C] dark:text-[#52B77F]'
+                : 'led-icon-tile text-[#0B5D3E] dark:text-[#E8C66B]'
             }`}
           >
-            <LocateFixed className={`h-3.5 w-3.5 ${gpsStatus === 'loading' ? 'animate-spin' : ''}`} strokeWidth={1.8} />
+            <MihrabLocateIcon className={`h-3.5 w-3.5 ${gpsStatus === 'loading' ? 'animate-spin' : ''}`} strokeWidth={1.8} />
             <span>
               {gpsStatus === 'loading'
                 ? lang === 'ar'
@@ -440,7 +447,7 @@ export const QiblaPage: React.FC<QiblaPageProps> = ({lang, t}) => {
         </div>
 
         {gpsStatus === 'denied' && (
-          <p className="text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/40 rounded-xl px-3 py-2">
+          <p className="text-xs font-medium text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/40 rounded-xl px-3 py-2">
             {lang === 'ar'
               ? 'تعذر الوصول للموقع تلقائياً — فعّل خدمة الموقع (GPS) أو اختر مدينتك من القائمة أعلاه.'
               : lang === 'fr'
@@ -449,10 +456,10 @@ export const QiblaPage: React.FC<QiblaPageProps> = ({lang, t}) => {
           </p>
         )}
 
-        <div className="flex items-center gap-2 pt-2 border-t border-[#E2EAE5]/70 dark:border-[#1E2E26]/70">
+        <div className="flex items-center gap-2 pt-2 border-t border-[#CFE0D6]/70 dark:border-[#E8C66B]/14">
           <label
             htmlFor="prayer-method-select"
-            className="text-xs font-semibold text-[#5A6B62] dark:text-[#92A59B] whitespace-nowrap shrink-0"
+            className="text-xs font-semibold text-[#4A6257] dark:text-[#94ADA2] whitespace-nowrap shrink-0"
           >
             {lang === 'ar' ? 'طريقة الحساب:' : 'Method:'}
           </label>
@@ -461,7 +468,7 @@ export const QiblaPage: React.FC<QiblaPageProps> = ({lang, t}) => {
             data-testid="prayer-method-select"
             value={activeLoc.method}
             onChange={(e) => handleSelectMethod(e.target.value as PrayerMethodId)}
-            className="min-w-0 flex-1 rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#0A110E] px-2.5 h-9 text-xs font-medium text-[#142019] dark:text-[#F1F5F3] truncate focus:outline-none focus:ring-1 focus:ring-[#27784C] dark:focus:ring-[#52B77F]"
+            className="min-w-0 flex-1 rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-[#F3F7F4] dark:bg-[#080C0A] px-2.5 h-9 text-xs font-medium text-[#0D1914] dark:text-[#F3F6F4] truncate focus:outline-none focus:ring-1 focus:ring-[#0B5D3E] dark:focus:ring-[#E8C66B]"
           >
             {Object.values(PRAYER_METHODS).map((m) => (
               <option key={m.id} value={m.id}>
@@ -479,11 +486,11 @@ export const QiblaPage: React.FC<QiblaPageProps> = ({lang, t}) => {
         className="rounded-2xl surface-3d p-4 space-y-3"
       >
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#142019] dark:text-[#F1F5F3]">
-            <Clock className="h-4 w-4 text-[#27784C] dark:text-[#52B77F]" strokeWidth={1.75} />
+          <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#0D1914] dark:text-[#F3F6F4]">
+            <MihrabClockIcon className="h-4 w-4 text-[#0B5D3E] dark:text-[#E8C66B]" strokeWidth={1.75} />
             <span>{t.prayerTimesTitle}</span>
           </div>
-          <span className="text-xs font-semibold text-[#27784C] dark:text-[#52B77F]">
+          <span className="text-xs font-semibold text-[#0B5D3E] dark:text-[#E8C66B]">
             {prayerSchedule.source === 'official-api'
               ? lang === 'ar'
                 ? 'توقيت رسمي مطابق'
@@ -502,11 +509,11 @@ export const QiblaPage: React.FC<QiblaPageProps> = ({lang, t}) => {
                 key={entry.id}
                 className={`rounded-xl p-2 sm:p-3 text-center border transition-colors ${
                   isNext
-                    ? 'emerald-3d-hero text-white border-transparent'
-                    : 'bg-[#F4F7F5] dark:bg-[#0A110E] border-[#E2EAE5] dark:border-[#1E2E26] text-[#142019] dark:text-[#F1F5F3]'
+                    ? 'emerald-3d-hero text-white border-[#E8C66B]/30'
+                    : 'bg-[#F3F7F4] dark:bg-[#080C0A] border-[#CFE0D6] dark:border-[#E8C66B]/16 text-[#0D1914] dark:text-[#F3F6F4]'
                 }`}
               >
-                <div className={`text-xs font-medium ${isNext ? 'text-white/95' : 'text-[#5A6B62] dark:text-[#92A59B]'}`}>
+                <div className={`text-xs font-medium ${isNext ? 'text-[#E8C66B]' : 'text-[#4A6257] dark:text-[#94ADA2]'}`}>
                   {lang === 'ar' ? entry.nameAr : entry.nameEn}
                 </div>
                 <div className="text-xs sm:text-sm font-bold tabular-nums mt-0.5">
@@ -519,32 +526,36 @@ export const QiblaPage: React.FC<QiblaPageProps> = ({lang, t}) => {
       </section>
 
       {/* Main Precision Instrument Compass Card */}
-      <section className="rounded-2xl surface-3d p-5 sm:p-8 flex flex-col items-center space-y-5">
+      <section className="relative overflow-hidden rounded-2xl surface-3d p-5 sm:p-8 flex flex-col items-center space-y-5">
+        <IslamicGeometricWatermarkSvg
+          patternId="qiblaCompassGeo"
+          className="pointer-events-none absolute inset-0 w-full h-full text-[#0B5D3E]/[0.035] dark:text-[#E8C66B]/[0.04]"
+        />
         {/* Live Sensor Calibration Status Banner */}
         <div
           data-testid="qibla-sensor-status"
-          className={`w-full max-w-md rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center gap-2 border ${
+          className={`relative z-10 w-full max-w-md rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center gap-2 border ${
             isTrueNorthLive && sensorAccuracy !== 'low' && sensorAccuracy !== 'uncalibrated'
-              ? 'border-[#27784C]/25 dark:border-[#52B77F]/30 bg-[#27784C]/6 dark:bg-[#52B77F]/10 text-[#27784C] dark:text-[#52B77F]'
+              ? 'border-[#0B5D3E]/25 dark:border-[#E8C66B]/30 bg-[#0B5D3E]/8 dark:bg-[#0D563D]/30 text-[#0B5D3E] dark:text-[#E8C66B]'
               : sensorSource === 'relative-uncalibrated' || sensorAccuracy === 'low' || sensorAccuracy === 'uncalibrated'
                 ? 'border-amber-300/70 dark:border-amber-700/50 bg-amber-50/90 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300'
-                : 'border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#0A110E] text-[#5A6B62] dark:text-[#92A59B]'
+                : 'border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-[#F3F7F4] dark:bg-[#080C0A] text-[#4A6257] dark:text-[#94ADA2]'
           }`}
         >
           {isTrueNorthLive ? (
-            <ShieldCheck className="h-4 w-4 shrink-0" strokeWidth={1.8} />
+            <MihrabShieldIcon className="h-4 w-4 shrink-0" strokeWidth={1.8} />
           ) : (
-            <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.8} />
+            <MihrabAlertIcon className="h-4 w-4 shrink-0" strokeWidth={1.8} />
           )}
           <span className="leading-snug">{statusText}</span>
         </div>
 
-        <div className="flex flex-col items-center">
+        <div className="relative z-10 flex flex-col items-center">
           <div
             className={`w-0.5 h-3.5 rounded-full transition-colors ${
               guidance.isAligned
-                ? 'bg-[#27784C] dark:bg-[#52B77F]'
-                : 'bg-[#142019]/40 dark:bg-white/40'
+                ? 'bg-[#0B5D3E] dark:bg-[#E8C66B]'
+                : 'bg-[#0D1914]/40 dark:bg-white/40'
             }`}
             aria-hidden="true"
           />
@@ -552,13 +563,13 @@ export const QiblaPage: React.FC<QiblaPageProps> = ({lang, t}) => {
 
         <div
           data-testid="qibla-compass-dial"
-          className="relative h-60 w-60 sm:h-72 sm:w-72 flex items-center justify-center"
+          className="relative z-10 h-60 w-60 sm:h-72 sm:w-72 flex items-center justify-center"
         >
           <div
-            className={`relative h-full w-full rounded-full bg-[#F4F7F5] dark:bg-[#0A110E] border transition-colors duration-300 ${
+            className={`relative h-full w-full rounded-full bg-[#F3F7F4] dark:bg-[#080C0A] border transition-colors duration-300 ${
               guidance.isAligned
-                ? 'border-[#27784C] dark:border-[#52B77F] ring-4 ring-[#27784C]/14 dark:ring-[#52B77F]/20'
-                : 'border-[#E2EAE5] dark:border-[#1E2E26]'
+                ? 'border-[#0B5D3E] dark:border-[#E8C66B] ring-4 ring-[#0B5D3E]/16 dark:ring-[#E8C66B]/22'
+                : 'border-[#CFE0D6] dark:border-[#E8C66B]/20'
             }`}
           >
             <div
@@ -572,9 +583,9 @@ export const QiblaPage: React.FC<QiblaPageProps> = ({lang, t}) => {
                   r="108"
                   fill="none"
                   stroke="currentColor"
-                  strokeOpacity="0.08"
+                  strokeOpacity="0.14"
                   strokeWidth="1"
-                  className="text-[#142019] dark:text-white"
+                  className="text-[#0B5D3E] dark:text-[#E8C66B]"
                 />
                 {DEGREE_TICKS.map((deg) => {
                   const isMajor = deg % 30 === 0;
@@ -586,30 +597,30 @@ export const QiblaPage: React.FC<QiblaPageProps> = ({lang, t}) => {
                       x2="120"
                       y2={isMajor ? '19' : '17'}
                       stroke="currentColor"
-                      strokeOpacity={isMajor ? '0.45' : '0.18'}
+                      strokeOpacity={isMajor ? '0.48' : '0.2'}
                       strokeWidth={isMajor ? '1.3' : '0.8'}
                       strokeLinecap="round"
                       transform={`rotate(${deg} 120 120)`}
                       className={
                         deg === 0
-                          ? 'text-[#27784C] dark:text-[#52B77F]'
-                          : 'text-[#142019] dark:text-[#F1F5F3]'
+                          ? 'text-[#0B5D3E] dark:text-[#E8C66B]'
+                          : 'text-[#0D1914] dark:text-[#F3F6F4]'
                       }
                     />
                   );
                 })}
               </svg>
 
-              <span className="absolute top-6 left-1/2 -translate-x-1/2 text-xs font-bold tracking-wider text-[#27784C] dark:text-[#52B77F]">
+              <span className="absolute top-6 left-1/2 -translate-x-1/2 text-xs font-bold tracking-wider text-[#0B5D3E] dark:text-[#E8C66B]">
                 N
               </span>
-              <span className="absolute bottom-6 left-1/2 -translate-x-1/2 text-xs font-semibold tracking-wider text-[#5A6B62] dark:text-[#92A59B]">
+              <span className="absolute bottom-6 left-1/2 -translate-x-1/2 text-xs font-semibold tracking-wider text-[#4A6257] dark:text-[#94ADA2]">
                 S
               </span>
-              <span className="absolute right-6 top-1/2 -translate-y-1/2 text-xs font-semibold tracking-wider text-[#5A6B62] dark:text-[#92A59B]">
+              <span className="absolute right-6 top-1/2 -translate-y-1/2 text-xs font-semibold tracking-wider text-[#4A6257] dark:text-[#94ADA2]">
                 E
               </span>
-              <span className="absolute left-6 top-1/2 -translate-y-1/2 text-xs font-semibold tracking-wider text-[#5A6B62] dark:text-[#92A59B]">
+              <span className="absolute left-6 top-1/2 -translate-y-1/2 text-xs font-semibold tracking-wider text-[#4A6257] dark:text-[#94ADA2]">
                 W
               </span>
             </div>
@@ -618,21 +629,21 @@ export const QiblaPage: React.FC<QiblaPageProps> = ({lang, t}) => {
               className="absolute inset-0 transition-transform duration-150 ease-out"
               style={{transform: `rotate(${kaabaAngleFromDeviceForward}deg)`}}
             >
-              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 h-8 w-8 rounded-full bg-white dark:bg-[#111C17] border border-[#27784C]/40 dark:border-[#52B77F]/45 shadow-sm flex items-center justify-center text-[#27784C] dark:text-[#52B77F]">
+              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 h-8 w-8 rounded-full bg-white dark:bg-[#0E1713] border border-[#0B5D3E]/40 dark:border-[#E8C66B]/55 shadow-sm flex items-center justify-center text-[#0B5D3E] dark:text-[#E8C66B]">
                 <KaabaIconSvg className="h-4 w-4" />
               </div>
 
               <svg viewBox="0 0 80 200" className="h-full w-full p-12" aria-hidden="true">
-                <path d="M40 16 L46 96 L34 96 Z" className="fill-[#27784C] dark:fill-[#52B77F]" />
+                <path d="M40 16 L46 96 L34 96 Z" className="fill-[#0B5D3E] dark:fill-[#E8C66B]" />
                 <path
                   d="M36 104 L44 104 L40 132 Z"
-                  className="fill-[#142019]/20 dark:fill-white/25"
+                  className="fill-[#0D1914]/20 dark:fill-white/25"
                 />
                 <circle
                   cx="40"
                   cy="100"
                   r="6.5"
-                  className="fill-white dark:fill-[#111C17] stroke-[#27784C] dark:stroke-[#52B77F]"
+                  className="fill-white dark:fill-[#0E1713] stroke-[#0B5D3E] dark:stroke-[#E8C66B]"
                   strokeWidth="2.5"
                 />
               </svg>
@@ -640,34 +651,34 @@ export const QiblaPage: React.FC<QiblaPageProps> = ({lang, t}) => {
           </div>
         </div>
 
-        <div className="w-full max-w-xs rounded-xl bg-[#F4F7F5] dark:bg-[#0A110E] border border-[#E2EAE5] dark:border-[#1E2E26] px-5 py-3.5 text-center space-y-0.5">
+        <div className="relative z-10 w-full max-w-xs rounded-xl bg-[#F3F7F4] dark:bg-[#080C0A] border border-[#CFE0D6] dark:border-[#E8C66B]/18 px-5 py-3.5 text-center space-y-0.5">
           <div
             data-testid="qibla-angle-readout"
-            className="text-2xl sm:text-3xl font-bold text-[#142019] dark:text-[#F1F5F3] tabular-nums"
+            className="text-2xl sm:text-3xl font-bold text-[#0D1914] dark:text-[#F2D584] dark:quran-gold-glow tabular-nums"
           >
             {numFmt(qiblaBearing)}°
           </div>
-          <p className="text-xs font-medium text-[#5A6B62] dark:text-[#92A59B]">
+          <p className="text-xs font-medium text-[#4A6257] dark:text-[#94ADA2]">
             {t.qiblaAngleLabel}
           </p>
         </div>
 
         <div
           data-testid="qibla-guidance-pill"
-          className={`rounded-xl px-5 py-2.5 text-xs sm:text-sm font-semibold tabular-nums transition-colors ${
+          className={`relative z-10 rounded-xl px-5 py-2.5 text-xs sm:text-sm font-semibold tabular-nums transition-colors ${
             guidance.isAligned
-              ? 'bg-[#27784C] dark:bg-[#52B77F] text-white dark:text-[#0A110E]'
-              : 'bg-[#F4F7F5] dark:bg-[#15241D] text-[#27784C] dark:text-[#52B77F] border border-[#E2EAE5] dark:border-[#1E2E26]'
+              ? 'btn-3d-emerald text-white'
+              : 'bg-[#F3F7F4] dark:bg-[#14231C] text-[#0B5D3E] dark:text-[#E8C66B] border border-[#CFE0D6] dark:border-[#E8C66B]/18'
           }`}
         >
           {lang === 'ar' ? guidance.labelAr : guidance.labelEn}
         </div>
 
         {/* Simple Manual Adjustment + Calibration Tip for All Phones */}
-        <div className="w-full max-w-md pt-3 border-t border-[#E2EAE5] dark:border-[#1E2E26] space-y-3">
-          <div className="flex items-center justify-between text-xs text-[#5A6B62] dark:text-[#92A59B] tabular-nums">
+        <div className="relative z-10 w-full max-w-md pt-3 border-t border-[#CFE0D6] dark:border-[#E8C66B]/16 space-y-3">
+          <div className="flex items-center justify-between text-xs text-[#4A6257] dark:text-[#94ADA2] tabular-nums">
             <span className="inline-flex items-center gap-1.5 font-medium">
-              <Compass className="h-4 w-4 text-[#27784C] dark:text-[#52B77F]" strokeWidth={1.6} />
+              <MihrabCompassIcon className="h-4 w-4 text-[#0B5D3E] dark:text-[#E8C66B]" strokeWidth={1.6} />
               <span>
                 {lang === 'ar'
                   ? 'ضبط اتجاه الشمال يدوياً:'
@@ -676,7 +687,7 @@ export const QiblaPage: React.FC<QiblaPageProps> = ({lang, t}) => {
                     : 'Manual heading dial:'}
               </span>
             </span>
-            <span className="font-bold text-[#142019] dark:text-[#F1F5F3]">
+            <span className="font-bold text-[#0D1914] dark:text-[#F3F6F4]">
               {numFmt(deviceHeading)}°
             </span>
           </div>
@@ -689,7 +700,7 @@ export const QiblaPage: React.FC<QiblaPageProps> = ({lang, t}) => {
               value={deviceHeading}
               onChange={(e) => setManualHeading(Number(e.target.value))}
               aria-label={t.compassCalibrationHint}
-              className="flex-1 accent-[#27784C] dark:accent-[#52B77F] cursor-pointer"
+              className="flex-1 accent-[#0B5D3E] dark:accent-[#E8C66B] cursor-pointer"
             />
             {needsIosPermission && (
               <button
@@ -697,7 +708,7 @@ export const QiblaPage: React.FC<QiblaPageProps> = ({lang, t}) => {
                 onClick={() => void requestCompassPermission()}
                 className="inline-flex items-center gap-1.5 px-3 h-9 rounded-xl btn-3d-emerald text-white text-xs font-semibold shrink-0"
               >
-                <RotateCw className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <MihrabRotateCwIcon className="h-3.5 w-3.5" strokeWidth={1.75} />
                 <span>{lang === 'ar' ? 'تفعيل البوصلة' : 'Enable Compass'}</span>
               </button>
             )}
@@ -722,7 +733,7 @@ export const QiblaPage: React.FC<QiblaPageProps> = ({lang, t}) => {
                 className={`h-9 rounded-xl text-xs font-semibold transition-colors ${
                   Math.abs(deviceHeading - btn.deg) <= 5
                     ? 'btn-3d-emerald text-white'
-                    : 'surface-3d text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3]'
+                    : 'surface-3d text-[#4A6257] dark:text-[#94ADA2] hover:text-[#0D1914] dark:hover:text-[#F3F6F4]'
                 }`}
               >
                 {btn.label}
@@ -730,7 +741,7 @@ export const QiblaPage: React.FC<QiblaPageProps> = ({lang, t}) => {
             ))}
           </div>
 
-          <p className="text-xs text-[#5A6B62] dark:text-[#92A59B] leading-relaxed text-center">
+          <p className="text-xs text-[#4A6257] dark:text-[#94ADA2] leading-relaxed text-center">
             {lang === 'ar'
               ? 'لأدق نتيجة: ضع الهاتف مسطحاً بعيداً عن المعادن والمغناطيس، وحرّكه في الهواء على شكل رقم 8.'
               : lang === 'fr'

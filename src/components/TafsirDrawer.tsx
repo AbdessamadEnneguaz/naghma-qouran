@@ -1,16 +1,16 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {
-  Bookmark,
-  Check,
-  Copy,
-  Download,
-  Image as ImageIcon,
-  Loader2,
-  Play,
-  Repeat,
-  Share2,
-  X,
-} from 'lucide-react';
+  MihrabBookmarkIcon,
+  MihrabCheckIcon,
+  MihrabCloseIcon,
+  MihrabCopyIcon,
+  MihrabDownloadIcon,
+  MihrabImageIcon,
+  MihrabLoaderIcon,
+  MihrabPlayIcon,
+  MihrabRepeatIcon,
+  MihrabShareIcon,
+} from './MihrabIcons';
 import type {
   BookmarkCategory,
   HifzRepeatCount,
@@ -70,21 +70,21 @@ const BOOKMARK_CATEGORIES: Array<{
 }> = [
   {
     id: 'wird',
-    dotClass: 'bg-[#27784C] dark:bg-[#52B77F]',
+    dotClass: 'bg-[#0B5D3E] dark:bg-[#34D399]',
     activeClass:
-      'border-[#27784C] dark:border-[#52B77F] bg-[#27784C]/10 dark:bg-[#52B77F]/15 text-[#27784C] dark:text-[#52B77F]',
+      'border-[#0B5D3E] dark:border-[#34D399]/60 bg-[#0B5D3E]/10 dark:bg-[#0D563D]/35 text-[#0B5D3E] dark:text-[#34D399]',
   },
   {
     id: 'memorization',
-    dotClass: 'bg-[#27784C] dark:bg-[#34D399]',
+    dotClass: 'bg-[#B68928] dark:bg-[#E8C66B]',
     activeClass:
-      'border-[#27784C] dark:border-[#34D399] bg-[#27784C]/10 dark:bg-emerald-500/15 text-[#27784C] dark:text-[#34D399]',
+      'border-[#B68928] dark:border-[#E8C66B]/60 bg-[#B68928]/10 dark:bg-[#E8C66B]/15 text-[#8E6A1A] dark:text-[#E8C66B]',
   },
   {
     id: 'favorites',
-    dotClass: 'bg-[#142019] dark:bg-[#F1F5F3]',
+    dotClass: 'bg-[#0D1914] dark:bg-[#F3F6F4]',
     activeClass:
-      'border-[#142019] dark:border-[#F1F5F3] bg-[#142019]/10 dark:bg-white/10 text-[#142019] dark:text-[#F1F5F3]',
+      'border-[#0D1914] dark:border-[#F3F6F4]/50 bg-[#0D1914]/10 dark:bg-white/10 text-[#0D1914] dark:text-[#F3F6F4]',
   },
 ];
 
@@ -301,7 +301,7 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 p-0 md:p-6"
+      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/65 backdrop-blur-sm p-0 md:p-6"
       role="dialog"
       aria-modal="true"
       data-testid="verse-bottom-sheet"
@@ -310,7 +310,7 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
     >
       <div
         ref={sheetRef}
-        className="w-full max-w-2xl max-h-[88vh] flex flex-col rounded-t-3xl md:rounded-2xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] shadow-2xl overflow-hidden will-change-transform"
+        className="w-full max-w-2xl max-h-[88vh] flex flex-col rounded-t-3xl md:rounded-2xl border border-[#CFE0D6] dark:border-[#E8C66B]/20 bg-white dark:bg-[#0E1713] shadow-2xl overflow-hidden will-change-transform"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Interactive Draggable Handle + Header */}
@@ -322,17 +322,17 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
           onPointerCancel={handlePointerUp}
           className="touch-none select-none cursor-grab active:cursor-grabbing"
         >
-          <div className="w-12 h-1 bg-[#CBDAD0] dark:bg-[#243B30] rounded-full mx-auto mt-3 mb-1" />
+          <div className="w-12 h-1 bg-[#CFE0D6] dark:bg-[#E8C66B]/25 rounded-full mx-auto mt-3 mb-1" />
 
-          <div className="flex items-center justify-between gap-4 px-5 py-3 border-b border-[#E2EAE5] dark:border-[#1E2E26]">
+          <div className="flex items-center justify-between gap-4 px-5 py-3 border-b border-[#CFE0D6] dark:border-[#E8C66B]/16">
             <div className="min-w-0">
-              <h3 className="text-base font-semibold text-[#142019] dark:text-[#F1F5F3] truncate tabular-nums">
+              <h3 className="text-base font-semibold text-[#0D1914] dark:text-[#F3F6F4] truncate tabular-nums">
                 {surahDisplay} ·{' '}
                 {lang === 'ar'
                   ? `${toArabicDigits(verse.surah)}:${toArabicDigits(verse.ayah)}`
                   : `Ayah ${verse.surah}:${verse.ayah}`}
               </h3>
-              <p className="text-xs text-[#5A6B62] dark:text-[#92A59B] tabular-nums">
+              <p className="text-xs text-[#4A6257] dark:text-[#94ADA2] tabular-nums">
                 {t.pageWord} {lang === 'ar' ? toArabicDigits(verse.page) : verse.page} ·{' '}
                 {t.juzWord} {lang === 'ar' ? toArabicDigits(verse.juz) : verse.juz} ·{' '}
                 {riwayat === 'warsh' ? t.warshLabel : t.hafsLabel}
@@ -343,9 +343,9 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
               type="button"
               onClick={onClose}
               aria-label={t.closeWord}
-              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full text-[#5A6B62] dark:text-[#92A59B] hover:bg-[#EAF1EC] dark:hover:bg-[#1E3229] transition-colors"
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full text-[#4A6257] dark:text-[#94ADA2] hover:bg-[#E7EFEA] dark:hover:bg-[#14231C] transition-colors"
             >
-              <X className="h-5 w-5" strokeWidth={1.5} />
+              <MihrabCloseIcon className="h-5 w-5" strokeWidth={1.75} />
             </button>
           </div>
         </div>
@@ -354,10 +354,10 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
           {/* Arabic Uthmani Ayah Card */}
           <div
             dir="rtl"
-            className="rounded-2xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] p-4 sm:p-5 font-quran-amiri text-2xl sm:text-3xl leading-[2.2] tracking-normal text-[#142019] dark:text-[#F1F5F3]"
+            className="rounded-2xl border border-[#CFE0D6] dark:border-[#E8C66B]/20 bg-[#F3F7F4] dark:bg-[#080C0A] p-4 sm:p-5 font-quran-amiri text-2xl sm:text-3xl leading-[2.2] tracking-normal text-[#0D1914] dark:text-[#F2D584] dark:quran-gold-glow"
           >
             {arabicText}{' '}
-            <span className="text-[#27784C] dark:text-[#52B77F]">
+            <span className="text-[#0B5D3E] dark:text-[#E8C66B]">
               ﴿{toArabicDigits(verse.ayah)}﴾
             </span>
           </div>
@@ -366,7 +366,7 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
           <div
             role="tablist"
             aria-label="Commentary & Translation"
-            className="flex items-center gap-1 p-1 rounded-xl bg-[#EAF1EC] dark:bg-[#15241D] border border-[#E2EAE5] dark:border-[#1E2E26]"
+            className="flex items-center gap-1 p-1 rounded-xl bg-[#E7EFEA] dark:bg-[#14231C] border border-[#CFE0D6] dark:border-[#E8C66B]/18"
           >
             <button
               type="button"
@@ -376,8 +376,8 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
               onClick={() => setActiveSection('tafsir')}
               className={`flex-1 py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
                 activeSection === 'tafsir'
-                  ? 'bg-[#27784C] dark:bg-[#52B77F] text-white dark:text-[#0A110E]'
-                  : 'text-[#5A6B62] dark:text-[#92A59B]'
+                  ? 'btn-3d-emerald text-white'
+                  : 'text-[#4A6257] dark:text-[#94ADA2]'
               }`}
             >
               {t.tafsirMuyassarTab}
@@ -390,8 +390,8 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
               onClick={() => setActiveSection('en')}
               className={`flex-1 py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
                 activeSection === 'en'
-                  ? 'bg-[#27784C] dark:bg-[#52B77F] text-white dark:text-[#0A110E]'
-                  : 'text-[#5A6B62] dark:text-[#92A59B]'
+                  ? 'btn-3d-emerald text-white'
+                  : 'text-[#4A6257] dark:text-[#94ADA2]'
               }`}
             >
               {t.englishTranslationTab}
@@ -404,8 +404,8 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
               onClick={() => setActiveSection('fr')}
               className={`flex-1 py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
                 activeSection === 'fr'
-                  ? 'bg-[#27784C] dark:bg-[#52B77F] text-white dark:text-[#0A110E]'
-                  : 'text-[#5A6B62] dark:text-[#92A59B]'
+                  ? 'btn-3d-emerald text-white'
+                  : 'text-[#4A6257] dark:text-[#94ADA2]'
               }`}
             >
               {t.frenchTranslationTab}
@@ -419,24 +419,24 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
                 <p
                   dir="rtl"
                   data-testid="sheet-content-tafsir"
-                  className="font-quran-scheherazade text-xl sm:text-2xl leading-[2.0] tracking-normal text-[#142019] dark:text-[#F1F5F3]"
+                  className="font-quran-scheherazade text-xl sm:text-2xl leading-[2.0] tracking-normal text-[#0D1914] dark:text-[#F3F6F4]"
                 >
                   {tafsir}
                 </p>
               ) : (
-                <p className="text-sm text-[#5A6B62] dark:text-[#92A59B]">{t.loadingTafsir}</p>
+                <p className="text-sm text-[#4A6257] dark:text-[#94ADA2]">{t.loadingTafsir}</p>
               )
             ) : activeSection === 'en' ? (
               translationEn ? (
                 <p
                   dir="ltr"
                   data-testid="sheet-content-en"
-                  className="text-sm sm:text-base leading-relaxed text-[#142019] dark:text-[#F1F5F3]"
+                  className="text-sm sm:text-base leading-relaxed text-[#0D1914] dark:text-[#F3F6F4]"
                 >
                   {translationEn}
                 </p>
               ) : (
-                <p className="text-sm text-[#5A6B62] dark:text-[#92A59B]">
+                <p className="text-sm text-[#4A6257] dark:text-[#94ADA2]">
                   {t.loadingTranslation}
                 </p>
               )
@@ -444,27 +444,27 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
               <p
                 dir="ltr"
                 data-testid="sheet-content-fr"
-                className="text-sm sm:text-base leading-relaxed text-[#142019] dark:text-[#F1F5F3]"
+                className="text-sm sm:text-base leading-relaxed text-[#0D1914] dark:text-[#F3F6F4]"
               >
                 {translationFr}
               </p>
             ) : (
-              <p className="text-sm text-[#5A6B62] dark:text-[#92A59B] flex items-center gap-2">
-                {loadingFr && <Loader2 className="h-4 w-4 animate-spin text-[#27784C] dark:text-[#52B77F]" strokeWidth={1.5} />}
+              <p className="text-sm text-[#4A6257] dark:text-[#94ADA2] flex items-center gap-2">
+                {loadingFr && <MihrabLoaderIcon className="h-4 w-4 animate-spin text-[#0B5D3E] dark:text-[#E8C66B]" strokeWidth={1.75} />}
                 <span>{t.loadingFrenchTranslation}</span>
               </p>
             )}
           </div>
 
           {/* Hifz Loop Repeat Control Strip */}
-          <div className="rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] p-3.5 flex flex-wrap items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#142019] dark:text-[#F1F5F3]">
-              <Repeat className="h-4 w-4 text-[#27784C] dark:text-[#52B77F]" strokeWidth={1.5} />
+          <div className="rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-[#F3F7F4] dark:bg-[#14231C] p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#0D1914] dark:text-[#F3F6F4]">
+              <MihrabRepeatIcon className="h-4 w-4 text-[#0B5D3E] dark:text-[#E8C66B]" strokeWidth={1.6} />
               <span>{t.hifzRepeatLabel}</span>
               {isPlayingThisVerse && hifzRepeatTarget !== 1 && (
                 <span
                   data-testid="hifz-loop-progress"
-                  className="text-[#27784C] dark:text-[#52B77F] font-semibold tabular-nums"
+                  className="text-[#0B5D3E] dark:text-[#E8C66B] font-semibold tabular-nums"
                 >
                   · {formatAyahLoopProgress(hifzRepeatDone, hifzRepeatTarget)}
                 </span>
@@ -485,8 +485,8 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
                     }}
                     className={`min-w-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold border tabular-nums transition-colors ${
                       active
-                        ? 'border-[#27784C] dark:border-[#52B77F] bg-[#27784C] dark:bg-[#52B77F] text-white dark:text-[#0A110E]'
-                        : 'border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] text-[#142019] dark:text-[#F1F5F3]'
+                        ? 'border-[#0B5D3E] dark:border-[#34D399]/40 btn-3d-emerald text-white'
+                        : 'border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-white dark:bg-[#0E1713] text-[#0D1914] dark:text-[#F3F6F4]'
                     }`}
                   >
                     {opt.label}
@@ -497,8 +497,8 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
           </div>
 
           {/* Categorized Bookmark Selector */}
-          <div className="rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] p-3.5 space-y-2">
-            <div className="text-xs font-semibold text-[#142019] dark:text-[#F1F5F3]">
+          <div className="rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-[#F3F7F4] dark:bg-[#14231C] p-3.5 space-y-2">
+            <div className="text-xs font-semibold text-[#0D1914] dark:text-[#F3F6F4]">
               {t.bookmarkCategoryLabel}
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -519,12 +519,12 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
                     className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                       isSelectedCat
                         ? cat.activeClass
-                        : 'border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] text-[#5A6B62] dark:text-[#92A59B]'
+                        : 'border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-white dark:bg-[#0E1713] text-[#4A6257] dark:text-[#94ADA2]'
                     }`}
                   >
                     <span className={`h-2 w-2 rounded-full shrink-0 ${cat.dotClass}`} />
                     <span>{getCategoryLabel(cat.id)}</span>
-                    {isSelectedCat && <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />}
+                    {isSelectedCat && <MihrabCheckIcon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />}
                   </button>
                 );
               })}
@@ -532,9 +532,9 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
           </div>
 
           {/* 1-Click Shareable Ayah Image Card Strip */}
-          <div className="rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#15241D] p-3.5 space-y-3">
+          <div className="rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-[#F3F7F4] dark:bg-[#14231C] p-3.5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-1 rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] p-1">
+              <div className="inline-flex items-center gap-1 rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-white dark:bg-[#0E1713] p-1">
                 <button
                   type="button"
                   data-testid="card-format-story"
@@ -544,8 +544,8 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
                   }}
                   className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
                     cardFormat === 'story'
-                      ? 'bg-[#27784C] dark:bg-[#52B77F] text-white dark:text-[#0A110E]'
-                      : 'text-[#5A6B62] dark:text-[#92A59B]'
+                      ? 'btn-3d-emerald text-white'
+                      : 'text-[#4A6257] dark:text-[#94ADA2]'
                   }`}
                 >
                   {t.cardFormatStory}
@@ -559,8 +559,8 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
                   }}
                   className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
                     cardFormat === 'square'
-                      ? 'bg-[#27784C] dark:bg-[#52B77F] text-white dark:text-[#0A110E]'
-                      : 'text-[#5A6B62] dark:text-[#92A59B]'
+                      ? 'btn-3d-emerald text-white'
+                      : 'text-[#4A6257] dark:text-[#94ADA2]'
                   }`}
                 >
                   {t.cardFormatSquare}
@@ -572,12 +572,12 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
                 data-testid="sheet-share-card-btn"
                 onClick={() => void handleShareImageCard()}
                 disabled={generatingCard}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#27784C] dark:bg-[#52B77F] hover:opacity-90 px-4 py-2 text-xs font-semibold text-white dark:text-[#0A110E] transition-opacity whitespace-nowrap disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl btn-3d-emerald px-4 py-2 text-xs font-semibold text-white transition-opacity whitespace-nowrap disabled:opacity-60"
               >
                 {generatingCard ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={1.5} />
+                  <MihrabLoaderIcon className="h-3.5 w-3.5 animate-spin" strokeWidth={1.75} />
                 ) : (
-                  <ImageIcon className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  <MihrabImageIcon className="h-3.5 w-3.5" strokeWidth={1.6} />
                 )}
                 <span>{t.shareCardBtn}</span>
               </button>
@@ -587,19 +587,19 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
               <div
                 ref={cardPreviewRef}
                 data-testid="ayah-card-preview"
-                className="flex items-center justify-between gap-3 pt-2 border-t border-[#E2EAE5] dark:border-[#1E2E26]"
+                className="flex items-center justify-between gap-3 pt-2 border-t border-[#CFE0D6] dark:border-[#E8C66B]/16"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <img
                     src={cardPreview.dataUrl}
                     alt={`${surahDisplay} ${verse.surah}:${verse.ayah}`}
-                    className="h-14 w-14 rounded-xl object-cover border border-[#E2EAE5] dark:border-[#1E2E26] shrink-0"
+                    className="h-14 w-14 rounded-xl object-cover border border-[#CFE0D6] dark:border-[#E8C66B]/20 shrink-0"
                   />
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#142019] dark:text-[#F1F5F3] truncate">
+                    <p className="text-xs font-semibold text-[#0D1914] dark:text-[#F3F6F4] truncate">
                       {t.storyCardReadyTitle}
                     </p>
-                    <p className="text-[11px] text-[#5A6B62] dark:text-[#92A59B] truncate">
+                    <p className="text-[11px] text-[#4A6257] dark:text-[#94ADA2] truncate">
                       {cardPreview.filename}
                     </p>
                   </div>
@@ -607,9 +607,9 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
                 <a
                   href={cardPreview.dataUrl}
                   download={cardPreview.filename}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] px-3 py-1.5 text-xs font-semibold text-[#27784C] dark:text-[#52B77F] shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 px-3 py-1.5 text-xs font-semibold text-[#0B5D3E] dark:text-[#E8C66B] shrink-0"
                 >
-                  <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  <MihrabDownloadIcon className="h-3.5 w-3.5" strokeWidth={1.6} />
                   <span>PNG</span>
                 </a>
               </div>
@@ -618,7 +618,7 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
         </div>
 
         {/* Sticky Action Footer */}
-        <div className="px-5 py-3.5 border-t border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#111C17] flex flex-wrap items-center justify-between gap-2">
+        <div className="px-5 py-3.5 border-t border-[#CFE0D6] dark:border-[#E8C66B]/16 bg-[#F3F7F4] dark:bg-[#0E1713] flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
             data-testid="sheet-listen-btn"
@@ -626,9 +626,9 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
               triggerHaptic('medium');
               onPlayAyahWithRepeat(verse.surah, verse.ayah, hifzRepeatTarget);
             }}
-            className="tactile-press inline-flex items-center gap-2 rounded-xl bg-[#27784C] dark:bg-[#52B77F] hover:opacity-90 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white dark:text-[#0A110E] transition-opacity"
+            className="tactile-press inline-flex items-center gap-2 rounded-xl btn-3d-emerald px-5 py-2.5 text-xs sm:text-sm font-semibold text-white transition-opacity"
           >
-            <Play className="h-4 w-4 fill-current" />
+            <MihrabPlayIcon className="h-4 w-4" strokeWidth={1.75} />
             <span>
               {t.listenAyah}
               {hifzRepeatTarget !== 1
@@ -647,11 +647,11 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
               }}
               className={`tactile-press inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm font-semibold transition-colors ${
                 isBookmarked
-                  ? 'border-[#27784C] dark:border-[#52B77F] bg-[#27784C]/10 dark:bg-[#52B77F]/15 text-[#27784C] dark:text-[#52B77F]'
-                  : 'border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#15241D] text-[#142019] dark:text-[#F1F5F3]'
+                  ? 'border-[#0B5D3E] dark:border-[#E8C66B]/50 bg-[#0B5D3E]/10 dark:bg-[#0D563D]/35 text-[#0B5D3E] dark:text-[#E8C66B]'
+                  : 'border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-white dark:bg-[#14231C] text-[#0D1914] dark:text-[#F3F6F4]'
               }`}
             >
-              <Bookmark className="h-4 w-4" strokeWidth={1.5} />
+              <MihrabBookmarkIcon className="h-4 w-4" strokeWidth={1.6} />
               <span>{isBookmarked ? t.bookmarked : t.bookmark}</span>
             </button>
 
@@ -659,20 +659,20 @@ export const TafsirDrawer: React.FC<TafsirDrawerProps> = ({
               type="button"
               onClick={() => void handleShareImageCard()}
               aria-label={t.shareWord}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#15241D] px-3 py-2.5 text-xs sm:text-sm font-semibold text-[#142019] dark:text-[#F1F5F3] hover:border-[#27784C] dark:hover:border-[#52B77F] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-white dark:bg-[#14231C] px-3 py-2.5 text-xs sm:text-sm font-semibold text-[#0D1914] dark:text-[#F3F6F4] hover:border-[#0B5D3E] dark:hover:border-[#E8C66B] transition-colors"
             >
-              <Share2 className="h-4 w-4" strokeWidth={1.5} />
+              <MihrabShareIcon className="h-4 w-4" strokeWidth={1.6} />
             </button>
 
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#15241D] px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#142019] dark:text-[#F1F5F3] hover:border-[#27784C] dark:hover:border-[#52B77F] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/18 bg-white dark:bg-[#14231C] px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#0D1914] dark:text-[#F3F6F4] hover:border-[#0B5D3E] dark:hover:border-[#E8C66B] transition-colors"
             >
               {copied ? (
-                <Check className="h-4 w-4 text-[#27784C] dark:text-[#52B77F]" strokeWidth={1.5} />
+                <MihrabCheckIcon className="h-4 w-4 text-[#0B5D3E] dark:text-[#E8C66B]" strokeWidth={1.75} />
               ) : (
-                <Copy className="h-4 w-4" strokeWidth={1.5} />
+                <MihrabCopyIcon className="h-4 w-4" strokeWidth={1.6} />
               )}
               <span>{copied ? t.copied : t.copy}</span>
             </button>

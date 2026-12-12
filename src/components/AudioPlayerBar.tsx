@@ -1,31 +1,4 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {
-  AudioLines,
-  BookOpenText,
-  Check,
-  ChevronRight,
-  ChevronUp,
-  Clock,
-  Download,
-  Eye,
-  EyeOff,
-  Gauge,
-  Loader2,
-  Mic,
-  MicOff,
-  Pause,
-  Play,
-  Repeat,
-  Repeat1,
-  RotateCcw,
-  SkipBack,
-  SkipForward,
-  SlidersHorizontal,
-  Smartphone,
-  Sun,
-  Users,
-  X,
-} from 'lucide-react';
 import type {
   LoopMode,
   OfflineSurahRecord,
@@ -48,11 +21,42 @@ import {
   computeSeekSecondsFromPointer,
   generateWaveformBars,
 } from '../utils/waveformLogic';
-import {computeSheetDragOffset, evaluateSwipeDismiss} from '../utils/swipeSheetLogic';
+import {
+  computeSheetDragOffset,
+  evaluateBottomBarPullOpen,
+  evaluateSwipeDismiss,
+} from '../utils/swipeSheetLogic';
 import {triggerHaptic} from '../utils/haptics';
 import type {ProgressListener, SleepTimerOption} from '../hooks/useAudioPlayer';
 import type {AppLang, Translations} from '../i18n/translations';
 import {ReciterPickerList} from './ReciterPickerList';
+import {
+  MihrabAudioLinesIcon,
+  MihrabBookTextIcon,
+  MihrabCheckIcon,
+  MihrabChevronRightIcon,
+  MihrabChevronUpIcon,
+  MihrabClockIcon,
+  MihrabCloseIcon,
+  MihrabDownloadIcon,
+  MihrabEyeIcon,
+  MihrabEyeOffIcon,
+  MihrabGaugeIcon,
+  MihrabLoaderIcon,
+  MihrabMicIcon,
+  MihrabMicOffIcon,
+  MihrabPauseIcon,
+  MihrabPlayIcon,
+  MihrabRepeatIcon,
+  MihrabRepeatOneIcon,
+  MihrabRotateCcwIcon,
+  MihrabSkipNextIcon,
+  MihrabSkipPrevIcon,
+  MihrabSlidersIcon,
+  MihrabSmartphoneIcon,
+  MihrabSunIcon,
+  MihrabUsersIcon,
+} from './MihrabIcons';
 
 interface AudioPlayerBarProps {
   lang: AppLang;
@@ -109,6 +113,8 @@ interface AudioPlayerBarProps {
   onUpdateTalqeen: (patch: Partial<TalqeenConfig>) => void;
   onSkipTalqeenPause: () => void;
   onOpenInstall?: () => void;
+  subscribeMicLevels?: (listener: (levels: number[]) => void) => () => void;
+  onSimulateReciteStep?: () => void;
 }
 
 export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
@@ -166,9 +172,12 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
   onUpdateTalqeen,
   onSkipTalqeenPause,
   onOpenInstall,
+  subscribeMicLevels,
+  onSimulateReciteStep,
 }) => {
   const [expanded, setExpanded] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'controls' | 'reciters'>('controls');
+  const [barPullPreviewY, setBarPullPreviewY] = useState(0);
 
   const waveformRef = useRef<HTMLDivElement | null>(null);
   const barRefs = useRef<Array<HTMLSpanElement | null>>([]);
@@ -178,6 +187,92 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
 
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const drawerDragRef = useRef({active: false, startY: 0, startMs: 0, offsetY: 0});
+
+  const barPullJustTriggeredAtRef = useRef(0);
+  const barPullRef = useRef<{
+    active: boolean;
+    pointerId: number | null;
+    startX: number;
+    startY: number;
+    startMs: number;
+    triggered: boolean;
+  }>({
+    active: false,
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    startMs: 0,
+    triggered: false,
+  });
+
+  const handleBarPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement;
+    // Allow pull gesture across the entire capsule (grip + waveform), skipping only action buttons
+    if (
+      target.closest(
+        '[data-testid="capsule-play-btn"], [data-testid="capsule-mic-btn"], [data-testid="capsule-drawer-toggle"]'
+      )
+    ) {
+      return;
+    }
+    barPullRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      startMs: performance.now(),
+      triggered: false,
+    };
+  }, []);
+
+  useEffect(() => {
+    const onWindowPointerMove = (e: PointerEvent) => {
+      const g = barPullRef.current;
+      if (!g.active || g.pointerId !== e.pointerId || g.triggered) return;
+      const dx = e.clientX - g.startX;
+      const dy = e.clientY - g.startY;
+      if (Math.abs(dy) > 4 && Math.abs(dy) >= Math.abs(dx)) {
+        isDraggingRef.current = false;
+        setBarPullPreviewY(Math.max(-10, Math.min(10, dy * 0.25)));
+      }
+      const elapsed = performance.now() - g.startMs;
+      if (evaluateBottomBarPullOpen(dx, dy, elapsed)) {
+        g.triggered = true;
+        g.active = false;
+        barPullJustTriggeredAtRef.current = performance.now();
+        isDraggingRef.current = false;
+        setBarPullPreviewY(0);
+        triggerHaptic('medium');
+        setExpanded(true);
+      }
+    };
+
+    const onWindowPointerEnd = (e: PointerEvent) => {
+      const g = barPullRef.current;
+      if (!g.active || g.pointerId !== e.pointerId) return;
+      const dx = e.clientX - g.startX;
+      const dy = e.clientY - g.startY;
+      const elapsed = performance.now() - g.startMs;
+      g.active = false;
+      g.pointerId = null;
+      setBarPullPreviewY(0);
+      if (!g.triggered && evaluateBottomBarPullOpen(dx, dy, elapsed)) {
+        barPullJustTriggeredAtRef.current = performance.now();
+        isDraggingRef.current = false;
+        triggerHaptic('medium');
+        setExpanded(true);
+      }
+    };
+
+    window.addEventListener('pointermove', onWindowPointerMove, {passive: true});
+    window.addEventListener('pointerup', onWindowPointerEnd, {passive: true});
+    window.addEventListener('pointercancel', onWindowPointerEnd, {passive: true});
+    return () => {
+      window.removeEventListener('pointermove', onWindowPointerMove);
+      window.removeEventListener('pointerup', onWindowPointerEnd);
+      window.removeEventListener('pointercancel', onWindowPointerEnd);
+    };
+  }, []);
 
   const handleDrawerPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button, a, input, select')) return;
@@ -255,17 +350,42 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
     }
   }, []);
 
-  // Direct 60fps DOM paint via pub-sub listener (zero React re-renders)
   useEffect(() => {
     paintBars(currentTime, duration);
     const unsub = subscribeProgress((curSec, durSec) => {
-      if (!isDraggingRef.current) {
+      if (!isDraggingRef.current && !isListening) {
         if (durSec > 0) latestDurationRef.current = durSec;
         paintBars(curSec, durSec > 0 ? durSec : latestDurationRef.current);
       }
     });
     return unsub;
-  }, [subscribeProgress, paintBars, currentTime, duration, waveformBars]);
+  }, [subscribeProgress, paintBars, currentTime, duration, waveformBars, isListening]);
+
+  // Real-time audio-reactive soundwave visualizer when Tarteel microphone is active
+  useEffect(() => {
+    if (!isListening || !subscribeMicLevels) {
+      for (let i = 0; i < WAVEFORM_BAR_COUNT; i++) {
+        const el = barRefs.current[i];
+        if (el) {
+          el.style.height = `${Math.round((waveformBars[i] ?? 0.3) * 100)}%`;
+        }
+      }
+      paintBars(currentTime, duration);
+      return;
+    }
+
+    const unsub = subscribeMicLevels((levels) => {
+      if (!levels.length) return;
+      for (let i = 0; i < WAVEFORM_BAR_COUNT; i++) {
+        const el = barRefs.current[i];
+        if (!el) continue;
+        const amp = levels[i % levels.length] ?? 0.25;
+        el.style.height = `${Math.round(amp * 100)}%`;
+        el.dataset.played = amp > 0.34 ? 'true' : 'false';
+      }
+    });
+    return unsub;
+  }, [isListening, subscribeMicLevels, waveformBars, paintBars, currentTime, duration]);
 
   const seekFromClientX = useCallback(
     (clientX: number, commit: boolean) => {
@@ -283,32 +403,32 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
     [onSeek, paintBars]
   );
 
+  const waveformStartRef = useRef<{x: number; y: number}>({x: 0, y: 0});
+
   const handleWaveformPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    e.preventDefault();
+    waveformStartRef.current = {x: e.clientX, y: e.clientY};
     isDraggingRef.current = true;
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      // ignore synthetic pointer events
-    }
-    seekFromClientX(e.clientX, true);
   };
 
   const handleWaveformPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDraggingRef.current) return;
+    const dx = Math.abs(e.clientX - waveformStartRef.current.x);
+    const dy = Math.abs(e.clientY - waveformStartRef.current.y);
+    if (dy > 8 && dy > dx) {
+      // User is pulling vertically to open settings, abort horizontal waveform scrub
+      isDraggingRef.current = false;
+      return;
+    }
     seekFromClientX(e.clientX, false);
   };
 
   const handleWaveformPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDraggingRef.current) return;
     isDraggingRef.current = false;
-    try {
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-        e.currentTarget.releasePointerCapture(e.pointerId);
-      }
-    } catch {
-      // ignore
-    }
+    if (performance.now() - barPullJustTriggeredAtRef.current < 350) return;
+    const dy = Math.abs(e.clientY - waveformStartRef.current.y);
+    const dx = Math.abs(e.clientX - waveformStartRef.current.x);
+    if (dy > 14 && dy > dx) return;
     seekFromClientX(e.clientX, true);
   };
 
@@ -345,7 +465,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
 
   return (
     <div
-      className={`fixed bottom-[calc(4.9rem+env(safe-area-inset-bottom,0px))] md:bottom-4 left-0 right-0 z-30 pointer-events-none transition-all duration-300 ${
+      className={`fixed bottom-[calc(4.65rem+env(safe-area-inset-bottom,0px))] md:bottom-3.5 left-0 right-0 z-30 pointer-events-none transition-all duration-300 ${
         hideOnMobileIdle ? 'hidden md:block' : ''
       } ${
         focusMode
@@ -353,30 +473,39 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
           : 'translate-y-0 opacity-100'
       }`}
     >
-      <div className="mx-auto max-w-2xl px-3 flex flex-col items-center gap-2">
+      <div className="mx-auto max-w-2xl px-3 flex flex-col items-center gap-1.5">
         {/* Live Voice Follow Status Strip */}
         {(isListening || voiceError) && (
           <div className="w-full max-w-lg pointer-events-auto">
             {voiceError ? (
-              <div className="rounded-xl border border-[#E2EAE5] dark:border-[#1E2E26] bg-white dark:bg-[#111C17] px-3.5 py-2.5 text-xs text-[#142019] dark:text-[#F1F5F3] shadow-lg flex items-center justify-between gap-2">
-                <span>{voiceError}</span>
-                <button
-                  type="button"
-                  onClick={onClearVoiceError}
-                  aria-label="Dismiss microphone notice"
-                  className="p-1 rounded-lg hover:bg-[#EAF1EC] dark:hover:bg-[#1E3229] shrink-0"
-                >
-                  <X className="h-3.5 w-3.5" strokeWidth={1.5} />
-                </button>
+              <div className="rounded-xl border border-[#CFE0D6] dark:border-[#E8C66B]/25 bg-white/95 dark:bg-[#0E1713]/92 backdrop-blur-xl px-3.5 py-2.5 text-xs text-[#0D1914] dark:text-[#F3F6F4] shadow-lg flex items-center justify-between gap-2">
+                <span className="min-w-0 leading-snug">{voiceError}</span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {onSimulateReciteStep && (
+                    <button
+                      type="button"
+                      data-testid="voice-demo-step-btn"
+                      onClick={onSimulateReciteStep}
+                      className="rounded-lg bg-[#0B5D3E]/12 dark:bg-[#E8C66B]/18 border border-[#0B5D3E]/25 dark:border-[#E8C66B]/30 px-2.5 py-1 text-[11px] font-semibold text-[#0B5D3E] dark:text-[#F2D584] hover:opacity-90 whitespace-nowrap"
+                    >
+                      {lang === 'ar' ? 'تجربة التلاوة' : lang === 'fr' ? 'Aperçu' : 'Preview'}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={onClearVoiceError}
+                    aria-label="Dismiss microphone notice"
+                    className="p-1 rounded-lg hover:bg-[#E7EFEA] dark:hover:bg-[#14231C] shrink-0"
+                  >
+                    <MihrabCloseIcon className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  </button>
+                </div>
               </div>
             ) : (
-              <div className="rounded-xl border border-[#27784C]/30 dark:border-[#52B77F]/35 bg-white dark:bg-[#111C17] px-3.5 py-2 text-xs shadow-lg flex items-center justify-between gap-2">
+              <div className="rounded-xl border border-[#10B981]/35 dark:border-[#34D399]/35 bg-white/95 dark:bg-[#0E1713]/92 backdrop-blur-xl px-3.5 py-2 text-xs shadow-lg flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="relative flex h-2 w-2 shrink-0">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#27784C] dark:bg-[#52B77F] opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#27784C] dark:bg-[#52B77F]" />
-                  </span>
-                  <span className="font-semibold text-[#27784C] dark:text-[#52B77F] truncate">
+                  <span className="h-2 w-2 rounded-full bg-[#10B981] dark:bg-[#34D399] animate-pulse shrink-0" />
+                  <span className="font-semibold text-[#0B5D3E] dark:text-[#E8C66B] truncate">
                     {hasMistakePulse
                       ? t.micSkippedHint
                       : interimText
@@ -385,7 +514,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                   </span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0 tabular-nums">
-                  <span className="text-[11px] font-medium text-[#5A6B62] dark:text-[#92A59B]">
+                  <span className="text-[11px] font-medium text-[#4A6257] dark:text-[#94ADA2]">
                     {lang === 'ar' ? toArabicDigits(matchedCount) : matchedCount}{' '}
                     {t.micMatchedWords}
                   </span>
@@ -395,9 +524,9 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                       onClick={onResetVoiceProgress}
                       title="Reset"
                       aria-label="Reset voice follow progress"
-                      className="p-1 rounded-md hover:bg-[#EAF1EC] dark:hover:bg-[#1E3229] text-[#5A6B62] dark:text-[#92A59B]"
+                      className="p-1 rounded-md hover:bg-[#E7EFEA] dark:hover:bg-[#14231C] text-[#4A6257] dark:text-[#94ADA2]"
                     >
-                      <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
+                      <MihrabRotateCcwIcon className="h-3.5 w-3.5" strokeWidth={1.5} />
                     </button>
                   )}
                 </div>
@@ -409,8 +538,8 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
         {/* Talqeen Repeat-Aloud Pause Banner */}
         {talqeenCountdown !== null && (
           <div className="w-full max-w-lg pointer-events-auto">
-            <div className="rounded-xl border border-[#27784C]/30 dark:border-[#52B77F]/35 bg-white dark:bg-[#111C17] px-3.5 py-2 text-xs shadow-lg flex items-center justify-between gap-2">
-              <span className="font-semibold text-[#27784C] dark:text-[#52B77F] tabular-nums">
+            <div className="rounded-xl border border-[#0B5D3E]/35 dark:border-[#E8C66B]/30 bg-white/95 dark:bg-[#0E1713]/92 backdrop-blur-xl px-3.5 py-2 text-xs shadow-lg flex items-center justify-between gap-2">
+              <span className="font-semibold text-[#0B5D3E] dark:text-[#E8C66B] tabular-nums">
                 {t.talqeenPromptPrefix}{' '}
                 {lang === 'ar'
                   ? `${toArabicDigits(talqeenCountdown)} ث`
@@ -419,7 +548,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
               <button
                 type="button"
                 onClick={onSkipTalqeenPause}
-                className="rounded-lg bg-[#27784C] dark:bg-[#52B77F] px-3 py-1 text-[11px] font-semibold text-white dark:text-[#0A110E]"
+                className="rounded-lg btn-3d-emerald px-3 py-1 text-[11px] font-semibold text-[#F3F6F4]"
               >
                 {t.talqeenSkipPause}
               </button>
@@ -427,12 +556,12 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
           </div>
         )}
 
-        {/* Interactive 3D Audio Settings Drawer */}
+        {/* Interactive Audio Settings Drawer */}
         {expanded && (
           <div
             ref={drawerRef}
             data-testid="audio-player-drawer"
-            className="w-full max-w-2xl pointer-events-auto rounded-3xl surface-3d shadow-2xl px-5 sm:px-6 pb-5 pt-3 space-y-5 max-h-[68vh] overflow-y-auto will-change-transform"
+            className="w-full max-w-2xl pointer-events-auto rounded-3xl surface-3d shadow-2xl px-5 sm:px-6 pb-5 pt-3 space-y-5 max-h-[68vh] overflow-y-auto will-change-transform animate-[mihrab-logo-enter_260ms_cubic-bezier(0.16,1,0.3,1)_both]"
           >
             {/* Swipe-Down Drag Handle Zone + Header Info */}
             <div
@@ -440,9 +569,9 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
               onPointerMove={handleDrawerPointerMove}
               onPointerUp={finishDrawerDrag}
               onPointerCancel={finishDrawerDrag}
-              className="touch-none select-none cursor-grab active:cursor-grabbing space-y-2.5 pb-3 border-b border-[#E2EAE5] dark:border-[#1E2E26]"
+              className="touch-none select-none cursor-grab active:cursor-grabbing space-y-2.5 pb-3 border-b border-[#CFE0D6] dark:border-[#E8C66B]/15"
             >
-              <div className="w-11 h-1 rounded-full bg-[#CBDAD0] dark:bg-[#243B30] mx-auto" />
+              <div className="w-11 h-1 rounded-full bg-[#9DB8AA] dark:bg-[#233D31] mx-auto" />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <button
                   type="button"
@@ -452,16 +581,16 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                   }}
                   className="min-w-0 text-start hover:opacity-80 transition-opacity"
                 >
-                  <div className="text-sm sm:text-base font-bold text-[#142019] dark:text-[#F1F5F3] truncate tabular-nums">
+                  <div className="text-sm sm:text-base font-bold text-[#0D1914] dark:text-[#F3F6F4] truncate tabular-nums">
                     {surahTitle} · {ayahBadge}
                   </div>
-                  <div className="text-[11px] sm:text-xs text-[#27784C] dark:text-[#52B77F] font-medium truncate">
+                  <div className="text-[11px] sm:text-xs text-[#0B5D3E] dark:text-[#E8C66B] font-medium truncate">
                     {lang === 'ar' ? reciter.nameAr : reciter.nameEn}
                   </div>
                 </button>
 
                 <div className="flex items-center gap-2 shrink-0">
-                  <div className="inline-flex rounded-xl bg-[#F4F7F5] dark:bg-[#0A110E] border border-[#E2EAE5] dark:border-[#1E2E26] p-0.5">
+                  <div className="inline-flex rounded-xl bg-[#E7EFEA] dark:bg-[#080C0A] border border-[#CFE0D6] dark:border-[#E8C66B]/18 p-0.5">
                     <button
                       type="button"
                       data-testid="drawer-tab-controls"
@@ -471,15 +600,15 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                       }}
                       className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold tactile-press ${
                         drawerTab === 'controls'
-                          ? 'btn-3d-emerald text-white'
-                          : 'text-[#5A6B62] dark:text-[#92A59B]'
+                          ? 'btn-3d-emerald text-[#F3F6F4]'
+                          : 'text-[#4A6257] dark:text-[#94ADA2]'
                       }`}
                     >
-                    <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.75} />
-                    <span>
-                      {lang === 'ar' ? 'الإعدادات' : lang === 'fr' ? 'Réglages' : 'Controls'}
-                    </span>
-                  </button>
+                      <MihrabSlidersIcon className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      <span>
+                        {lang === 'ar' ? 'الإعدادات' : lang === 'fr' ? 'Réglages' : 'Controls'}
+                      </span>
+                    </button>
                     <button
                       type="button"
                       data-testid="drawer-tab-reciters"
@@ -489,11 +618,11 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                       }}
                       className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold tactile-press tabular-nums ${
                         drawerTab === 'reciters'
-                          ? 'btn-3d-emerald text-white'
-                          : 'text-[#5A6B62] dark:text-[#92A59B]'
+                          ? 'btn-3d-emerald text-[#F3F6F4]'
+                          : 'text-[#4A6257] dark:text-[#94ADA2]'
                       }`}
                     >
-                      <Users className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      <MihrabUsersIcon className="h-3.5 w-3.5" strokeWidth={1.75} />
                       <span>
                         {lang === 'ar'
                           ? `القراء (${toArabicDigits(RECITERS.length)})`
@@ -511,16 +640,16 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                       setExpanded(false);
                     }}
                     aria-label={t.closeWord}
-                    className="h-9 w-9 flex items-center justify-center rounded-full surface-3d tactile-press text-[#5A6B62] dark:text-[#92A59B] hover:text-[#142019] dark:hover:text-[#F1F5F3]"
+                    className="h-9 w-9 flex items-center justify-center rounded-full surface-3d tactile-press text-[#4A6257] dark:text-[#94ADA2] hover:text-[#0D1914] dark:hover:text-[#F3F6F4]"
                   >
-                    <X className="h-4 w-4" strokeWidth={1.75} />
+                    <MihrabCloseIcon className="h-4 w-4" strokeWidth={1.75} />
                   </button>
                 </div>
               </div>
             </div>
 
             {audioError && (
-              <p className="text-xs font-medium text-[#27784C] dark:text-[#52B77F]">
+              <p className="text-xs font-medium text-[#0B5D3E] dark:text-[#E8C66B]">
                 {audioError}
               </p>
             )}
@@ -538,7 +667,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
               <div className="space-y-4">
                 {/* Transport & Timeline Control Strip */}
                 <div className="rounded-2xl surface-3d px-3.5 py-2.5 flex items-center justify-between gap-2 tabular-nums">
-                  <span className="text-xs font-semibold text-[#5A6B62] dark:text-[#92A59B]">
+                  <span className="text-xs font-semibold text-[#4A6257] dark:text-[#94ADA2]">
                     {formatAudioTime(currentTime)}
                   </span>
                   <div className="flex items-center gap-2.5">
@@ -546,55 +675,55 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                       type="button"
                       onClick={onPlayPrev}
                       aria-label={t.prevSurah}
-                      className="h-9 w-9 rounded-xl surface-3d surface-3d-interactive flex items-center justify-center text-[#142019] dark:text-[#F1F5F3]"
+                      className="h-9 w-9 rounded-xl surface-3d surface-3d-interactive flex items-center justify-center text-[#0D1914] dark:text-[#F3F6F4]"
                     >
-                      <SkipBack className="h-4 w-4" strokeWidth={1.75} />
+                      <MihrabSkipPrevIcon className="h-4 w-4" strokeWidth={1.75} />
                     </button>
                     <button
                       type="button"
                       onClick={onTogglePlayPause}
                       aria-label={isPlaying ? t.pauseReciter : t.playReciter}
-                      className="h-10 w-10 rounded-full btn-3d-emerald text-white flex items-center justify-center"
+                      className="h-10 w-10 rounded-full btn-3d-emerald text-[#F3F6F4] flex items-center justify-center"
                     >
                       {isBuffering ? (
-                        <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} />
+                        <MihrabLoaderIcon className="h-4 w-4 animate-spin" strokeWidth={1.75} />
                       ) : isPlaying ? (
-                        <Pause className="h-4 w-4 fill-current" />
+                        <MihrabPauseIcon className="h-4 w-4" />
                       ) : (
-                        <Play className="h-4 w-4 fill-current ms-0.5" />
+                        <MihrabPlayIcon className="h-4 w-4 ms-0.5" />
                       )}
                     </button>
                     <button
                       type="button"
                       onClick={onPlayNext}
                       aria-label={t.nextSurah}
-                      className="h-9 w-9 rounded-xl surface-3d surface-3d-interactive flex items-center justify-center text-[#142019] dark:text-[#F1F5F3]"
+                      className="h-9 w-9 rounded-xl surface-3d surface-3d-interactive flex items-center justify-center text-[#0D1914] dark:text-[#F3F6F4]"
                     >
-                      <SkipForward className="h-4 w-4" strokeWidth={1.75} />
+                      <MihrabSkipNextIcon className="h-4 w-4" strokeWidth={1.75} />
                     </button>
                   </div>
-                  <span className="text-xs font-semibold text-[#5A6B62] dark:text-[#92A59B]">
+                  <span className="text-xs font-semibold text-[#4A6257] dark:text-[#94ADA2]">
                     {formatAudioTime(duration)}
                   </span>
                 </div>
 
-                {/* Big Interactive 3D Active Reciter Selector Card (opens full Reciter Card List) */}
+                {/* Big Interactive Active Reciter Selector Card */}
                 <button
                   type="button"
                   data-testid="drawer-open-reciters-card"
                   onClick={() => setDrawerTab('reciters')}
-                  className="w-full min-h-[72px] rounded-2xl emerald-3d-hero p-3.5 sm:p-4 text-white text-start flex items-center gap-3.5 relative overflow-hidden hover:-translate-y-0.5 active:scale-[0.985] transition-transform"
+                  className="w-full min-h-[72px] rounded-2xl emerald-3d-hero p-3.5 sm:p-4 text-[#F3F6F4] text-start flex items-center gap-3.5 relative overflow-hidden hover:-translate-y-0.5 active:scale-[0.985] transition-transform"
                 >
                   <div className="pointer-events-none absolute inset-0 gloss-sheen" />
-                  <span className="relative z-10 h-12 w-12 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center font-bold text-sm shrink-0">
+                  <span className="relative z-10 h-12 w-12 rounded-2xl bg-[#F3F6F4]/12 border border-[#E8C66B]/30 flex items-center justify-center font-bold text-sm text-[#E8C66B] shrink-0">
                     {isPlaying ? (
-                      <AudioLines className="h-5 w-5" strokeWidth={2} />
+                      <MihrabAudioLinesIcon className="h-5 w-5" strokeWidth={2} />
                     ) : (
                       getReciterMonogram(reciter.nameEn)
                     )}
                   </span>
                   <div className="relative z-10 min-w-0 flex-1 space-y-0.5">
-                    <div className="text-xs font-semibold text-white/85">
+                    <div className="text-xs font-semibold text-[#E8C66B]">
                       {lang === 'ar'
                         ? `القارئ الحالي · اختر من ${toArabicDigits(RECITERS.length)} قارئ`
                         : lang === 'fr'
@@ -604,16 +733,16 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                     <div className="text-sm sm:text-base font-bold truncate">
                       {lang === 'ar' ? reciter.nameAr : reciter.nameEn}
                     </div>
-                    <div className="text-xs text-white/90 truncate">
+                    <div className="text-xs text-[#F3F6F4]/82 truncate">
                       {localizeReciterSubtitle(reciter, lang)}
                     </div>
                   </div>
-                  <span className="relative z-10 h-8 w-8 rounded-full bg-white text-[#27784C] flex items-center justify-center shrink-0 shadow-sm">
-                    <ChevronRight className="h-4 w-4 rtl:rotate-180" strokeWidth={2.2} />
+                  <span className="relative z-10 h-8 w-8 rounded-full bg-[#E8C66B] text-[#08120D] flex items-center justify-center shrink-0 shadow-sm">
+                    <MihrabChevronRightIcon className="h-4 w-4 rtl:rotate-180" strokeWidth={2.2} />
                   </span>
                 </button>
 
-                {/* Spacious Interactive Audio Settings Grid */}
+                {/* Interactive Audio Settings Grid */}
                 <div
                   data-testid="audio-settings-squares-grid"
                   className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-3.5"
@@ -625,25 +754,25 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                     onClick={() => onChangeSpeed(cyclePlaybackSpeed(playbackSpeed))}
                     className={`min-h-[118px] rounded-2xl p-4 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
                       playbackSpeed !== 1
-                        ? 'emerald-3d-hero text-white'
-                        : 'surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3]'
+                        ? 'emerald-3d-hero text-[#F3F6F4]'
+                        : 'surface-3d surface-3d-interactive text-[#0D1914] dark:text-[#F3F6F4]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span
                         className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 transition-transform ${
                           playbackSpeed !== 1
-                            ? 'bg-white/20 text-white'
-                            : 'btn-3d-emerald text-white'
+                            ? 'bg-[#F3F6F4]/16 text-[#E8C66B]'
+                            : 'btn-3d-emerald text-[#F3F6F4]'
                         }`}
                       >
-                        <Gauge className="h-5 w-5" strokeWidth={1.85} />
+                        <MihrabGaugeIcon className="h-5 w-5" strokeWidth={1.85} />
                       </span>
                       <span
                         className={`text-xs font-bold tabular-nums whitespace-nowrap shrink-0 ${
                           playbackSpeed !== 1
-                            ? 'text-white'
-                            : 'text-[#27784C] dark:text-[#52B77F]'
+                            ? 'text-[#E8C66B]'
+                            : 'text-[#0B5D3E] dark:text-[#E8C66B]'
                         }`}
                       >
                         {playbackSpeed}x
@@ -656,8 +785,8 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                       <p
                         className={`text-xs leading-snug mt-0.5 ${
                           playbackSpeed !== 1
-                            ? 'text-white/85'
-                            : 'text-[#5A6B62] dark:text-[#92A59B]'
+                            ? 'text-[#F3F6F4]/80'
+                            : 'text-[#4A6257] dark:text-[#94ADA2]'
                         }`}
                       >
                         {lang === 'ar'
@@ -676,29 +805,29 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                     onClick={onCycleLoopMode}
                     className={`min-h-[118px] rounded-2xl p-4 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
                       loopMode !== 'none'
-                        ? 'emerald-3d-hero text-white'
-                        : 'surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3]'
+                        ? 'emerald-3d-hero text-[#F3F6F4]'
+                        : 'surface-3d surface-3d-interactive text-[#0D1914] dark:text-[#F3F6F4]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span
                         className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
                           loopMode !== 'none'
-                            ? 'bg-white/20 text-white'
-                            : 'bg-[#27784C]/[0.09] dark:bg-[#52B77F]/[0.14] text-[#27784C] dark:text-[#52B77F]'
+                            ? 'bg-[#F3F6F4]/16 text-[#E8C66B]'
+                            : 'bg-[#0B5D3E]/[0.1] dark:bg-[#E8C66B]/[0.14] text-[#0B5D3E] dark:text-[#E8C66B]'
                         }`}
                       >
                         {loopMode === 'ayah' ? (
-                          <Repeat1 className="h-5 w-5" strokeWidth={1.85} />
+                          <MihrabRepeatOneIcon className="h-5 w-5" strokeWidth={1.85} />
                         ) : (
-                          <Repeat className="h-5 w-5" strokeWidth={1.85} />
+                          <MihrabRepeatIcon className="h-5 w-5" strokeWidth={1.85} />
                         )}
                       </span>
                       <span
                         className={`text-[11px] font-bold whitespace-nowrap shrink-0 ${
                           loopMode !== 'none'
-                            ? 'text-white'
-                            : 'text-[#5A6B62] dark:text-[#92A59B]'
+                            ? 'text-[#E8C66B]'
+                            : 'text-[#4A6257] dark:text-[#94ADA2]'
                         }`}
                       >
                         {loopMode === 'none'
@@ -715,8 +844,8 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                       <p
                         className={`text-xs leading-snug mt-0.5 ${
                           loopMode !== 'none'
-                            ? 'text-white/85'
-                            : 'text-[#5A6B62] dark:text-[#92A59B]'
+                            ? 'text-[#F3F6F4]/80'
+                            : 'text-[#4A6257] dark:text-[#94ADA2]'
                         }`}
                       >
                         {lang === 'ar'
@@ -736,29 +865,29 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                     aria-pressed={isListening}
                     className={`min-h-[118px] rounded-2xl p-4 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
                       isListening
-                        ? 'emerald-3d-hero text-white ring-2 ring-emerald-400/50'
-                        : 'surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3]'
+                        ? 'emerald-3d-hero text-[#F3F6F4] ring-2 ring-[#34D399]/60'
+                        : 'surface-3d surface-3d-interactive text-[#0D1914] dark:text-[#F3F6F4]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span
                         className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
                           isListening
-                            ? 'bg-rose-500 text-white shadow-sm'
-                            : 'bg-[#27784C]/[0.09] dark:bg-[#52B77F]/[0.14] text-[#27784C] dark:text-[#52B77F]'
+                            ? 'bg-[#10B981] text-[#05120D] shadow-sm'
+                            : 'bg-[#0B5D3E]/[0.1] dark:bg-[#E8C66B]/[0.14] text-[#0B5D3E] dark:text-[#E8C66B]'
                         }`}
                       >
                         {isListening ? (
-                          <MicOff className="h-5 w-5 animate-pulse" strokeWidth={1.85} />
+                          <MihrabMicOffIcon className="h-5 w-5" strokeWidth={1.85} />
                         ) : (
-                          <Mic className="h-5 w-5" strokeWidth={1.85} />
+                          <MihrabMicIcon className="h-5 w-5" strokeWidth={1.85} />
                         )}
                       </span>
                       <span
                         className={`text-[11px] font-bold whitespace-nowrap shrink-0 ${
                           isListening
-                            ? 'text-rose-200'
-                            : 'text-[#5A6B62] dark:text-[#92A59B]'
+                            ? 'text-[#34D399]'
+                            : 'text-[#4A6257] dark:text-[#94ADA2]'
                         }`}
                       >
                         {isListening
@@ -777,8 +906,8 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                       <p
                         className={`text-xs leading-snug mt-0.5 ${
                           isListening
-                            ? 'text-white/85'
-                            : 'text-[#5A6B62] dark:text-[#92A59B]'
+                            ? 'text-[#F3F6F4]/80'
+                            : 'text-[#4A6257] dark:text-[#94ADA2]'
                         }`}
                       >
                         {lang === 'ar'
@@ -798,29 +927,29 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                     aria-pressed={hifzMode}
                     className={`min-h-[118px] rounded-2xl p-4 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
                       hifzMode
-                        ? 'emerald-3d-hero text-white'
-                        : 'surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3]'
+                        ? 'emerald-3d-hero text-[#F3F6F4]'
+                        : 'surface-3d surface-3d-interactive text-[#0D1914] dark:text-[#F3F6F4]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span
                         className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
                           hifzMode
-                            ? 'bg-white/20 text-white'
-                            : 'bg-[#27784C]/[0.09] dark:bg-[#52B77F]/[0.14] text-[#27784C] dark:text-[#52B77F]'
+                            ? 'bg-[#F3F6F4]/16 text-[#E8C66B]'
+                            : 'bg-[#0B5D3E]/[0.1] dark:bg-[#E8C66B]/[0.14] text-[#0B5D3E] dark:text-[#E8C66B]'
                         }`}
                       >
                         {hifzMode ? (
-                          <EyeOff className="h-5 w-5" strokeWidth={1.85} />
+                          <MihrabEyeOffIcon className="h-5 w-5" strokeWidth={1.85} />
                         ) : (
-                          <Eye className="h-5 w-5" strokeWidth={1.85} />
+                          <MihrabEyeIcon className="h-5 w-5" strokeWidth={1.85} />
                         )}
                       </span>
                       <span
                         className={`text-[11px] font-bold whitespace-nowrap shrink-0 ${
                           hifzMode
-                            ? 'text-white'
-                            : 'text-[#5A6B62] dark:text-[#92A59B]'
+                            ? 'text-[#E8C66B]'
+                            : 'text-[#4A6257] dark:text-[#94ADA2]'
                         }`}
                       >
                         {hifzMode ? (lang === 'ar' ? 'مفعّل' : 'ON') : lang === 'ar' ? 'إيقاف' : 'OFF'}
@@ -832,7 +961,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                       </div>
                       <p
                         className={`text-xs leading-snug mt-0.5 ${
-                          hifzMode ? 'text-white/85' : 'text-[#5A6B62] dark:text-[#92A59B]'
+                          hifzMode ? 'text-[#F3F6F4]/80' : 'text-[#4A6257] dark:text-[#94ADA2]'
                         }`}
                       >
                         {lang === 'ar'
@@ -851,25 +980,25 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                     onClick={() => onUpdateSettings({showTranslation: !settings.showTranslation})}
                     className={`min-h-[118px] rounded-2xl p-4 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
                       settings.showTranslation
-                        ? 'emerald-3d-hero text-white'
-                        : 'surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3]'
+                        ? 'emerald-3d-hero text-[#F3F6F4]'
+                        : 'surface-3d surface-3d-interactive text-[#0D1914] dark:text-[#F3F6F4]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span
                         className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
                           settings.showTranslation
-                            ? 'bg-white/20 text-white'
-                            : 'bg-[#27784C]/[0.09] dark:bg-[#52B77F]/[0.14] text-[#27784C] dark:text-[#52B77F]'
+                            ? 'bg-[#F3F6F4]/16 text-[#E8C66B]'
+                            : 'bg-[#0B5D3E]/[0.1] dark:bg-[#E8C66B]/[0.14] text-[#0B5D3E] dark:text-[#E8C66B]'
                         }`}
                       >
-                        <BookOpenText className="h-5 w-5" strokeWidth={1.85} />
+                        <MihrabBookTextIcon className="h-5 w-5" strokeWidth={1.85} />
                       </span>
                       <span
                         className={`text-[11px] font-bold whitespace-nowrap shrink-0 ${
                           settings.showTranslation
-                            ? 'text-white'
-                            : 'text-[#5A6B62] dark:text-[#92A59B]'
+                            ? 'text-[#E8C66B]'
+                            : 'text-[#4A6257] dark:text-[#94ADA2]'
                         }`}
                       >
                         {settings.showTranslation
@@ -888,8 +1017,8 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                       <p
                         className={`text-xs leading-snug mt-0.5 ${
                           settings.showTranslation
-                            ? 'text-white/85'
-                            : 'text-[#5A6B62] dark:text-[#92A59B]'
+                            ? 'text-[#F3F6F4]/80'
+                            : 'text-[#4A6257] dark:text-[#94ADA2]'
                         }`}
                       >
                         {lang === 'ar'
@@ -908,25 +1037,25 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                     onClick={() => onChangeSleepTimer(cycleSleepTimer(sleepTimer))}
                     className={`min-h-[118px] rounded-2xl p-4 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
                       sleepTimer !== 0
-                        ? 'emerald-3d-hero text-white'
-                        : 'surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3]'
+                        ? 'emerald-3d-hero text-[#F3F6F4]'
+                        : 'surface-3d surface-3d-interactive text-[#0D1914] dark:text-[#F3F6F4]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span
                         className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
                           sleepTimer !== 0
-                            ? 'bg-white/20 text-white'
-                            : 'bg-[#27784C]/[0.09] dark:bg-[#52B77F]/[0.14] text-[#27784C] dark:text-[#52B77F]'
+                            ? 'bg-[#F3F6F4]/16 text-[#E8C66B]'
+                            : 'bg-[#0B5D3E]/[0.1] dark:bg-[#E8C66B]/[0.14] text-[#0B5D3E] dark:text-[#E8C66B]'
                         }`}
                       >
-                        <Clock className="h-5 w-5" strokeWidth={1.85} />
+                        <MihrabClockIcon className="h-5 w-5" strokeWidth={1.85} />
                       </span>
                       <span
                         className={`text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0 ${
                           sleepTimer !== 0
-                            ? 'text-white'
-                            : 'text-[#5A6B62] dark:text-[#92A59B]'
+                            ? 'text-[#E8C66B]'
+                            : 'text-[#4A6257] dark:text-[#94ADA2]'
                         }`}
                       >
                         {sleepSecondsLeft > 0
@@ -945,8 +1074,8 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                       <p
                         className={`text-xs leading-snug mt-0.5 ${
                           sleepTimer !== 0
-                            ? 'text-white/85'
-                            : 'text-[#5A6B62] dark:text-[#92A59B]'
+                            ? 'text-[#F3F6F4]/80'
+                            : 'text-[#4A6257] dark:text-[#94ADA2]'
                         }`}
                       >
                         {lang === 'ar'
@@ -967,31 +1096,31 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                       disabled={isDownloadingCurrent}
                       className={`min-h-[118px] rounded-2xl p-4 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
                         isCurrentSurahOffline
-                          ? 'emerald-3d-hero text-white'
-                          : 'surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3]'
+                          ? 'emerald-3d-hero text-[#F3F6F4]'
+                          : 'surface-3d surface-3d-interactive text-[#0D1914] dark:text-[#F3F6F4]'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <span
                           className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
                             isCurrentSurahOffline
-                              ? 'bg-white/20 text-white'
-                              : 'bg-[#27784C]/[0.09] dark:bg-[#52B77F]/[0.14] text-[#27784C] dark:text-[#52B77F]'
+                              ? 'bg-[#F3F6F4]/16 text-[#E8C66B]'
+                              : 'bg-[#0B5D3E]/[0.1] dark:bg-[#E8C66B]/[0.14] text-[#0B5D3E] dark:text-[#E8C66B]'
                           }`}
                         >
                           {isDownloadingCurrent ? (
-                            <Loader2 className="h-5 w-5 animate-spin" strokeWidth={1.85} />
+                            <MihrabLoaderIcon className="h-5 w-5 animate-spin" strokeWidth={1.85} />
                           ) : isCurrentSurahOffline ? (
-                            <Check className="h-5 w-5" strokeWidth={2} />
+                            <MihrabCheckIcon className="h-5 w-5" strokeWidth={2} />
                           ) : (
-                            <Download className="h-5 w-5" strokeWidth={1.85} />
+                            <MihrabDownloadIcon className="h-5 w-5" strokeWidth={1.85} />
                           )}
                         </span>
                         <span
                           className={`text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0 ${
                             isCurrentSurahOffline
-                              ? 'text-white'
-                              : 'text-[#27784C] dark:text-[#52B77F]'
+                              ? 'text-[#E8C66B]'
+                              : 'text-[#0B5D3E] dark:text-[#E8C66B]'
                           }`}
                         >
                           {isDownloadingCurrent
@@ -1016,8 +1145,8 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                         <p
                           className={`text-xs leading-snug mt-0.5 ${
                             isCurrentSurahOffline
-                              ? 'text-white/85'
-                              : 'text-[#5A6B62] dark:text-[#92A59B]'
+                              ? 'text-[#F3F6F4]/80'
+                              : 'text-[#4A6257] dark:text-[#94ADA2]'
                           }`}
                         >
                           {lang === 'ar'
@@ -1039,25 +1168,25 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                       aria-pressed={wakeLockEnabled}
                       className={`min-h-[118px] rounded-2xl p-4 text-start flex flex-col justify-between gap-2 transition-all active:scale-[0.97] ${
                         wakeLockEnabled
-                          ? 'emerald-3d-hero text-white'
-                          : 'surface-3d surface-3d-interactive text-[#142019] dark:text-[#F1F5F3]'
+                          ? 'emerald-3d-hero text-[#F3F6F4]'
+                          : 'surface-3d surface-3d-interactive text-[#0D1914] dark:text-[#F3F6F4]'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <span
                           className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
                             wakeLockEnabled
-                              ? 'bg-white/20 text-white'
-                              : 'bg-[#27784C]/[0.09] dark:bg-[#52B77F]/[0.14] text-[#27784C] dark:text-[#52B77F]'
+                              ? 'bg-[#F3F6F4]/16 text-[#E8C66B]'
+                              : 'bg-[#0B5D3E]/[0.1] dark:bg-[#E8C66B]/[0.14] text-[#0B5D3E] dark:text-[#E8C66B]'
                           }`}
                         >
-                          <Sun className="h-5 w-5" strokeWidth={1.85} />
+                          <MihrabSunIcon className="h-5 w-5" strokeWidth={1.85} />
                         </span>
                         <span
                           className={`text-[11px] font-bold whitespace-nowrap shrink-0 ${
                             wakeLockEnabled
-                              ? 'text-white'
-                              : 'text-[#5A6B62] dark:text-[#92A59B]'
+                              ? 'text-[#E8C66B]'
+                              : 'text-[#4A6257] dark:text-[#94ADA2]'
                           }`}
                         >
                           {wakeLockEnabled ? (lang === 'ar' ? 'مضيئة' : 'ON') : 'OFF'}
@@ -1070,8 +1199,8 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                         <p
                           className={`text-xs leading-snug mt-0.5 ${
                             wakeLockEnabled
-                              ? 'text-white/85'
-                              : 'text-[#5A6B62] dark:text-[#92A59B]'
+                              ? 'text-[#F3F6F4]/80'
+                              : 'text-[#4A6257] dark:text-[#94ADA2]'
                           }`}
                         >
                           {wakeLockActive
@@ -1087,14 +1216,14 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                   )}
                 </div>
 
-                {/* Talqeen Memorization Interactive 3D Tile */}
+                {/* Talqeen Memorization Tile */}
                 <div className="rounded-2xl surface-3d p-3.5 sm:p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-xs sm:text-sm font-bold text-[#142019] dark:text-[#F1F5F3]">
+                      <div className="text-xs sm:text-sm font-bold text-[#0D1914] dark:text-[#F3F6F4]">
                         {t.talqeenTitle}
                       </div>
-                      <p className="text-xs text-[#5A6B62] dark:text-[#92A59B]">
+                      <p className="text-xs text-[#4A6257] dark:text-[#94ADA2]">
                         {reciter.mode === 'ayah' ? t.talqeenDesc : t.talqeenSwitchAyahNote}
                       </p>
                     </div>
@@ -1110,8 +1239,8 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                       }}
                       className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
                         talqeen.enabled
-                          ? 'btn-3d-emerald text-white'
-                          : 'surface-3d text-[#5A6B62] dark:text-[#92A59B]'
+                          ? 'btn-3d-emerald text-[#F3F6F4]'
+                          : 'surface-3d text-[#4A6257] dark:text-[#94ADA2]'
                       }`}
                     >
                       {talqeen.enabled ? t.talqeenEnabled : t.talqeenOff}
@@ -1120,7 +1249,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
 
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 text-xs tabular-nums">
-                      <span className="font-medium text-[#5A6B62] dark:text-[#92A59B]">
+                      <span className="font-medium text-[#4A6257] dark:text-[#94ADA2]">
                         {t.talqeenRangeLabel}:
                       </span>
                       <input
@@ -1137,9 +1266,9 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                           })
                         }
                         aria-label="Talqeen start ayah"
-                        className="w-14 rounded-lg border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#0A110E] px-2 py-1 text-xs font-semibold text-[#142019] dark:text-[#F1F5F3]"
+                        className="w-14 rounded-lg border border-[#CFE0D6] dark:border-[#E8C66B]/20 bg-[#F3F7F4] dark:bg-[#080C0A] px-2 py-1 text-xs font-semibold text-[#0D1914] dark:text-[#F3F6F4]"
                       />
-                      <span className="text-[#5A6B62] dark:text-[#92A59B]">{t.talqeenToWord}</span>
+                      <span className="text-[#4A6257] dark:text-[#94ADA2]">{t.talqeenToWord}</span>
                       <input
                         type="number"
                         min={talqeen.startAyah}
@@ -1157,12 +1286,12 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                           })
                         }
                         aria-label="Talqeen end ayah"
-                        className="w-14 rounded-lg border border-[#E2EAE5] dark:border-[#1E2E26] bg-[#F4F7F5] dark:bg-[#0A110E] px-2 py-1 text-xs font-semibold text-[#142019] dark:text-[#F1F5F3]"
+                        className="w-14 rounded-lg border border-[#CFE0D6] dark:border-[#E8C66B]/20 bg-[#F3F7F4] dark:bg-[#080C0A] px-2 py-1 text-xs font-semibold text-[#0D1914] dark:text-[#F3F6F4]"
                       />
                     </div>
 
                     <div className="flex items-center gap-1 text-xs">
-                      <span className="font-medium text-[#5A6B62] dark:text-[#92A59B]">
+                      <span className="font-medium text-[#4A6257] dark:text-[#94ADA2]">
                         {t.talqeenPauseLabel}:
                       </span>
                       {([3, 5, 8] as const).map((sec) => (
@@ -1172,8 +1301,8 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                           onClick={() => onUpdateTalqeen({pauseSeconds: sec})}
                           className={`px-2.5 py-1 rounded-lg text-xs font-semibold tabular-nums transition-colors ${
                             talqeen.pauseSeconds === sec
-                              ? 'btn-3d-emerald text-white'
-                              : 'surface-3d text-[#5A6B62] dark:text-[#92A59B]'
+                              ? 'btn-3d-emerald text-[#F3F6F4]'
+                              : 'surface-3d text-[#4A6257] dark:text-[#94ADA2]'
                           }`}
                         >
                           {lang === 'ar' ? `${toArabicDigits(sec)}ث` : `${sec}s`}
@@ -1186,10 +1315,10 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                 {!isInstalled && onOpenInstall && (
                   <div className="rounded-2xl surface-3d p-3.5 flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-[#142019] dark:text-[#F1F5F3]">
+                      <div className="text-xs font-semibold text-[#0D1914] dark:text-[#F3F6F4]">
                         {t.downloadApkTitle}
                       </div>
-                      <p className="text-[11px] text-[#5A6B62] dark:text-[#92A59B] truncate">
+                      <p className="text-[11px] text-[#4A6257] dark:text-[#94ADA2] truncate">
                         {t.downloadApkDesc}
                       </p>
                     </div>
@@ -1200,9 +1329,9 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                         setExpanded(false);
                         onOpenInstall();
                       }}
-                      className="shrink-0 inline-flex items-center gap-1.5 rounded-xl surface-3d px-3 py-1.5 text-xs font-semibold text-[#27784C] dark:text-[#52B77F] whitespace-nowrap"
+                      className="shrink-0 inline-flex items-center gap-1.5 rounded-xl surface-3d px-3 py-1.5 text-xs font-semibold text-[#0B5D3E] dark:text-[#E8C66B] whitespace-nowrap"
                     >
-                      <Smartphone className="h-3.5 w-3.5" strokeWidth={1.5} />
+                      <MihrabSmartphoneIcon className="h-3.5 w-3.5" strokeWidth={1.5} />
                       <span>{t.downloadApkBtn}</span>
                     </button>
                   </div>
@@ -1212,86 +1341,144 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
           </div>
         )}
 
-        {/* 3D Reflective Emerald Waveform Capsule Player with Ambient LED Halo */}
+        {/* Bottom Floating Tarteel Emerald-Glass Soundwave & Mic Dock with Pull-to-Settings */}
         <div
           data-testid="waveform-capsule-player"
-          className="w-full max-w-[366px] sm:max-w-lg pointer-events-auto rounded-full surface-3d led-backdrop px-2.5 py-2 flex items-center gap-3"
+          onPointerDown={handleBarPointerDown}
+          style={
+            barPullPreviewY !== 0
+              ? {transform: `translate3d(0, ${barPullPreviewY}px, 0)`}
+              : undefined
+          }
+          className="w-full max-w-[376px] sm:max-w-lg pointer-events-auto rounded-[28px] surface-3d led-backdrop px-2.5 pt-1.5 pb-2 flex flex-col gap-1 transition-transform duration-150 touch-none"
         >
-          {/* Left 3D Reflective Emerald Play/Pause Button */}
+          {/* Interactive Grip Handle Strip — Swipe/Pull Finger on Bottom Bar to Open Settings */}
           <button
             type="button"
-            data-testid="capsule-play-btn"
+            data-testid="bottom-bar-gesture-handle"
             onClick={() => {
-              triggerHaptic('medium');
-              onTogglePlayPause();
-            }}
-            aria-label={isPlaying ? t.pauseReciter : t.playReciter}
-            className="w-10 h-10 rounded-full btn-3d-emerald text-white flex items-center justify-center tactile-press shrink-0"
-          >
-            {isBuffering ? (
-              <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} />
-            ) : isPlaying ? (
-              <Pause className="h-4 w-4 fill-current" />
-            ) : (
-              <Play className="h-4 w-4 fill-current ms-0.5" />
-            )}
-          </button>
-
-          {/* Center Fine Acoustic Waveform */}
-          <div
-            ref={waveformRef}
-            dir="ltr"
-            role="slider"
-            tabIndex={0}
-            data-testid="waveform-seeker"
-            aria-label="Seek recitation progress"
-            aria-valuemin={0}
-            aria-valuemax={Math.round(duration > 0 ? duration : 100)}
-            aria-valuenow={Math.round(currentTime)}
-            onPointerDown={handleWaveformPointerDown}
-            onPointerMove={handleWaveformPointerMove}
-            onPointerUp={handleWaveformPointerUp}
-            onPointerCancel={handleWaveformPointerUp}
-            onKeyDown={handleWaveformKeyDown}
-            className="flex-1 min-w-0 h-8 flex items-center justify-between gap-[2px] sm:gap-[3px] cursor-pointer touch-none select-none px-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#27784C] dark:focus-visible:ring-[#52B77F] rounded-full"
-          >
-            {waveformBars.map((amp, idx) => (
-              <span
-                key={idx}
-                ref={(el) => {
-                  barRefs.current[idx] = el;
-                }}
-                data-played="false"
-                className="w-[2px] rounded-full transition-colors duration-75 bg-[#27784C]/20 dark:bg-white/20 data-[played=true]:bg-[#27784C] dark:data-[played=true]:bg-[#52B77F]"
-                style={{height: `${Math.round(amp * 100)}%`}}
-              />
-            ))}
-          </div>
-
-          {/* Right Compact Drawer Toggle */}
-          <button
-            type="button"
-            data-testid="capsule-drawer-toggle"
-            onClick={() => {
+              if (performance.now() - barPullJustTriggeredAtRef.current < 350) return;
               triggerHaptic('light');
               setExpanded((e) => !e);
             }}
-            aria-expanded={expanded}
             aria-label={t.settingsBtn}
-            title={`${surahTitle} · ${ayahBadge} · ${playbackSpeed}x`}
-            className={`h-8 px-2.5 inline-flex items-center gap-1 rounded-full text-[11px] font-semibold tactile-press shrink-0 tabular-nums ${
-              expanded
-                ? 'btn-3d-emerald text-white'
-                : 'led-icon-tile text-[#27784C] dark:text-[#52B77F]'
-            }`}
+            title={
+              lang === 'ar'
+                ? 'اسحب لفتح الإعدادات'
+                : lang === 'fr'
+                  ? 'Glisser pour les réglages'
+                  : 'Swipe or tap for settings'
+            }
+            className="mx-auto w-24 h-2.5 flex items-center justify-center cursor-grab active:cursor-grabbing touch-none focus-visible:outline-none"
           >
-            <span className="max-w-[54px] truncate">{ayahBadge}</span>
-            {expanded ? (
-              <ChevronUp className="h-3.5 w-3.5 rotate-180 transition-transform" strokeWidth={1.75} />
-            ) : (
-              <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.75} />
-            )}
+            <span className="h-1 w-10 rounded-full bg-[#0B5D3E]/30 dark:bg-[#E8C66B]/35" />
           </button>
+
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            {/* Play/Pause Button */}
+            <button
+              type="button"
+              data-testid="capsule-play-btn"
+              onClick={() => {
+                triggerHaptic('medium');
+                onTogglePlayPause();
+              }}
+              aria-label={isPlaying ? t.pauseReciter : t.playReciter}
+              className="w-10 h-10 rounded-full btn-3d-emerald text-[#F3F6F4] flex items-center justify-center tactile-press shrink-0"
+            >
+              {isBuffering ? (
+                <MihrabLoaderIcon className="h-4 w-4 animate-spin" strokeWidth={1.75} />
+              ) : isPlaying ? (
+                <MihrabPauseIcon className="h-4 w-4" />
+              ) : (
+                <MihrabPlayIcon className="h-4 w-4 ms-0.5" />
+              )}
+            </button>
+
+            {/* Minimalist Acoustic Soundwave Visualizer & Scrubber */}
+            <div
+              ref={waveformRef}
+              dir="ltr"
+              role="slider"
+              tabIndex={0}
+              data-testid="waveform-seeker"
+              aria-label="Seek recitation progress"
+              aria-valuemin={0}
+              aria-valuemax={Math.round(duration > 0 ? duration : 100)}
+              aria-valuenow={Math.round(currentTime)}
+              onPointerDown={handleWaveformPointerDown}
+              onPointerMove={handleWaveformPointerMove}
+              onPointerUp={handleWaveformPointerUp}
+              onPointerCancel={handleWaveformPointerUp}
+              onKeyDown={handleWaveformKeyDown}
+              className="flex-1 min-w-0 h-8 flex items-center justify-between gap-[2px] sm:gap-[3px] cursor-pointer touch-none select-none px-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5D3E] dark:focus-visible:ring-[#E8C66B] rounded-full"
+            >
+              {waveformBars.map((amp, idx) => (
+                <span
+                  key={idx}
+                  ref={(el) => {
+                    barRefs.current[idx] = el;
+                  }}
+                  data-played="false"
+                  className={`w-[2px] rounded-full transition-all duration-75 ${
+                    isListening
+                      ? 'bg-[#10B981]/25 dark:bg-[#34D399]/22 data-[played=true]:bg-[#10B981] dark:data-[played=true]:bg-[#34D399]'
+                      : 'bg-[#0B5D3E]/20 dark:bg-[#F3F6F4]/18 data-[played=true]:bg-[#0B5D3E] dark:data-[played=true]:bg-[#E8C66B]'
+                  }`}
+                  style={{height: `${Math.round(amp * 100)}%`}}
+                />
+              ))}
+            </div>
+
+            {/* Sleek Tarteel Microphone Button */}
+            <button
+              type="button"
+              data-testid="capsule-mic-btn"
+              onClick={() => {
+                triggerHaptic('medium');
+                onToggleVoiceRecite();
+              }}
+              aria-pressed={isListening}
+              aria-label={isListening ? t.micStop : t.micRecite}
+              title={isListening ? t.micStop : t.micRecite}
+              className={`w-10 h-10 rounded-full flex items-center justify-center tactile-press shrink-0 transition-all ${
+                isListening
+                  ? 'bg-[#10B981] text-[#05120D] shadow-[0_0_18px_rgba(16,185,129,0.55)] ring-2 ring-[#34D399]/70 animate-pulse'
+                  : 'led-icon-tile text-[#0B5D3E] dark:text-[#E8C66B] hover:border-[#E8C66B]/45'
+              }`}
+            >
+              {isListening ? (
+                <MihrabMicOffIcon className="h-4 w-4" strokeWidth={2} />
+              ) : (
+                <MihrabMicIcon className="h-4 w-4" strokeWidth={1.85} />
+              )}
+            </button>
+
+            {/* Settings Drawer Toggle */}
+            <button
+              type="button"
+              data-testid="capsule-drawer-toggle"
+              onClick={() => {
+                triggerHaptic('light');
+                setExpanded((e) => !e);
+              }}
+              aria-expanded={expanded}
+              aria-label={t.settingsBtn}
+              title={`${surahTitle} · ${ayahBadge} · ${playbackSpeed}x`}
+              className={`h-8 px-2.5 inline-flex items-center gap-1 rounded-full text-[11px] font-semibold tactile-press shrink-0 tabular-nums ${
+                expanded
+                  ? 'btn-3d-emerald text-[#F3F6F4]'
+                  : 'led-icon-tile text-[#0B5D3E] dark:text-[#E8C66B]'
+              }`}
+            >
+              <span className="max-w-[46px] truncate">{ayahBadge}</span>
+              {expanded ? (
+                <MihrabChevronUpIcon className="h-3.5 w-3.5 rotate-180 transition-transform" strokeWidth={1.75} />
+              ) : (
+                <MihrabSlidersIcon className="h-3.5 w-3.5" strokeWidth={1.75} />
+              )}
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -49,6 +49,8 @@ interface UseVoiceRecitationOptions {
   t: Translations;
 }
 
+export type MicLevelListener = (levels: number[]) => void;
+
 export function useVoiceRecitation({
   pageWords,
   pageKey,
@@ -69,6 +71,91 @@ export function useVoiceRecitation({
   const pageWordsRef = useRef(pageWords);
   pageWordsRef.current = pageWords;
 
+  const micListenersRef = useRef<Set<MicLevelListener>>(new Set());
+  const micStreamRef = useRef<MediaStream | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const micRafRef = useRef<number | null>(null);
+
+  const subscribeMicLevels = useCallback((listener: MicLevelListener) => {
+    micListenersRef.current.add(listener);
+    return () => {
+      micListenersRef.current.delete(listener);
+    };
+  }, []);
+
+  const stopMicAnalyser = useCallback(() => {
+    if (micRafRef.current !== null) {
+      cancelAnimationFrame(micRafRef.current);
+      micRafRef.current = null;
+    }
+    if (micStreamRef.current) {
+      micStreamRef.current.getTracks().forEach((tr) => tr.stop());
+      micStreamRef.current = null;
+    }
+    if (audioCtxRef.current) {
+      void audioCtxRef.current.close().catch(() => {});
+      audioCtxRef.current = null;
+    }
+    micListenersRef.current.forEach((fn) => fn([]));
+  }, []);
+
+  const startMicAnalyser = useCallback(async () => {
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {echoCancellation: true, noiseSuppression: true},
+      });
+      if (!listeningRef.current) {
+        stream.getTracks().forEach((tr) => tr.stop());
+        return;
+      }
+      micStreamRef.current = stream;
+      const AudioCtx = window.AudioContext || (window as unknown as {webkitAudioContext: typeof AudioContext}).webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      audioCtxRef.current = ctx;
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 64;
+      analyser.smoothingTimeConstant = 0.72;
+      source.connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+
+      const tick = () => {
+        if (!listeningRef.current) return;
+        analyser.getByteFrequencyData(data);
+        const bars: number[] = [];
+        const bins = Math.min(data.length, 24);
+        for (let i = 0; i < 42; i++) {
+          const mirroredIdx = i < 21 ? 20 - i : i - 21;
+          const binIdx = Math.min(bins - 1, Math.floor((mirroredIdx / 21) * bins));
+          const norm = Math.max(0.14, Math.min(1, data[binIdx] / 210));
+          bars.push(norm);
+        }
+        micListenersRef.current.forEach((fn) => fn(bars));
+        micRafRef.current = requestAnimationFrame(tick);
+      };
+      micRafRef.current = requestAnimationFrame(tick);
+    } catch {
+      // Fallback soft breathing wave when mic hardware is busy/unavailable
+      const startTs = performance.now();
+      const tickFallback = () => {
+        if (!listeningRef.current) return;
+        const phase = (performance.now() - startTs) / 240;
+        const bars: number[] = [];
+        for (let i = 0; i < 42; i++) {
+          const dist = Math.abs(i - 20.5) / 21;
+          const envelope = Math.max(0.18, 1 - dist * 0.75);
+          const wave = 0.35 + 0.45 * Math.abs(Math.sin(phase + i * 0.34));
+          bars.push(Math.max(0.14, Math.min(1, envelope * wave)));
+        }
+        micListenersRef.current.forEach((fn) => fn(bars));
+        micRafRef.current = requestAnimationFrame(tickFallback);
+      };
+      micRafRef.current = requestAnimationFrame(tickFallback);
+    }
+  }, []);
+
   const resetProgress = useCallback(() => {
     cursorRef.current = 0;
     processedInterimTokensRef.current = 0;
@@ -87,13 +174,14 @@ export function useVoiceRecitation({
     listeningRef.current = false;
     setIsListening(false);
     setInterimText('');
+    stopMicAnalyser();
     try {
       recognitionRef.current?.stop();
     } catch {
       // ignore stop errors
     }
     recognitionRef.current = null;
-  }, []);
+  }, [stopMicAnalyser]);
 
   const handleTranscriptDelta = useCallback((chunk: string) => {
     if (!chunk.trim()) return;
@@ -155,7 +243,6 @@ export function useVoiceRecitation({
             processedInterimTokensRef.current = 0;
             if (remaining) handleTranscriptDelta(remaining);
           } else {
-            // Process newly spoken stable words in interim results for low-latency word follow
             if (tokens.length > processedInterimTokensRef.current) {
               const delta = tokens.slice(processedInterimTokensRef.current).join(' ');
               processedInterimTokensRef.current = tokens.length;
@@ -198,11 +285,12 @@ export function useVoiceRecitation({
       setIsListening(true);
       processedInterimTokensRef.current = 0;
       rec.start();
+      void startMicAnalyser();
     } catch {
       setVoiceError(t.micPermissionDenied);
       stopListening();
     }
-  }, [handleTranscriptDelta, stopListening, t.micPermissionDenied, t.micUnsupported]);
+  }, [handleTranscriptDelta, startMicAnalyser, stopListening, t.micPermissionDenied, t.micUnsupported]);
 
   const toggleListening = useCallback(() => {
     if (listeningRef.current) {
@@ -212,25 +300,40 @@ export function useVoiceRecitation({
     }
   }, [startListening, stopListening]);
 
-  // Expose manual/test helper to simulate or inject spoken Arabic words if needed
+  // Manual/demo step helper to highlight the next word(s) on screen for previewing Tarteel follow
   const simulateSpoken = useCallback(
-    (arabicText: string) => {
-      setInterimText(arabicText);
-      handleTranscriptDelta(arabicText);
+    (arabicText?: string) => {
+      if (arabicText) {
+        setInterimText(arabicText);
+        handleTranscriptDelta(arabicText);
+        return;
+      }
+      const words = pageWordsRef.current;
+      const start = cursorRef.current;
+      if (!words.length || start >= words.length) {
+        resetProgress();
+        return;
+      }
+      const slice = words.slice(start, start + 2).map((w) => w.display).join(' ');
+      if (slice) {
+        setInterimText(slice);
+        handleTranscriptDelta(slice);
+      }
     },
-    [handleTranscriptDelta]
+    [handleTranscriptDelta, resetProgress]
   );
 
   useEffect(() => {
     return () => {
       listeningRef.current = false;
+      stopMicAnalyser();
       try {
         recognitionRef.current?.stop();
       } catch {
         // ignore unmount errors
       }
     };
-  }, []);
+  }, [stopMicAnalyser]);
 
   return {
     isSupported,
@@ -240,6 +343,7 @@ export function useVoiceRecitation({
     matchedWordKeys,
     missedWordKeys,
     mistakePulseKey,
+    subscribeMicLevels,
     clearVoiceError: () => setVoiceError(null),
     toggleListening,
     stopListening,

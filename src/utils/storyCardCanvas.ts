@@ -27,8 +27,8 @@ function wrapLines(
 }
 
 /**
- * Renders a 1080x1920 (Story 9:16) or 1080x1080 (Post 1:1) Fine Ivory Paper
- * & Deep Emerald Ayah Image Card PNG with Mihrab Noor watermark.
+ * Renders a 1080x1920 (Story 9:16) or 1080x1080 (Post 1:1) Warm Parchment Beige
+ * & Rich Marron Ayah Image Card PNG with Mihrab Noor watermark.
  */
 export async function renderAyahShareCardPng(options: {
   surah: number;
@@ -58,46 +58,46 @@ export async function renderAyahShareCardPng(options: {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D context unavailable');
 
-  // 1. Fine Editorial Paper Gradient
+  // 1. Matte Obsidian & Deep Emerald Ambient Background Gradient
   const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-  bgGrad.addColorStop(0, '#F4F7F5');
-  bgGrad.addColorStop(0.55, '#EEF4F0');
-  bgGrad.addColorStop(1, '#E2ECE6');
+  bgGrad.addColorStop(0, '#091812');
+  bgGrad.addColorStop(0.5, '#07110D');
+  bgGrad.addColorStop(1, '#050807');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle emerald architectural halo glow
+  // Soft Deep Emerald + Gold Ambient Glow behind calligraphy
   const glow = ctx.createRadialGradient(
     W / 2,
-    H * (format === 'square' ? 0.42 : 0.34),
-    20,
+    H * (format === 'square' ? 0.42 : 0.36),
+    24,
     W / 2,
-    H * (format === 'square' ? 0.42 : 0.34),
+    H * (format === 'square' ? 0.42 : 0.36),
     560
   );
-  glow.addColorStop(0, 'rgba(39, 120, 76, 0.06)');
-  glow.addColorStop(0.6, 'rgba(39, 120, 76, 0.03)');
+  glow.addColorStop(0, 'rgba(16, 185, 129, 0.16)');
+  glow.addColorStop(0.55, 'rgba(232, 198, 107, 0.06)');
   glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
-  // 2. Refined Architectural Outer + Inner Hairline Double Frame
-  ctx.strokeStyle = 'rgba(39, 120, 76, 0.28)';
+  // 2. Refined Brushed Gold Outer + Inner Hairline Double Frame
+  ctx.strokeStyle = 'rgba(232, 198, 107, 0.28)';
   ctx.lineWidth = 2.5;
   ctx.strokeRect(48, 48, W - 96, H - 96);
 
-  ctx.strokeStyle = 'rgba(39, 120, 76, 0.35)';
+  ctx.strokeStyle = 'rgba(232, 198, 107, 0.44)';
   ctx.lineWidth = 1.2;
   ctx.strokeRect(64, 64, W - 128, H - 128);
 
-  // Subtle corner emerald markers
+  // Subtle corner gold diamond markers
   const corners = [
     [64, 64],
     [W - 64, 64],
     [64, H - 64],
     [W - 64, H - 64],
   ];
-  ctx.fillStyle = '#27784C';
+  ctx.fillStyle = '#E8C66B';
   for (const [cx, cy] of corners) {
     ctx.save();
     ctx.translate(cx, cy);
@@ -110,7 +110,7 @@ export async function renderAyahShareCardPng(options: {
   const topHeaderY = format === 'square' ? 148 : 200;
   const cleanArName = options.surahNameAr.replace('سُورَةُ ', '').trim();
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#27784C';
+  ctx.fillStyle = '#E8C66B';
   ctx.font = '700 34px "Scheherazade New", serif';
   ctx.fillText(
     `سُورَةُ ${cleanArName || toArabicDigits(options.surah)} · الآية ${toArabicDigits(options.ayah)}`,
@@ -118,7 +118,7 @@ export async function renderAyahShareCardPng(options: {
     topHeaderY
   );
 
-  ctx.fillStyle = '#27784C';
+  ctx.fillStyle = '#34D399';
   ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
   ctx.fillText(
     `${options.surahNameEn.toUpperCase()}  ·  ${options.surah}:${options.ayah}`,
@@ -126,15 +126,18 @@ export async function renderAyahShareCardPng(options: {
     topHeaderY + 46
   );
 
-  ctx.strokeStyle = 'rgba(39, 120, 76, 0.22)';
+  ctx.strokeStyle = 'rgba(232, 198, 107, 0.3)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(W / 2 - 140, topHeaderY + 84);
   ctx.lineTo(W / 2 + 140, topHeaderY + 84);
   ctx.stroke();
 
-  // 4. Primary Uthmani Arabic Ayah Typography
-  ctx.fillStyle = '#142019';
+  // 4. Primary Glowing Gold Uthmani Arabic Ayah Typography
+  ctx.save();
+  ctx.shadowColor = 'rgba(232, 198, 107, 0.35)';
+  ctx.shadowBlur = 18;
+  ctx.fillStyle = '#F5DA8B';
   ctx.direction = 'rtl';
   const arFontSize =
     options.arabic.length > 260
@@ -163,20 +166,21 @@ export async function renderAyahShareCardPng(options: {
     ctx.fillText(line, W / 2, currentY);
     currentY += arLineHeight;
   }
+  ctx.restore();
 
   // 5. Optional Translation & Reflection
   const footerReservedY = H - (format === 'square' ? 145 : 190);
   if (options.translation && currentY + 90 < footerReservedY) {
     ctx.direction = 'ltr';
     currentY += 28;
-    ctx.strokeStyle = 'rgba(39, 120, 76, 0.28)';
+    ctx.strokeStyle = 'rgba(232, 198, 107, 0.28)';
     ctx.beginPath();
     ctx.moveTo(W / 2 - 90, currentY);
     ctx.lineTo(W / 2 + 90, currentY);
     ctx.stroke();
 
     currentY += 56;
-    ctx.fillStyle = '#4A4945';
+    ctx.fillStyle = '#CFE0D7';
     const trFont = format === 'square' ? 24 : 31;
     const trLineH = format === 'square' ? 36 : 46;
     ctx.font = `400 ${trFont}px "Plus Jakarta Sans", sans-serif`;
@@ -190,7 +194,7 @@ export async function renderAyahShareCardPng(options: {
 
   if (options.reflection && currentY + 55 < footerReservedY) {
     currentY += 24;
-    ctx.fillStyle = '#27784C';
+    ctx.fillStyle = '#E8C66B';
     ctx.direction = options.lang === 'ar' ? 'rtl' : 'ltr';
     ctx.font =
       options.lang === 'ar'
@@ -206,11 +210,11 @@ export async function renderAyahShareCardPng(options: {
 
   // 6. Required Brand Watermark ("Mihrab Noor · مِحْرَاب النُّور")
   ctx.direction = 'ltr';
-  ctx.fillStyle = '#27784C';
+  ctx.fillStyle = '#E8C66B';
   ctx.font = '700 30px "Scheherazade New", serif';
   ctx.fillText('Mihrab Noor · مِحْرَاب النُّور', W / 2, H - (format === 'square' ? 110 : 145));
 
-  ctx.fillStyle = '#5A6B62';
+  ctx.fillStyle = '#94ADA2';
   ctx.font = '500 19px "Plus Jakarta Sans", sans-serif';
   ctx.fillText(
     `Madani Mushaf · Page ${options.page} of 604`,

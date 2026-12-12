@@ -1,1 +1,248 @@
-if(!self.define){let s,e={};const i=(i,n)=>(i=new URL(i+".js",n).href,e[i]||new Promise(e=>{if("document"in self){const s=document.createElement("script");s.src=i,s.onload=e,document.head.appendChild(s)}else s=i,importScripts(i),e()}).then(()=>{let s=e[i];if(!s)throw new Error(`Module ${i} didn’t register its module`);return s}));self.define=(n,a)=>{const r=s||("document"in self?document.currentScript.src:"")||location.href;if(e[r])return;let l={};const o=s=>i(s,r),t={module:{uri:r},exports:l,require:o};e[r]=Promise.all(n.map(s=>t[s]||o(s))).then(s=>(a(...s),l))}}define(["./workbox-835c8c05"],function(s){"use strict";importScripts("/sw-notifications.js"),self.skipWaiting(),s.clientsClaim(),s.precacheAndRoute([{url:"sw-notifications.js",revision:"93f436b215cb79eb5f9e57e1d0198ba7"},{url:"pwa-maskable-512x512.png",revision:"f347be1072a7d9fbd83687650c8217f8"},{url:"pwa-512x512.png",revision:"3d9161f416b9b2dd6d9cdba5c81bafed"},{url:"pwa-192x192.png",revision:"7c0127b6310559c56838e84018c6f778"},{url:"najm-app-icon.png",revision:"3d9161f416b9b2dd6d9cdba5c81bafed"},{url:"naghma-app-icon.png",revision:"3d9161f416b9b2dd6d9cdba5c81bafed"},{url:"index.html",revision:"68eea21e84e555ec03d7f963f396f7d5"},{url:"icon.svg",revision:"c252c2a269b5101e6a85bcddadc7463f"},{url:"apple-touch-icon.png",revision:"5dba01a42faf249f25831422f98d3bc4"},{url:"assets/workbox-window.prod.es5-CzJxx9q2.js",revision:null},{url:"assets/web-vqTY-i4J.js",revision:null},{url:"assets/trash-2-ZTSwKDgM.js",revision:null},{url:"assets/storyCardCanvas-DZNDDXCG.js",revision:null},{url:"assets/sparkles-B8fhnMj3.js",revision:null},{url:"assets/shield-check-DpL6Rklr.js",revision:null},{url:"assets/send-DGsZX9lW.js",revision:null},{url:"assets/jsx-runtime-C_MSr2-h.js",revision:null},{url:"assets/index-k2QaAAUK.js",revision:null},{url:"assets/index-BO5k-d1k.css",revision:null},{url:"assets/external-link-Co59r0nB.js",revision:null},{url:"assets/circle-check-BpkttCqY.js",revision:null},{url:"assets/chevron-left-fK3TiImw.js",revision:null},{url:"assets/arrow-right-LLkBzNqC.js",revision:null},{url:"assets/arrow-left-NYAY938H.js",revision:null},{url:"assets/VaultView-CKtNYAlZ.js",revision:null},{url:"assets/TafsirDrawer-C1wnr08k.js",revision:null},{url:"assets/SurahsPage-BF09xKb9.js",revision:null},{url:"assets/SearchModal-D7Mp1ELT.js",revision:null},{url:"assets/QiblaPage-Cl5Q9h9u.js",revision:null},{url:"assets/PrivacyPage-hlJ1gxeW.js",revision:null},{url:"assets/OnboardingModal-D6RciQNQ.js",revision:null},{url:"assets/NotificationsModal-w0Rb2oaF.js",revision:null},{url:"assets/MushafView-B0f12KAY.js",revision:null},{url:"assets/KhatmaPage-BUFAPYz9.js",revision:null},{url:"assets/IntroLandingPage-Ci5Gy2Me.js",revision:null},{url:"assets/InstallModal-uqbzJ-xr.js",revision:null},{url:"assets/HeartGuideModal-DpgxiVzG.js",revision:null},{url:"assets/DownloadApkPage--0jODXFF.js",revision:null},{url:"assets/AdhkarPage-CLhgYsyL.js",revision:null},{url:"assets/aistudio/image_9864329d.png",revision:null},{url:"assets/aistudio/image_6fcb5f8b.png",revision:null},{url:"data/translation-en.json",revision:"1370c6ea293c96705498571c1246048c"},{url:"data/tafsir-muyassar.json",revision:"9387b631c5d90738a1972c7d30406538"},{url:"data/surahs.json",revision:"242f04240634284fad3a2051d70577d0"},{url:"data/quran-warsh.json",revision:"b292a757e79afda82888662419e0b817"},{url:"data/quran-hafs.json",revision:"93d4e83622eabd73b3590a088c8bb59e"},{url:"apple-touch-icon.png",revision:"5dba01a42faf249f25831422f98d3bc4"},{url:"icon.svg",revision:"c252c2a269b5101e6a85bcddadc7463f"},{url:"najm-app-icon.png",revision:"3d9161f416b9b2dd6d9cdba5c81bafed"},{url:"pwa-192x192.png",revision:"7c0127b6310559c56838e84018c6f778"},{url:"pwa-512x512.png",revision:"3d9161f416b9b2dd6d9cdba5c81bafed"},{url:"pwa-maskable-512x512.png",revision:"f347be1072a7d9fbd83687650c8217f8"},{url:"sw-notifications.js",revision:"93f436b215cb79eb5f9e57e1d0198ba7"},{url:"manifest.webmanifest",revision:"3ad024d851432574a7af2965e9ce8d11"}],{}),s.cleanupOutdatedCaches(),s.registerRoute(new s.NavigationRoute(s.createHandlerBoundToURL("/index.html"),{denylist:[/\.apk$/i,/\/version\.json$/i,/\/ads\.txt$/i,/\/google[a-z0-9]+\.html$/i]})),s.registerRoute(/\/data\/.*\.json$/i,new s.CacheFirst({cacheName:"najm-quran-json-cache",plugins:[new s.ExpirationPlugin({maxEntries:20,maxAgeSeconds:31536e3}),new s.CacheableResponsePlugin({statuses:[0,200]})]}),"GET"),s.registerRoute(/^https:\/\/fonts\.googleapis\.com\/.*/i,new s.CacheFirst({cacheName:"google-fonts-cache",plugins:[new s.ExpirationPlugin({maxEntries:10,maxAgeSeconds:31536e3}),new s.CacheableResponsePlugin({statuses:[0,200]})]}),"GET"),s.registerRoute(/^https:\/\/fonts\.gstatic\.com\/.*/i,new s.CacheFirst({cacheName:"gstatic-fonts-cache",plugins:[new s.ExpirationPlugin({maxEntries:30,maxAgeSeconds:31536e3}),new s.CacheableResponsePlugin({statuses:[0,200]})]}),"GET")});
+/**
+ * Copyright 2018 Google Inc. All Rights Reserved.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// If the loader is already loaded, just stop.
+if (!self.define) {
+  let registry = {};
+
+  // Used for `eval` and `importScripts` where we can't get script URL by other means.
+  // In both cases, it's safe to use a global var because those functions are synchronous.
+  let nextDefineUri;
+
+  const singleRequire = (uri, parentUri) => {
+    uri = new URL(uri + ".js", parentUri).href;
+    return registry[uri] || (
+      
+        new Promise(resolve => {
+          if ("document" in self) {
+            const script = document.createElement("script");
+            script.src = uri;
+            script.onload = resolve;
+            document.head.appendChild(script);
+          } else {
+            nextDefineUri = uri;
+            importScripts(uri);
+            resolve();
+          }
+        })
+      
+      .then(() => {
+        let promise = registry[uri];
+        if (!promise) {
+          throw new Error(`Module ${uri} didn’t register its module`);
+        }
+        return promise;
+      })
+    );
+  };
+
+  self.define = (depsNames, factory) => {
+    const uri = nextDefineUri || ("document" in self ? document.currentScript.src : "") || location.href;
+    if (registry[uri]) {
+      // Module is already loading or loaded.
+      return;
+    }
+    let exports = {};
+    const require = depUri => singleRequire(depUri, uri);
+    const specialDeps = {
+      module: { uri },
+      exports,
+      require
+    };
+    registry[uri] = Promise.all(depsNames.map(
+      depName => specialDeps[depName] || require(depName)
+    )).then(deps => {
+      factory(...deps);
+      return exports;
+    });
+  };
+}
+define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
+
+  importScripts("/sw-notifications.js");
+  self.skipWaiting();
+  workbox.clientsClaim();
+  /**
+   * The precacheAndRoute() method efficiently caches and responds to
+   * requests for URLs in the manifest.
+   * See https://goo.gl/S9QRab
+   */
+  workbox.precacheAndRoute([{
+    "url": "sw-notifications.js",
+    "revision": "93f436b215cb79eb5f9e57e1d0198ba7"
+  }, {
+    "url": "pwa-maskable-512x512.png",
+    "revision": "f347be1072a7d9fbd83687650c8217f8"
+  }, {
+    "url": "pwa-512x512.png",
+    "revision": "3d9161f416b9b2dd6d9cdba5c81bafed"
+  }, {
+    "url": "pwa-192x192.png",
+    "revision": "7c0127b6310559c56838e84018c6f778"
+  }, {
+    "url": "najm-app-icon.png",
+    "revision": "3d9161f416b9b2dd6d9cdba5c81bafed"
+  }, {
+    "url": "naghma-app-icon.png",
+    "revision": "3d9161f416b9b2dd6d9cdba5c81bafed"
+  }, {
+    "url": "index.html",
+    "revision": "27ef8fa361108a1cc70d8dd35a7e0477"
+  }, {
+    "url": "icon.svg",
+    "revision": "ea8163f9fbd4e3b4493e79cfa6314870"
+  }, {
+    "url": "apple-touch-icon.png",
+    "revision": "5dba01a42faf249f25831422f98d3bc4"
+  }, {
+    "url": "assets/workbox-window.prod.es5-Bd17z0YL.js",
+    "revision": null
+  }, {
+    "url": "assets/web-DZ9VL8Er.js",
+    "revision": null
+  }, {
+    "url": "assets/storyCardCanvas-fBNDAE83.js",
+    "revision": null
+  }, {
+    "url": "assets/quranLogic-B5-IXB1b.js",
+    "revision": null
+  }, {
+    "url": "assets/index-_vLr9B1N.css",
+    "revision": null
+  }, {
+    "url": "assets/index-Dbeci1D6.js",
+    "revision": null
+  }, {
+    "url": "assets/VaultView-CpVYzNUM.js",
+    "revision": null
+  }, {
+    "url": "assets/TafsirDrawer-DN-17980.js",
+    "revision": null
+  }, {
+    "url": "assets/SurahsPage-DRroLfpN.js",
+    "revision": null
+  }, {
+    "url": "assets/SearchModal-0I5sstxj.js",
+    "revision": null
+  }, {
+    "url": "assets/QiblaPage-BICPn1Qf.js",
+    "revision": null
+  }, {
+    "url": "assets/PrivacyPage-z9D0Q2kJ.js",
+    "revision": null
+  }, {
+    "url": "assets/OnboardingModal-Dx2QV9cF.js",
+    "revision": null
+  }, {
+    "url": "assets/NotificationsModal-BXqCrgi-.js",
+    "revision": null
+  }, {
+    "url": "assets/MushafView-DtFBZVrA.js",
+    "revision": null
+  }, {
+    "url": "assets/KhatmaPage-BKloOncR.js",
+    "revision": null
+  }, {
+    "url": "assets/IntroLandingPage-CH8RqfBR.js",
+    "revision": null
+  }, {
+    "url": "assets/InstallModal-DTICZtYQ.js",
+    "revision": null
+  }, {
+    "url": "assets/HeartGuideModal-Dbl6WFLU.js",
+    "revision": null
+  }, {
+    "url": "assets/DownloadApkPage-D2fRi8ev.js",
+    "revision": null
+  }, {
+    "url": "assets/AdhkarPage-B1ZDZjEh.js",
+    "revision": null
+  }, {
+    "url": "assets/aistudio/image_9864329d.png",
+    "revision": null
+  }, {
+    "url": "assets/aistudio/image_6fcb5f8b.png",
+    "revision": null
+  }, {
+    "url": "data/translation-en.json",
+    "revision": "1370c6ea293c96705498571c1246048c"
+  }, {
+    "url": "data/tafsir-muyassar.json",
+    "revision": "9387b631c5d90738a1972c7d30406538"
+  }, {
+    "url": "data/surahs.json",
+    "revision": "242f04240634284fad3a2051d70577d0"
+  }, {
+    "url": "data/quran-warsh.json",
+    "revision": "b292a757e79afda82888662419e0b817"
+  }, {
+    "url": "data/quran-hafs.json",
+    "revision": "93d4e83622eabd73b3590a088c8bb59e"
+  }, {
+    "url": "apple-touch-icon.png",
+    "revision": "5dba01a42faf249f25831422f98d3bc4"
+  }, {
+    "url": "icon.svg",
+    "revision": "ea8163f9fbd4e3b4493e79cfa6314870"
+  }, {
+    "url": "najm-app-icon.png",
+    "revision": "3d9161f416b9b2dd6d9cdba5c81bafed"
+  }, {
+    "url": "pwa-192x192.png",
+    "revision": "7c0127b6310559c56838e84018c6f778"
+  }, {
+    "url": "pwa-512x512.png",
+    "revision": "3d9161f416b9b2dd6d9cdba5c81bafed"
+  }, {
+    "url": "pwa-maskable-512x512.png",
+    "revision": "f347be1072a7d9fbd83687650c8217f8"
+  }, {
+    "url": "sw-notifications.js",
+    "revision": "93f436b215cb79eb5f9e57e1d0198ba7"
+  }, {
+    "url": "manifest.webmanifest",
+    "revision": "3ad024d851432574a7af2965e9ce8d11"
+  }], {});
+  workbox.cleanupOutdatedCaches();
+  workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("/index.html"), {
+    denylist: [/\.apk$/i, /\/version\.json$/i, /\/ads\.txt$/i, /\/google[a-z0-9]+\.html$/i]
+  }));
+  workbox.registerRoute(/\/data\/.*\.json$/i, new workbox.CacheFirst({
+    "cacheName": "najm-quran-json-cache",
+    plugins: [new workbox.ExpirationPlugin({
+      maxEntries: 20,
+      maxAgeSeconds: 31536000
+    }), new workbox.CacheableResponsePlugin({
+      statuses: [0, 200]
+    })]
+  }), 'GET');
+  workbox.registerRoute(/^https:\/\/fonts\.googleapis\.com\/.*/i, new workbox.CacheFirst({
+    "cacheName": "google-fonts-cache",
+    plugins: [new workbox.ExpirationPlugin({
+      maxEntries: 10,
+      maxAgeSeconds: 31536000
+    }), new workbox.CacheableResponsePlugin({
+      statuses: [0, 200]
+    })]
+  }), 'GET');
+  workbox.registerRoute(/^https:\/\/fonts\.gstatic\.com\/.*/i, new workbox.CacheFirst({
+    "cacheName": "gstatic-fonts-cache",
+    plugins: [new workbox.ExpirationPlugin({
+      maxEntries: 30,
+      maxAgeSeconds: 31536000
+    }), new workbox.CacheableResponsePlugin({
+      statuses: [0, 200]
+    })]
+  }), 'GET');
+
+}));

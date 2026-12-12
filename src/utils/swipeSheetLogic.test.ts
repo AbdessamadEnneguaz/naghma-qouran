@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   computePageSwipeDrag,
   computeSheetDragOffset,
+  evaluateBottomBarPullOpen,
   evaluatePageSwipeTurn,
   evaluateSwipeDismiss,
 } from './swipeSheetLogic';
@@ -20,6 +21,14 @@ test('evaluateSwipeDismiss dismisses on sufficient downward distance or fast dow
   assert.equal(evaluateSwipeDismiss(45, 70).shouldDismiss, true);
   assert.equal(evaluateSwipeDismiss(40, 400).shouldDismiss, false);
   assert.equal(evaluateSwipeDismiss(-20, 100).shouldDismiss, false);
+});
+
+test('evaluateBottomBarPullOpen opens settings on vertical drag down or up while ignoring horizontal scrub', () => {
+  assert.equal(evaluateBottomBarPullOpen(2, 26, 200), true);
+  assert.equal(evaluateBottomBarPullOpen(-3, -24, 200), true);
+  assert.equal(evaluateBottomBarPullOpen(1, 15, 35), true);
+  assert.equal(evaluateBottomBarPullOpen(45, 16, 180), false);
+  assert.equal(evaluateBottomBarPullOpen(0, 6, 180), false);
 });
 
 test('computePageSwipeDrag applies rubber-band resistance at boundary pages 1 and 604', () => {
@@ -49,4 +58,3 @@ test('evaluatePageSwipeTurn flips on sufficient drag distance or quick finger fl
     targetPage: 1,
   });
 });
-
